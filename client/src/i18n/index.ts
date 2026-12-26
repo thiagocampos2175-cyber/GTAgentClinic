@@ -30,7 +30,7 @@ export const lang: Lang = pick();
 /** The Spanish of this browser (es-MX, es-CO, es-ES…), for dictation and voices. */
 export function spanishLocale(): string {
   const own = typeof navigator === 'undefined' ? undefined : navigator.languages?.find((l) => /^es-[a-z0-9]+$/i.test(l));
-  return own ?? 'es-ES';
+  return own ?? 'es-MX';
 }
 
 /** Translate a readable string to the interface language (English text comes back unchanged). */

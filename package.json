@@ -10,6 +10,7 @@
   },
   "scripts": {
     "preinstall": "node scripts/check-node.mjs",
+    "gemini": "bash scripts/gemini-mac.sh",
     "start": "node bin/agentclinic.mjs",
     "dev": "tsx watch server/index.ts --dev",
     "server": "tsx server/index.ts",

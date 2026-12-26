@@ -4,7 +4,7 @@ import { AnthropicApiProvider } from './anthropicApi';
 import { ClaudeCodeProvider } from './claudeCode';
 import { CodexProvider, codexCommand } from './codex';
 import { checkClaudeCode, type LlmProvider } from './provider';
-import { openaiProvider, VllmClient, VllmProvider } from './vllm';
+import { geminiProvider, openaiProvider, VllmClient, VllmProvider } from './vllm';
 
 export async function codexReady(): Promise<void> {
   const { cmd, pre } = codexCommand();
@@ -41,6 +41,7 @@ export async function selectedProvider(value: unknown): Promise<LlmProvider | nu
     case 'offline': return null;
     case 'codex': await codexReady(); return new CodexProvider(selection.model);
     case 'openai-api': return openaiProvider(selection.model);
+    case 'gemini': return geminiProvider(selection.model);
     case 'vllm': {
       const client = new VllmClient(selection.baseUrl);
       return new VllmProvider(client, await client.model(selection.model));

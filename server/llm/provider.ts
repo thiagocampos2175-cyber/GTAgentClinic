@@ -203,6 +203,14 @@ export async function detectProvider(pref?: string, local: LocalConfig = readLoc
     const { CodexProvider } = await import('./codex');
     return new CodexProvider(process.env.AGENTCLINIC_CODEX_NPC_MODEL);
   }
+  if (want === 'gemini') {
+    const { geminiProvider } = await import('./vllm');
+    // (no key, a bad one or no network: say so and start anyway, as with Claude Code below)
+    return geminiProvider(process.env.AGENTCLINIC_GEMINI_MODEL).catch((e: Error) => {
+      console.warn(`[llm] Gemini is not available: ${e.message} Using offline NPCs.`);
+      return null;
+    });
+  }
   if (want === 'vllm') {
     const { VllmClient, VllmProvider } = await import('./vllm');
     const client = new VllmClient();
@@ -223,7 +231,7 @@ export async function detectProvider(pref?: string, local: LocalConfig = readLoc
     console.warn(`[llm] Claude Code opt-in is on, but ${auth.installed ? '`claude` is not logged in (run `claude` once and log in)' : 'the `claude` CLI was not found'}. Using offline NPCs.`);
     return null;
   }
-  if (want !== 'auto') console.warn(`[llm] Unknown NPC brain "${want}" (use auto, api, claude-code or offline). Using offline NPCs.`);
+  if (want !== 'auto') console.warn(`[llm] Unknown NPC brain "${want}" (use auto, api, claude-code, codex, gemini, vllm or offline). Using offline NPCs.`);
   return null;
 }
 

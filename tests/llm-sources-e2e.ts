@@ -109,7 +109,7 @@ console.log(JSON.stringify({type:'turn.completed',usage:{input_tokens:100,cached
     await page.waitForSelector('.npc-sources');
     await page.locator('.watch-ai').getByRole('button', { name: 'Clinical actions', exact: true }).click();
     const choices = page.getByLabel('NPC source', { exact: true });
-    check('NPC selector separates all five connections', (await choices.locator('option').allTextContents()).join('|') === 'Use server default|Claude Code login|Anthropic API|Codex login|OpenAI API|Custom API (OpenAI-compatible)|Scripted (no LLM)');
+    check('NPC selector separates all six connections', (await choices.locator('option').allTextContents()).join('|') === 'Use server default|Claude Code login|Anthropic API|Codex login|OpenAI API|Gemini API|Custom API (OpenAI-compatible)|Scripted (no LLM)');
     await choices.selectOption('anthropic-api');
     check('Anthropic choice retains its API identity', await page.evaluate(() => JSON.parse(localStorage.getItem('ac.npc.source')!).claudeMode) === 'api');
     await choices.selectOption('claude-code');

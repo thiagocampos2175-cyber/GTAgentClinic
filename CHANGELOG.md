@@ -9,6 +9,7 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - **The game in Spanish.** Spanish is the default; the title screen switches between Español and English. Menus, tablet, AgentChart, orders, examination, 3D signs, the debrief and the five cases of Orientation Day and Night Shift are translated. Scripted characters understand questions, orders, diagnoses and ECG readings written in Spanish, and answer in Spanish. With a language model, characters are asked to speak Spanish. Dictation and the browser's voices are Spanish too.
 - Practice cases can be searched by presenting complaint in Spanish. The contents of the cases outside the two shifts above are still in English.
 - Spanish guide: [docs/es/README.md](docs/es/README.md).
+- **Gemini API** as a connection for patients, families and staff: set `GEMINI_API_KEY`, then pick it on the title screen or start with `--llm gemini`. On a Mac, `npm run gemini` keeps the key in the Keychain. Shows tokens, not dollars.
 
 ### Changed
 

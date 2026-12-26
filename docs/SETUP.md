@@ -159,6 +159,7 @@ Patients, families, nurses and consultants are NPCs (non-player characters). Som
 | **Anthropic API** | Set `ANTHROPIC_API_KEY` before starting the server | Billed to your API account. |
 | **Codex login** | Run `npx codex login` after installing the game packages | ChatGPT plan allowance or API billing, depending on login. |
 | **OpenAI API** | Set `OPENAI_API_KEY` before starting the server | Billed to your API account. |
+| **Gemini API** | Set `GEMINI_API_KEY` before starting the server | Free tier or billed to your Google project. The free tier lets Google use the conversation. |
 | **Custom API (OpenAI-compatible)** | Enter the URL and model; set `LOCAL_API_KEY` if required | Depends on your server. |
 
 **Offline** uses scripts for new shifts and permits only the scripted AI doctor. Running shifts keep their connection. **Online** allows model connections.
@@ -170,7 +171,7 @@ Claude Code and Codex ask for consent before using your login. Each asks once pe
 **No default** allows per-shift connections while NPCs otherwise remain scripted. **Offline** disables LLM use for new shifts and AI doctor runs. Running shifts keep their original connection and model. Only the computer running the game can change the default. Every open menu receives the update. Menu settings last until the game server restarts. Startup still follows your flags, environment and existing local configuration. Look for `npc=` and `model=` on a shift's `[session]` line to see its connection.
 
 
-**API keys stay separate.** Anthropic uses `ANTHROPIC_API_KEY`; OpenAI uses `OPENAI_API_KEY`; a custom API uses optional `LOCAL_API_KEY`. Set them in the server environment and restart the game. The old custom-key variable is no longer read. A detected key means **Key configured**, not verified model access. Select **OpenAI API** and enter its model; no custom URL is needed. The lower NPC selector overrides the default for one new shift. See [connection setup](LLM_SOURCES.md).
+**API keys stay separate.** Anthropic uses `ANTHROPIC_API_KEY`; OpenAI uses `OPENAI_API_KEY`; Gemini uses `GEMINI_API_KEY`; a custom API uses optional `LOCAL_API_KEY`. Set them in the server environment and restart the game. The old custom-key variable is no longer read. A detected key means **Key configured**, not verified model access. Select **OpenAI API** and enter its model; no custom URL is needed. The lower NPC selector overrides the default for one new shift. See [connection setup](LLM_SOURCES.md).
 
 ### Your own API key
 

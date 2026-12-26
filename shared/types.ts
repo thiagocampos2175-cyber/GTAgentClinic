@@ -921,7 +921,7 @@ export interface GameSettings {
 }
 
 export interface LlmStatus {
-  provider: 'claude-code' | 'anthropic-api' | 'codex' | 'openai-api' | 'vllm' | 'offline';
+  provider: 'claude-code' | 'anthropic-api' | 'codex' | 'openai-api' | 'gemini' | 'vllm' | 'offline';
   label: string;
   model?: string;
   ok: boolean;

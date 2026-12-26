@@ -713,7 +713,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (!local) return json(res, 403, { error: 'Only the computer running the game can switch between online and offline.' }), true;
       const b = await body(req);
       if (typeof b.online !== 'boolean') return json(res, 400, { error: 'online must be true or false' }), true;
-      if (b.use !== undefined && !(['api', 'claude-code', 'codex', 'openai-api', 'vllm', 'none'] as unknown[]).includes(b.use)) return json(res, 400, { error: 'use must be api, claude-code, codex, openai-api, vllm or none' }), true;
+      if (b.use !== undefined && !(['api', 'claude-code', 'codex', 'openai-api', 'gemini', 'vllm', 'none'] as unknown[]).includes(b.use)) return json(res, 400, { error: 'use must be api, claude-code, codex, openai-api, gemini, vllm or none' }), true;
       if (b.consent !== undefined && b.consent !== 'claude-code' && b.consent !== 'codex') return json(res, 400, { error: 'consent must be claude-code or codex' }), true;
       let model: string | undefined;
       let custom: CustomApiConfig | undefined;

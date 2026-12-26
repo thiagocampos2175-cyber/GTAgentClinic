@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { OPENAI_NPC_MODEL, CODEX_NPC_MODEL, CODEX_MODELS, parseNpcSelection, type NpcSelection } from '../../../shared/llm';
+import { GEMINI_NPC_MODEL, OPENAI_NPC_MODEL, CODEX_NPC_MODEL, CODEX_MODELS, parseNpcSelection, type NpcSelection } from '../../../shared/llm';
 
 export function savedNpcSelection(): NpcSelection {
   try { return parseNpcSelection(JSON.parse(localStorage.getItem('ac.npc.source') ?? '{"source":"default"}')); }
@@ -29,6 +29,7 @@ export function NpcSources({ value, onChange }: { value: NpcSelection; onChange(
         const choice = e.target.value;
         if (choice === 'claude-code' || choice === 'anthropic-api') { change({ source: 'claude', claudeMode: choice === 'anthropic-api' ? 'api' : 'claude-code', model: 'haiku' }); return; }
         if (choice === 'openai-api') { change({ source: 'openai-api', model: OPENAI_NPC_MODEL }); return; }
+        if (choice === 'gemini') { change({ source: 'gemini', model: GEMINI_NPC_MODEL }); return; }
         const source = choice as NpcSelection['source'];
         change(source === 'codex' ? { source, model: CODEX_NPC_MODEL }  : source === 'vllm' ? { source, baseUrl: 'http://127.0.0.1:8000/v1' } : { source });
       }}>
@@ -37,6 +38,7 @@ export function NpcSources({ value, onChange }: { value: NpcSelection; onChange(
         <option value="anthropic-api">Anthropic API</option>
         <option value="codex">Codex login</option>
         <option value="openai-api">OpenAI API</option>
+        <option value="gemini">Gemini API</option>
         <option value="vllm">Custom API (OpenAI-compatible)</option>
         <option value="offline">Scripted (no LLM)</option>
       </select>
@@ -49,6 +51,7 @@ export function NpcSources({ value, onChange }: { value: NpcSelection; onChange(
     {value.source === 'codex' && <p className="dim">Uses your saved Codex login. Run <code>npx codex login</code> once. A ChatGPT login uses your plan allowance. Dollar costs are estimated API equivalents, not subscription charges.</p>}
     {value.source === 'claude' && <p className="dim">{value.claudeMode === 'api' ? 'Uses ANTHROPIC_API_KEY. API requests are billed separately.' : 'Uses your Claude Code login. Starting a shift authorizes this selection.'}</p>}
     {value.source === 'openai-api' && <p className="dim">Uses OPENAI_API_KEY at https://api.openai.com/v1. API requests are billed separately. Costs are estimated at Standard API prices.</p>}
+    {value.source === 'gemini' && <p className="dim">Uses GEMINI_API_KEY. On the free tier, Google may use the conversation to improve its products. Never enter real patient data.</p>}
     {value.source === 'vllm' && <p className="dim">Use any compatible server URL, including its port and API path. If a key is required, set LOCAL_API_KEY in the server environment.</p>}
     <button className="btn small" disabled={busy} onClick={async () => {
       setBusy(true); setStatus('');

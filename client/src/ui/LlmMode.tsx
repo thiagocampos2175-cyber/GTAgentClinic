@@ -5,7 +5,7 @@ import type { LlmStatus } from '../../../shared/types';
 import { store, useStore } from '../store';
 import { MenuUsage } from './Usage';
 
-type Use = 'api' | 'claude-code' | 'codex' | 'openai-api' | 'vllm' | 'none';
+type Use = 'api' | 'claude-code' | 'codex' | 'openai-api' | 'gemini' | 'vllm' | 'none';
 type ConsentUse = 'claude-code' | 'codex';
 interface Option {
   ready: boolean;
@@ -16,7 +16,7 @@ interface Option {
   needsConsent?: boolean;
   plan?: boolean;
 }
-type Options = Record<'claude' | 'api' | 'codex' | 'openai' | 'vllm' | 'none', Option>;
+type Options = Record<'claude' | 'api' | 'codex' | 'openai' | 'gemini' | 'vllm' | 'none', Option>;
 interface Draft { model: string; baseUrl?: string }
 interface Ask extends Draft { use: ConsentUse; label: string; plan?: boolean }
 interface LlmModeInfo {
@@ -39,12 +39,14 @@ const OPTIONS: { key: keyof Options; name: string }[] = [
   { key: 'api', name: 'Anthropic API' },
   { key: 'codex', name: 'Codex login' },
   { key: 'openai', name: 'OpenAI API' },
+  { key: 'gemini', name: 'Gemini API' },
   { key: 'vllm', name: 'Custom API (OpenAI-compatible)' },
   { key: 'none', name: 'No default' },
 ];
 const HELP: Partial<Record<Use, string>> = {
   api: 'Uses ANTHROPIC_API_KEY. API requests are billed separately.',
   'openai-api': 'Uses OPENAI_API_KEY. API requests are billed separately. Costs are estimates at Standard API prices.',
+  gemini: 'Uses GEMINI_API_KEY. On the free tier, Google may use the conversation to improve its products. Never enter real patient data.',
   'claude-code': 'Uses your Claude Code login. Model access depends on your account.',
   codex: 'Uses your Codex login. A ChatGPT login uses your plan allowance; an API key login is billed to that key. Costs are estimated API equivalents.',
   vllm: 'Include the port and API path. If a key is needed, set LOCAL_API_KEY on the server. Leave the model empty only if the server serves one model.',

@@ -101,7 +101,7 @@ export const skin: CaseBrief[] = [
     facts: [['Water and instrumentation', ['swim', 'water', 'clean', 'cotton'], 'I have been swimming every day and using cotton swabs afterward.'],
       ['Signs of extension', ['fever', 'headache', 'diabetes', 'immune'], 'No fever or headache. I have no diabetes or immune problems.']],
     exam: { heent_otoscopy: 'Right tragus and pinna tender to movement. Canal erythematous with debris; visible tympanic membrane intact. No mastoid tenderness or spreading cellulitis.' },
-    diagnosis: 'Acute right otitis externa', synonyms: ['otitis externa', 'swimmer’s ear', 'swimmers ear'], icd10: 'H60.501', disposition: 'discharge', vitals: { pain: 4 },
+    diagnosis: 'Acute right otitis externa', synonyms: ['otitis externa', 'swimmer’s ear', 'swimmers ear'], icd10: 'H60.331', disposition: 'discharge', vitals: { pain: 4 },
     steps: [], counseling: ['Review topical treatment and keeping the ear dry', ['drops', 'ear dry', 'swab', 'dry ear'], 'Explain topical ear drops, keeping water out and reassessment if worsening or failing to improve.'],
     teaching: 'Tragal tenderness and canal inflammation localize uncomplicated infection to the external ear. Topical therapy is first-line.',
     references: ['AAO-HNS. Clinical practice guideline on acute otitis externa. https://www.entnet.org/quality-practice/quality-products/clinical-practice-guidelines/aoe/'],

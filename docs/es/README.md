@@ -52,7 +52,10 @@ La simulación sigue en inglés por dentro y se traduce lo que se lee y se oye. 
 
 - `shared/i18n/es.json`: textos de la interfaz.
 - `content/i18n/es.json`: textos de los casos. Se quedan en el servidor para no revelar los diagnósticos en el navegador.
-- `shared/i18n/cues.ts`: palabras en español que entienden los personajes con guion.
+- `content/i18n/dx.es.json`: nombres y sinónimos en español de cada diagnóstico, para calificarlo.
+- `shared/i18n/cues.ts` y `shared/i18n/topics.ts`: palabras en español que entienden los personajes con guion.
+
+Los cambios clínicos y sus fuentes están en la [revisión clínica](revision-clinica.md).
 
 Las palabras elegidas están en el [glosario](glosario.md): español latinoamericano. Cada línea es `"inglés": "español"`. Cambie solo la parte española y conserve los huecos: `{}` (cualquier texto) y `{n}` (un número). Lo que no está en el diccionario aparece en inglés. Después ejecute:
 

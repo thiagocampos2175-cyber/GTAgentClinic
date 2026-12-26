@@ -18,7 +18,7 @@
 
 |  |  |
 |---|---|
-| **Diagnosis** | Acute right otitis externa<br>ICD-10 `H60.501` |
+| **Diagnosis** | Acute right otitis externa<br>ICD-10 `H60.331` |
 | **Accepted** (full credit) | `Acute right otitis externa` · `otitis externa` · `swimmer’s ear` · `swimmers ear` |
 | **Partial** (half credit) | — |
 | **Disposition** | best: Discharge home |

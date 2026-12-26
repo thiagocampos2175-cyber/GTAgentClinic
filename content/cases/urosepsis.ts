@@ -299,7 +299,7 @@ export const urosepsis: CaseDef = {
     harms: [
       { id: 'discharge', label: 'Discharged a septic patient', penalty: 40, rule: { type: 'dispo', decisions: ['discharge'] }, teaching: 'Sepsis with organ dysfunction requires admission.' },
       { id: 'benzo', label: 'Benzodiazepine for delirium in an older adult', penalty: 6, rule: { type: 'given', tags: ['benzodiazepine'] }, teaching: 'Benzodiazepines worsen delirium (except alcohol/benzodiazepine withdrawal).' },
-      { id: 'pcn', label: 'Penicillin-class antibiotic despite documented penicillin allergy', penalty: 5, rule: { type: 'given', tags: ['abx_piptazo', 'abx_ampsulb'] }, teaching: 'Low-risk penicillin allergy histories rarely preclude cephalosporins or carbapenems (cross-reactivity < 1%) — those are safer choices than re-challenging a penicillin in the ED.' },
+      { id: 'pcn', label: 'Penicillin-class antibiotic despite documented penicillin allergy', penalty: 5, rule: { type: 'given', tags: ['abx_piptazo', 'abx_ampsulb'] }, teaching: 'Low-risk penicillin allergy histories rarely preclude cephalosporins or carbapenems (cross-reactivity in proven penicillin allergy: about 2% for cephalosporins with a dissimilar side chain, such as ceftriaxone, and < 1% for carbapenems) — those are safer choices than re-challenging a penicillin in the ED.' },
     ],
     lowValue: [
       { codes: ['ct_head'], penalty: 3, why: 'Non-focal delirium with an obvious infectious source and no fall/anticoagulation — head CT is low-yield.' },
@@ -352,15 +352,15 @@ export const urosepsis: CaseDef = {
     ],
   },
   teaching: [
-    'Sepsis = infection + organ dysfunction (ΔSOFA ≥ 2). qSOFA (RR ≥ 22, altered mentation, SBP ≤ 100) flags risk — she scored 3/3 at triage.',
-    'Hour-1 bundle: lactate (repeat if > 2), blood cultures BEFORE antibiotics, broad-spectrum antibiotics, 30 mL/kg crystalloid for hypotension or lactate ≥ 4, norepinephrine for MAP < 65 despite fluids.',
+    'Sepsis = infection + organ dysfunction (ΔSOFA ≥ 2). qSOFA (RR ≥ 22, altered mentation, SBP ≤ 100) flags risk — she scored 3/3 at triage — but it misses cases: the 2026 Surviving Sepsis Campaign prefers NEWS, NEWS2, MEWS or SIRS as a single screening tool.',
+    'Hour-1 bundle: lactate (repeat if > 2), blood cultures BEFORE antibiotics, broad-spectrum antibiotics, 30 mL/kg crystalloid for hypotension or lactate ≥ 4, norepinephrine for MAP < 65 despite fluids. From age 65, the 2026 guideline suggests an initial MAP target of 60–65 mm Hg rather than a higher one.',
     'Prior microbiology matters: with prior ESBL E. coli, ceftriaxone is likely inadequate; carbapenems are preferred (MERINO: pip-tazo inferior to meropenem for ceftriaxone-resistant E. coli/Klebsiella bacteremia).',
     'Check triage vitals for completeness — a missing temperature hides a SIRS criterion and a sepsis screen.',
     'Delirium is a medical emergency; establish baseline cognition with collateral history. Anticholinergics such as oxybutynin are Beers-list drugs that precipitate delirium.',
-    'Low-risk penicillin allergy labels (remote childhood hives) rarely preclude cephalosporins or carbapenems (cross-reactivity < 1%).',
+    'Low-risk penicillin allergy labels (remote childhood hives) rarely preclude cephalosporins or carbapenems. In proven penicillin allergy, cross-reactivity is about 16% with aminocephalosporins such as cephalexin, 2% with cephalosporins of dissimilar side chain and < 1% with carbapenems.',
   ],
   references: [
-    'Evans L, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med. 2021;49:e1063–e1143.',
+    'Prescott HC, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026;54:725–812.',
     'Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315:801–810.',
     'Harris PNA, et al. Effect of piperacillin-tazobactam vs meropenem on 30-day mortality in E. coli or K. pneumoniae bloodstream infection and ceftriaxone resistance (MERINO). JAMA. 2018;320:984–994.',
     'American Geriatrics Society 2023 Beers Criteria Update Expert Panel. J Am Geriatr Soc. 2023;71:2052–2081.',

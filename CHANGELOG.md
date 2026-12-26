@@ -18,6 +18,12 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - The debrief no longer mixes English into a Spanish report.
 - Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
 - In Spanish, characters use the browser's voices instead of the recorded English ones.
+- Urosepsis teaching follows the 2026 Surviving Sepsis Campaign (screening tools, MAP target from age 65), and the carbon monoxide case follows the 2025 ACEP policy.
+
+### Fixed
+
+- HbA1c in SI units: the NGSP–IFCC conversion was missing its offset (8.4% showed as 92 instead of 68 mmol/mol).
+- Clinical text: penicillin–cephalosporin cross-reactivity, timolol in severe COPD, and the ICD-10-CM codes for hypoglycemia in type 1 diabetes and swimmer's ear. Every change and its source: [docs/es/revision-clinica.md](docs/es/revision-clinica.md).
 
 ## 0.4.0 – 2026-12-19
 

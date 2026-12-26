@@ -328,7 +328,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | Thyroid-stimulating hormone<br>`tsh` | 1.90 | 0.40 – 4.00 mIU/L |   | `tsh` 45–90 min |
 | Free T4<br>`ft4` | 1.20 | 0.80 – 1.80 ng/dL | 15 pmol/L | `tsh` 45–90 min |
-| Hemoglobin A1c<br>`a1c` | **8.4** H | 4.0 – 5.6 % | 92 mmol/mol | `a1c` 60–120 min |
+| Hemoglobin A1c<br>`a1c` | **8.4** H | 4.0 – 5.6 % | 68 mmol/mol | `a1c` 60–120 min |
 
 ### Toxicology
 

@@ -218,7 +218,7 @@ Only on order (`ecg12`); no protocol ECG.
 2. Pulse oximetry counts carboxyhemoglobin as oxyhemoglobin and the PaO2 stays normal; measure COHb by arterial or venous co-oximetry. The 2017 ACEP clinical policy advises against diagnosing CO toxicity with noninvasive pulse CO-oximetry.
 3. Give 100% oxygen as soon as CO poisoning is suspected: the COHb half-life falls from about 5 h on room air to roughly 1–1.5 h on 100% oxygen, and further under hyperbaric conditions.
 4. COHb correlates poorly with symptoms and outcome, especially after a delay or oxygen therapy; a falling level does not mean the patient was never at risk.
-5. Hyperbaric oxygen is usually considered after loss of consciousness, with neurological deficits, cardiovascular involvement, severe acidosis, COHb above about 25% or pregnancy; ACEP recommends HBO2 or high-flow normobaric oxygen, since HBO2's long-term superiority is uncertain.
+5. Hyperbaric oxygen is usually considered after loss of consciousness, with neurological deficits, cardiovascular involvement, severe acidosis, COHb above about 25% or pregnancy; the 2025 ACEP policy says only that selected symptomatic patients may benefit, depending on severity and availability (Level C), since HBO2's long-term superiority is uncertain.
 
 ## References
 

@@ -12,7 +12,7 @@ export function labUnit(code: string, units: UnitSystem): string {
 export function convertLab(code: string, value: number, units: UnitSystem): number {
   const a = ANALYTES[code];
   if (!a || units === 'US' || a.toSI === undefined) return value;
-  return value * a.toSI;
+  return value * a.toSI + (a.offsetSI ?? 0);
 }
 
 export function formatLabValue(code: string, value: number | string, units: UnitSystem): string {

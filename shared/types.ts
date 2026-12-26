@@ -66,6 +66,8 @@ export interface LabAnalyteDef {
   unitSI?: string;
   /** multiply conventional value by this to get SI */
   toSI?: number;
+  /** then add this (HbA1c: IFCC = 10.93 × NGSP − 23.5) */
+  offsetSI?: number;
   ref?: [number, number] | { M: [number, number]; F: [number, number] };
   critLow?: number;
   critHigh?: number;

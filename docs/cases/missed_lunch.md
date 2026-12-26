@@ -18,7 +18,7 @@
 
 |  |  |
 |---|---|
-| **Diagnosis** | Insulin-associated hypoglycemia<br>ICD-10 `E16.0` |
+| **Diagnosis** | Insulin-associated hypoglycemia<br>ICD-10 `E10.649` |
 | **Accepted** (full credit) | `Insulin-associated hypoglycemia` · `hypoglycemia` · `hypoglycaemia` |
 | **Partial** (half credit) | — |
 | **Disposition** | best: Discharge home |

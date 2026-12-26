@@ -6,6 +6,7 @@
 import dx from '../content/i18n/dx.es.json';
 import es from '../content/i18n/es.json';
 import { plain } from '../shared/i18n/cues';
+import uiText from '../shared/i18n/es.json';
 import { createTranslator, translateMessage } from '../shared/i18n/translate';
 
 const tr = createTranslator(es);
@@ -23,3 +24,8 @@ function dxWords(s: string): string {
 
 /** does a diagnosis written in Spanish say this term of the case? */
 export const saysInSpanish = (written: string, term: string): boolean => (DX.get(term) ?? []).some((es) => dxWords(written).includes(es));
+
+const ui = createTranslator(uiText);
+
+/** A spoken line as a Spanish player reads it: the case texts, then the interface's own dictionary (which the client applies). */
+export const lineInSpanish = (text: string): string => ui(tr(text));

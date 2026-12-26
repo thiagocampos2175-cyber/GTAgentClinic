@@ -11,6 +11,9 @@
  *   or if it fails, events carry only the voice and clients use a matching browser voice.
  *   The engine (kokoro-js + transformers.js, ~440 MB) is optional: `npm run voices:install` puts it
  *   in voices/node_modules. Without it, kokoro falls back to browser voices with a hint (createTts).
+ *   In a Spanish game the same engine speaks Latin American Spanish: phonemes from spanishPhonemes.ts,
+ *   voices made from Kokoro's Spanish ones (shared/voices.ts SPANISH_VOICES), and pain and
+ *   breathlessness from the patient's state (strain.ts, voicefx.mjs).
  * browser: never loads the model; clients always use browser voices (still sex/accent-matched).
  * off: no voice info at all; clients stay silent.
  */
@@ -23,9 +26,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { speechChunks } from '../../shared/speechText';
 import type { SpeechVoice, TtsMode } from '../../shared/types';
-import { clampSpeed, isKokoroVoice, KOKORO_VOICES } from '../../shared/voices';
+import { clampSpeed, isKokoroVoice, KOKORO_VOICES, type KokoroVoiceId } from '../../shared/voices';
+import { lineInSpanish } from '../i18n';
 import type { GameSession } from '../sim/session';
 import { castVoice, type SpeechEvent } from './casting';
+import { isEnglish, spanishChunks, spanishJob, strainOf, type SpanishJob, type Strain } from './strain';
 import { concatWav, encodeWav, fadeEdges, normalizeLoudness } from './wav';
 
 export type TtsStatus = 'idle' | 'loading' | 'ready' | 'failed';
@@ -82,6 +87,8 @@ interface Job {
   text: string;
   voice: string;
   speed: number;
+  /** a Spanish clip: phonemes, voice recipe and strain */
+  es?: SpanishJob;
   /** 0 = first sentence of a line (latency-critical), 1 = continuation / ad hoc */
   priority: number;
   seq: number;
@@ -317,14 +324,14 @@ export class TtsService {
           void w.terminate();
         }
       }, JOB_TIMEOUT_MS);
-      w.postMessage({ type: 'synth', id: next.id, text: next.text, voice: next.voice, speed: next.speed });
+      w.postMessage({ type: 'synth', id: next.id, text: next.text, voice: next.voice, speed: next.speed, ...(next.es ? { es: next.es } : {}) });
       return;
     }
   }
 
   /** Queue one chunk (or reuse a cached / pending clip); returns the clip id, or null when the queue is full. */
-  request(text: string, voice: string, speed: number, priority: number, wanted: () => boolean): string | null {
-    const id = clipId(voice, speed, text);
+  request(text: string, voice: string, speed: number, priority: number, wanted: () => boolean, es?: SpanishJob): string | null {
+    const id = clipId(es ? `es|${voice}|${es.pain}${es.air}${es.moan ? 'm' : ''}` : voice, speed, text);
     if (this.cache.has(id)) return id;
     const pending = this.jobs.get(id);
     if (pending) {
@@ -336,7 +343,7 @@ export class TtsService {
     if (this.jobs.size >= QUEUE_MAX) return null;
     let resolve!: (b: Buffer | null) => void;
     const promise = new Promise<Buffer | null>((r) => (resolve = r));
-    this.jobs.set(id, { id, text, voice, speed, priority, seq: ++this.seq, wanted, waiters: 0, promise, resolve });
+    this.jobs.set(id, { id, text, voice, speed, ...(es ? { es } : {}), priority, seq: ++this.seq, wanted, waiters: 0, promise, resolve });
     this.pump();
     return id;
   }
@@ -387,23 +394,28 @@ export class TtsService {
     if (this.mode === 'off') return e;
     const cast = castVoice(s, e);
     const voice: SpeechVoice = { id: cast.id, speed: cast.speed, ...(cast.phone ? { phone: true } : {}) };
-    // the neural voices speak English only: a Spanish game uses the browser's Spanish voices
-    if (this.mode === 'kokoro' && s.settings.lang !== 'es' && wanted()) {
+    if (this.mode === 'kokoro' && wanted()) {
       if (this.status === 'ready') {
         // id '' = not queued (queue full): the client speaks that part with a browser voice
         // waiting-room small talk (e.ambient) queues behind every NPC line, like the soundscape's background speech
-        voice.clips = speechChunks(e.text).map((text, i) => ({ id: this.request(text, cast.id, cast.speed, e.ambient ? 2 : i === 0 ? 0 : 1, wanted) ?? '', text }));
+        const priority = (i: number) => (e.ambient ? 2 : i === 0 ? 0 : 1);
+        const line = s.settings.lang === 'es' ? lineInSpanish(e.text) : e.text;
+        if (s.settings.lang === 'es' && !isEnglish(line)) {
+          const strain = strainOf(s, e);
+          voice.clips = spanishChunks(line, strain).map((text, i) => ({ id: this.request(text, cast.id, cast.speed, priority(i), wanted, spanishJob(text, cast.id, cast.speed, strain, i === 0)) ?? '', text }));
+        } else voice.clips = speechChunks(line).map((text, i) => ({ id: this.request(text, cast.id, cast.speed, priority(i), wanted) ?? '', text }));
       } else this.warm();
     }
     return { ...e, voice };
   }
 
   /** background = ambient speech (overhead pages, TV, radio host): queued behind every NPC line */
-  async synthesize(text: string, voice: string, speed: number, background = false): Promise<Buffer | null> {
+  async synthesize(text: string, voice: string, speed: number, background = false, spanish?: Strain): Promise<Buffer | null> {
     if (!(await this.whenReady(10 * 60_000))) return null;
     const ids: string[] = [];
-    for (const [i, chunk] of speechChunks(text).entries()) {
-      const id = this.request(chunk, voice, speed, background ? 2 : i === 0 ? 0 : 1, () => true);
+    for (const [i, chunk] of (spanish ? spanishChunks(text, spanish) : speechChunks(text)).entries()) {
+      const es = spanish && spanishJob(chunk, voice as KokoroVoiceId, speed, spanish, i === 0);
+      const id = this.request(chunk, voice, speed, background ? 2 : i === 0 ? 0 : 1, () => true, es);
       if (!id) return null;
       ids.push(id);
     }
@@ -468,7 +480,7 @@ export class TtsService {
         if (size > 16_384) return sendJson(413, { error: 'body too large' });
         chunks.push(c as Buffer);
       }
-      let b: { text?: unknown; voice?: unknown; speed?: unknown; priority?: unknown };
+      let b: { text?: unknown; voice?: unknown; speed?: unknown; priority?: unknown; lang?: unknown; pain?: unknown; air?: unknown };
       try {
         b = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
       } catch {
@@ -478,7 +490,10 @@ export class TtsService {
       const voice = b.voice === undefined ? 'af_heart' : b.voice;
       if (!speechChunks(text).length) return sendJson(400, { error: 'nothing speakable in "text"' });
       if (!isKokoroVoice(voice)) return sendJson(400, { error: 'unknown voice', voices: Object.keys(KOKORO_VOICES) });
-      const wav = await this.synthesize(text, voice, clampSpeed(typeof b.speed === 'number' ? b.speed : 1), b.priority === 'background');
+      // Spanish samples: { lang: 'es', pain: 0-3, air: 0-3 }
+      const level = (v: unknown): Strain['pain'] => (v === 1 || v === 2 || v === 3 ? v : 0);
+      const spanish = b.lang === 'es' ? { pain: level(b.pain), air: level(b.air) } : undefined;
+      const wav = await this.synthesize(text, voice, clampSpeed(typeof b.speed === 'number' ? b.speed : 1), b.priority === 'background', spanish);
       if (!wav) return sendJson(503, { error: 'synthesis unavailable', status: this.status, detail: this.detail });
       return sendWav(wav, false);
     }

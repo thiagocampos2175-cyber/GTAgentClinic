@@ -2,20 +2,24 @@
  * Kokoro TTS worker thread. Owns the ONNX model so phonemization and inference never block the
  * server's 100 ms simulation loop. Started lazily by TtsService.warm() (server/tts/index.ts).
  *
- * Plain JavaScript with no relative imports on purpose: worker threads do not reliably get tsx's
+ * Plain JavaScript that imports only plain JavaScript, on purpose: worker threads do not reliably get tsx's
  * TypeScript resolution (Node 22 strips types natively but needs explicit extensions; Node 20
  * cannot run .ts at all), so this file loads the same way under tsx, plain node, any version.
  * The protocol types live in index.ts (TtsWorkerInit / TtsWorkerMsg).
  *
- * main → worker: { type: 'synth', id, text, voice, speed }
+ * main → worker: { type: 'synth', id, text, voice, speed, es? }   es: a Spanish clip (strain.ts SpanishJob)
  * worker → main: { type: 'progress', file, loaded, total }
  *                { type: 'ready', ms }                        model loaded + warm-up inference done
  *                { type: 'done', id, pcm, sampleRate, ms }    pcm: Float32Array (transferred)
  *                { type: 'fail', id, message }
  *                { type: 'fatal', message }                   model could not be loaded
  */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { parentPort, workerData } from 'node:worker_threads';
+import { blendStyle, perform, seedOf } from './voicefx.mjs';
 
 const init = workerData;
 const port = parentPort;
@@ -56,7 +60,35 @@ async function load() {
   const tts = new KokoroTTS(model, tokenizer);
   await tts.generate('Ready.', { voice: 'af_heart', speed: 1 }); // first run allocates and optimizes
   port.postMessage({ type: 'ready', ms: Math.round(performance.now() - t0) });
-  return tts;
+  return { tts, tf };
+}
+
+/**
+ * Spanish: kokoro-js only knows English spelling and has no way to mix voices, so the phonemes come
+ * from the server (spanishPhonemes.ts) and the model is run here with a style of our own.
+ */
+const styles = new Map();
+function style(voice) {
+  if (!styles.has(voice)) {
+    const dist = createRequire(init.engine ?? import.meta.url).resolve('kokoro-js');
+    const b = readFileSync(path.join(path.dirname(dist), '..', 'voices', `${voice}.bin`));
+    styles.set(voice, new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)));
+  }
+  return styles.get(voice);
+}
+
+async function spanish({ tts, tf }, m) {
+  const base = style(m.es.base);
+  const other = style(m.voice);
+  const say = async (ph, speed) => {
+    const { input_ids } = tts.tokenizer(ph, { truncation: true });
+    // a style row for every length of input, 256 numbers each
+    const at = 256 * Math.min(Math.max(input_ids.dims.at(-1) - 2, 0), 509);
+    const mixed = blendStyle(base.subarray(at, at + 256), other.subarray(at, at + 256), m.es.mix);
+    const { waveform } = await tts.model({ input_ids, style: new tf.Tensor('float32', mixed, [1, 256]), speed: new tf.Tensor('float32', [speed], [1]) });
+    return Float32Array.from(waveform.data);
+  };
+  return perform(m.es, say, seedOf(m.text));
 }
 
 const ready = load();
@@ -68,9 +100,9 @@ port.on('message', (m) => {
   if (m?.type !== 'synth') return;
   chain = chain.then(async () => {
     try {
-      const tts = await ready;
+      const engine = await ready;
       const t0 = performance.now();
-      const out = await tts.generate(m.text, { voice: m.voice, speed: m.speed });
+      const out = m.es ? { audio: await spanish(engine, m), sampling_rate: 24000 } : await engine.tts.generate(m.text, { voice: m.voice, speed: m.speed });
       const pcm = new Float32Array(out.audio);
       port.postMessage({ type: 'done', id: m.id, pcm, sampleRate: out.sampling_rate, ms: Math.round(performance.now() - t0) }, [pcm.buffer]);
     } catch (e) {

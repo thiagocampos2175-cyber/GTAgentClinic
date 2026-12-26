@@ -289,6 +289,7 @@ npm run voices:remove       # removes it again
 `npm install` and `npm ci` in the game folder leave it alone. Without it, the startup line `NPC voices:` and the voice setting in the menu say how to add it.
 
 - **The first neural use downloads the model, about 326 MB,** into `~/.cache/GTAgentClinic/models` (Windows: `%LOCALAPPDATA%\GTAgentClinic\cache\models`; Linux honours `XDG_CACHE_HOME`), outside the game folder. The terminal shows the progress. Until it is ready, NPCs use your browser's built-in voices.
+- **In Spanish** the neural voices speak Latin American Spanish, and a patient's voice carries pain and breathlessness ([details, in Spanish](es/README.md#voces-neuronales)).
 - With voices on, the game server needs about 1 GB more memory. On a small machine, `AGENTCLINIC_TTS_DTYPE=q8` loads a 92 MB version that needs roughly half as much.
 - `npm start -- --tts browser` uses browser voices even with the engine installed; `--tts off` keeps NPCs silent.
 

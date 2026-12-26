@@ -11,6 +11,7 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - All 111 cases are in Spanish: what patients, relatives and phone contacts say, results, findings, scoring and teaching. Diagnoses written in Spanish are recognized in every case, and scripted patients of the case library understand questions and explanations in Spanish.
 - Spanish guide: [docs/es/README.md](docs/es/README.md).
 - **Gemini API** as a connection for patients, families and staff: set `GEMINI_API_KEY`, then pick it on the title screen or start with `--llm gemini`. On a Mac, `npm run gemini` keeps the key in the Keychain. Shows tokens, not dollars.
+- **Neural voices in Spanish** (`npm run voices:install`): 26 Latin American Spanish voices made from Kokoro's three, one per cast voice. Patients in pain sound higher and groan; breathless patients speak in short groups with audible breaths. Both follow the patient's state and ease with treatment. Guide: [docs/es/README.md](docs/es/README.md#voces-neuronales).
 - An AI doctor started from the Spanish interface speaks, documents and thinks aloud in Spanish.
 
 ### Changed
@@ -20,7 +21,7 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - Spanish is now Latin American, in everyday and medical language. Word choices: [docs/es/glosario.md](docs/es/glosario.md).
 - The debrief no longer mixes English into a Spanish report.
 - Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
-- In Spanish, characters use the browser's voices instead of the recorded English ones.
+- In Spanish without the neural voices, characters use the browser's voices instead of the recorded English ones.
 - Urosepsis teaching follows the 2026 Surviving Sepsis Campaign (screening tools, MAP target from age 65), and the carbon monoxide case follows the 2025 ACEP policy.
 
 ### Fixed

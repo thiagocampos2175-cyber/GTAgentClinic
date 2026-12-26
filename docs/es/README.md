@@ -51,6 +51,20 @@ Gasta el uso de su plan de ChatGPT. OpenAI incluye Codex para terminal en el pla
 
 **Cómo saber si responde el modelo:** el indicador ◆ suma tokens con cada respuesta. Si no sube, está hablando el guion, y Terminal muestra el motivo.
 
+## Voces neuronales
+
+Sin instalar nada, los personajes hablan con las voces de su navegador. Con las neuronales, cada personaje tiene su propia voz y la del paciente cambia con su estado.
+
+1. En Terminal, dentro de la carpeta del juego: `npm run voices:install` (unos 440 MB).
+2. Reinicie el juego con `npm start` y active 🔊. La primera vez descarga el modelo (326 MB); mientras tanto se oyen las del navegador.
+
+- **Origen:** las voces parten de las tres en español de Kokoro (Dora, Alex y Santa). Conservan su melodía y su acento, y cambian el timbre y el tono. Las recetas están en `SPANISH_VOICES` (`shared/voices.ts`).
+- **Dolor:** a partir de 4/10 sube el tono; desde 6/10 hay un quejido al empezar, y desde 8/10 más temblor y pausas más largas.
+- **Disnea:** desde 22 respiraciones por minuto se oye tomar aire entre frases; desde 25 las frases son cortas; por encima de 30, o desde 25 con SpO₂ menor de 90 %, dice dos o tres palabras por respiración. Los umbrales son para adultos.
+- La voz mejora cuando el tratamiento mejora al paciente. Los criterios y sus fuentes están en `server/tts/strain.ts`.
+
+El quejido, el temblor y el ruido de la respiración son una recreación, no grabaciones de pacientes.
+
 ## Cambiar de idioma
 
 En la pantalla de inicio, debajo del título: **Español** / **English**. El juego recuerda la elección.
@@ -63,7 +77,7 @@ En la pantalla de inicio, debajo del título: **Español** / **English**. El jue
 | Casos de Día de orientación y Turno de noche (tobillo, apendicitis, urosepsis, IAMCEST, FA) | En español |
 | Motivos de consulta y buscador de los 111 casos | En español |
 | Contenido de los otros 106 casos | En español |
-| Voces | Las del navegador en español. Las voces grabadas del original están en inglés |
+| Voces | Las del navegador, o voces neuronales en español latinoamericano ([cómo activarlas](#voces-neuronales)). La megafonía, la televisión y la radio siguen en inglés |
 | Conversación con modelo de IA | Se le pide que hable en español; no está probado con un modelo real |
 
 ## Cómo funciona y cómo corregir una traducción

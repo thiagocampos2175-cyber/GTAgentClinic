@@ -42,6 +42,43 @@ export const KOKORO_VOICES = {
 
 export type KokoroVoiceId = keyof typeof KOKORO_VOICES;
 
+/**
+ * The native speaker behind each cast voice in Spanish: a person from Colombia (col) or Chile (chi)
+ * whose recording the Chatterbox voices imitate (voices/es/speakers.json). Characters keep their
+ * casting: whoever sounds different in English sounds different in Spanish. Speakers are paired by
+ * sex and by order of pitch, low to high.
+ */
+export const SPANISH_SPEAKERS: Record<KokoroVoiceId, string> = {
+  af_heart: 'col_f_5223',
+  af_bella: 'col_f_2436',
+  af_nicole: 'col_f_2484', // not cast
+  af_aoede: 'col_f_2484',
+  af_kore: 'col_f_3349',
+  af_sarah: 'col_f_6136',
+  af_alloy: 'chi_f_7049',
+  af_nova: 'chi_f_6136',
+  af_sky: 'chi_f_8421',
+  af_jessica: 'col_f_1523',
+  af_river: 'col_f_3034',
+  am_fenrir: 'col_m_8421',
+  am_michael: 'chi_m_7508',
+  am_puck: 'col_m_5223',
+  am_echo: 'chi_m_610',
+  am_eric: 'col_m_2121',
+  am_liam: 'chi_m_3397',
+  am_onyx: 'chi_m_2484',
+  am_santa: 'col_m_8784',
+  am_adam: 'chi_m_7508', // not cast
+  bf_emma: 'chi_f_3397',
+  bf_isabella: 'col_f_3397',
+  bf_alice: 'chi_f_4310',
+  bf_lily: 'chi_f_1523',
+  bm_george: 'col_m_6136',
+  bm_fable: 'col_m_2484',
+  bm_lewis: 'col_m_3034',
+  bm_daniel: 'chi_m_3349',
+};
+
 /** Authored TTS casting for one character. speed: 1 = normal, elderly speakers ≈ 0.85–0.95. */
 export interface TtsVoice {
   id: KokoroVoiceId;

@@ -11,6 +11,7 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - All 111 cases are in Spanish: what patients, relatives and phone contacts say, results, findings, scoring and teaching. Diagnoses written in Spanish are recognized in every case, and scripted patients of the case library understand questions and explanations in Spanish.
 - Spanish guide: [docs/es/README.md](docs/es/README.md).
 - **Gemini API** as a connection for patients, families and staff: set `GEMINI_API_KEY`, then pick it on the title screen or start with `--llm gemini`. On a Mac, `npm run gemini` keeps the key in the Keychain. Shows tokens, not dollars.
+- **Latin American voices in Spanish** (`npm run voices:es`, Macs with Apple Silicon): 26 voices that imitate native speakers from Colombia and Chile, one per cast voice, made on the computer by Chatterbox. The sound comes from Chatterbox Turbo's two-pass decoder: with the model's own, an M1 took 2.5 seconds per second of speech. A patient in pain sounds more intense; a breathless one speaks in short groups with audible breaths. Both follow the patient's state and ease with treatment. On a computer too slow for conversation, lines go to the browser's voice; `npm run voices:es:test` measures it. Guide: [docs/es/README.md](docs/es/README.md#voces-latinoamericanas).
 - An AI doctor started from the Spanish interface speaks, documents and thinks aloud in Spanish.
 
 ### Changed
@@ -21,7 +22,7 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - Spanish is now Latin American, in everyday and medical language. Word choices: [docs/es/glosario.md](docs/es/glosario.md).
 - The debrief no longer mixes English into a Spanish report.
 - Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
-- In Spanish, characters use the browser's voices instead of the recorded English ones.
+- In Spanish without those voices, characters use the browser's Spanish voices, never the English neural ones.
 - Urosepsis teaching follows the 2026 Surviving Sepsis Campaign (screening tools, MAP target from age 65), and the carbon monoxide case follows the 2025 ACEP policy.
 
 ### Fixed

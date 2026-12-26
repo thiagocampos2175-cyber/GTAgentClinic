@@ -1,0 +1,54 @@
+{
+  "license": "CC BY-SA 4.0",
+  "credit": "Google, crowdsourced high-quality Latin American Spanish speech (OpenSLR 72 Colombia, OpenSLR 71 Chile); Guevara-Rukoz et al., LREC 2020, https://aclanthology.org/2020.lrec-1.801",
+  "files": {
+    "col_f": {
+      "repo": "ylacombe/google-colombian-spanish",
+      "revision": "18c187b1bfa6f5ada649e4886d02744ea9acafa2",
+      "file": "female/train-00000-of-00003-f5351e75d6156066.parquet"
+    },
+    "col_m": {
+      "repo": "ylacombe/google-colombian-spanish",
+      "revision": "18c187b1bfa6f5ada649e4886d02744ea9acafa2",
+      "file": "male/train-00000-of-00003-5321ea03dacc9bf6.parquet"
+    },
+    "chi_f": {
+      "repo": "ylacombe/google-chilean-spanish",
+      "revision": "082619e99a37715ab8db45b0bc8188ba98a80130",
+      "file": "female/train-00000-of-00002-b4948fa123a3176b.parquet"
+    },
+    "chi_m": {
+      "repo": "ylacombe/google-chilean-spanish",
+      "revision": "082619e99a37715ab8db45b0bc8188ba98a80130",
+      "file": "male/train-00000-of-00003-07d5ac1d67ebead8.parquet"
+    }
+  },
+  "speakers": {
+    "chi_f_1523": [8, 10, 11, 22],
+    "chi_f_3397": [39, 63, 76],
+    "chi_f_4310": [15, 19, 30],
+    "chi_f_6136": [12, 24, 35],
+    "chi_f_7049": [21, 23, 31],
+    "chi_f_8421": [17, 20, 66],
+    "chi_m_2484": [5, 28],
+    "chi_m_3349": [6, 27, 35],
+    "chi_m_3397": [15, 21, 24],
+    "chi_m_610": [13, 25],
+    "chi_m_7508": [72, 76],
+    "col_f_1523": [8, 14, 30],
+    "col_f_2436": [0, 3, 15, 37],
+    "col_f_2484": [17, 49],
+    "col_f_3034": [5, 54, 78],
+    "col_f_3349": [19, 28],
+    "col_f_3397": [1, 16, 18],
+    "col_f_5223": [11, 26, 44],
+    "col_f_6136": [6, 61, 77],
+    "col_m_2121": [2, 40],
+    "col_m_2484": [5, 18, 19, 59],
+    "col_m_3034": [9, 16, 32],
+    "col_m_5223": [7, 45, 50],
+    "col_m_6136": [44, 57, 84, 95],
+    "col_m_8421": [13, 39, 42],
+    "col_m_8784": [20, 28]
+  }
+}

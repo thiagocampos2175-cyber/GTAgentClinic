@@ -40,6 +40,9 @@
     "library:fetch": "node scripts/library/fetch-europepmc.mjs",
     "voices:install": "node scripts/voices.mjs install",
     "voices:remove": "node scripts/voices.mjs remove",
+    "voices:es": "node scripts/voices-es.mjs install",
+    "voices:es:test": "node scripts/voices-es.mjs test",
+    "voices:es:remove": "node scripts/voices-es.mjs remove",
     "mac-launcher": "node scripts/mac-launcher.mjs"
   },
   "engines": {

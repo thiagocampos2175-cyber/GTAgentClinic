@@ -74,7 +74,13 @@ export interface SpanishEngine {
 
 export function findSpanishEngine(cacheDir = defaultCacheDir(), root = ROOT): SpanishEngine | null {
   const dir = path.join(cacheDir, 'voices-es');
-  return existsSync(path.join(dir, 'installed.json')) ? { dir, python: path.join(dir, 'venv', 'bin', 'python'), script: path.join(root, 'voices', 'es', 'engine.py') } : null;
+  try {
+    // version 1 had another decoder, too slow to talk with: npm run voices:es updates it
+    if (JSON.parse(readFileSync(path.join(dir, 'installed.json'), 'utf8')).version !== 2) return null;
+  } catch {
+    return null;
+  }
+  return { dir, python: path.join(dir, 'venv', 'bin', 'python'), script: path.join(root, 'voices', 'es', 'engine.py') };
 }
 
 /** why the server speaks with browser voices although kokoro was asked for (npm start's output, the menu, /api/tts) */
@@ -425,7 +431,7 @@ export class TtsService {
   }
 
   private idOf(text: string, voice: string, speed: number, es?: SpanishJob): string {
-    return clipId(es ? `chatterbox1|${es.speaker}|${es.pain}${es.air}` : voice, es ? 1 : speed, text);
+    return clipId(es ? `chatterbox2|${es.speaker}|${es.pain}${es.air}` : voice, es ? 1 : speed, text);
   }
 
   /** is this clip already made? */

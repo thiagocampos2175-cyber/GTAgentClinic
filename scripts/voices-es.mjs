@@ -4,7 +4,7 @@
  * for Macs with Apple Silicon and macOS 15 or later. They need Python, which this script brings along: everything lives in
  * one folder of the game's cache, nothing is installed system-wide, and `remove` deletes that folder.
  *
- *   npm run voices:es            install (about 2 GB of downloads), then restart the game
+ *   npm run voices:es            install (about 3 GB of downloads), then restart the game
  *   npm run voices:es:test       how fast this Mac makes the voices
  *   npm run voices:es:remove     remove them
  *   node scripts/voices-es.mjs status
@@ -23,7 +23,8 @@ const src = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const cache = process.env.AGENTCLINIC_CACHE_DIR || path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'GTAgentClinic');
 const dir = path.join(cache, 'voices-es');
 const python = path.join(dir, 'venv', 'bin', 'python');
-/** written last: what is installed, and complete */
+/** written last: what is installed, and complete. VERSION also in server/tts/index.ts findSpanishEngine */
+const VERSION = 2;
 const stamp = path.join(dir, 'installed.json');
 
 const UV = {
@@ -57,27 +58,30 @@ async function uv() {
   return bin;
 }
 
+/** an older installation lacks the fast decoder: `install` adds what is missing */
+const ready = existsSync(stamp) && JSON.parse(readFileSync(stamp, 'utf8')).version === VERSION;
+
 const cmd = process.argv[2] ?? 'status';
 if (cmd === 'install') {
   if (process.platform !== 'darwin' || process.arch !== 'arm64') die('Estas voces necesitan una Mac con Apple Silicon (M1 o posterior). El juego usa las voces del navegador.');
   // Darwin 24 = macOS 15, the oldest the MLX builds run on
   if (Number(os.release().split('.')[0]) < 24) die('Estas voces necesitan macOS 15 o posterior. El juego usa las voces del navegador.');
   mkdirSync(dir, { recursive: true });
-  console.log(`  Instalando las voces latinoamericanas en ${dir} (unos 2 GB de descargas)…`);
+  console.log(`  Instalando las voces latinoamericanas en ${dir} (unos 3 GB de descargas)…`);
   const env = { UV_PYTHON_INSTALL_DIR: path.join(dir, 'python'), UV_CACHE_DIR: path.join(dir, 'uv-cache'), UV_NO_CONFIG: '1' };
   const u = await uv();
   if (!existsSync(python)) run(u, ['venv', '-q', '--managed-python', '--python', '3.12', path.join(dir, 'venv')], env);
   run(u, ['pip', 'sync', '--python', python, '--require-hashes', path.join(src, 'requirements.lock')], env);
   run(python, [path.join(src, 'setup.py'), dir]);
   rmSync(env.UV_CACHE_DIR, { recursive: true, force: true });
-  writeFileSync(stamp, `${JSON.stringify({ installed: new Date().toISOString().slice(0, 10) })}\n`);
+  writeFileSync(stamp, `${JSON.stringify({ version: VERSION, installed: new Date().toISOString().slice(0, 10) })}\n`);
   console.log('  ● Voces instaladas. Reinicie el juego (Ctrl+C y npm start) y active 🔊.');
 } else if (cmd === 'test') {
-  if (!existsSync(stamp)) die('Las voces no están instaladas: npm run voices:es');
+  if (!ready) die('Las voces no están instaladas: npm run voices:es');
   run(python, [path.join(src, 'bench.py'), dir, ...process.argv.slice(3)]);
 } else if (cmd === 'remove') {
   if (existsSync(dir)) rmSync(dir, { recursive: true, force: true });
   console.log('  ◌ Voces latinoamericanas quitadas. El juego usa las del navegador después de reiniciar.');
 } else if (cmd === 'status') {
-  console.log(existsSync(stamp) ? `  ● Voces latinoamericanas: instaladas en ${dir} (${JSON.parse(readFileSync(stamp, 'utf8')).installed}).` : '  ◌ Voces latinoamericanas: no instaladas. npm run voices:es las añade (Mac con Apple Silicon, unos 2 GB).');
+  console.log(ready ? `  ● Voces latinoamericanas: instaladas en ${dir} (${JSON.parse(readFileSync(stamp, 'utf8')).installed}).` : '  ◌ Voces latinoamericanas: no instaladas. npm run voices:es las añade (Mac con Apple Silicon, unos 3 GB).');
 } else die('Uso: node scripts/voices-es.mjs install | test | status | remove');

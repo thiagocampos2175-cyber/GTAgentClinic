@@ -182,7 +182,7 @@ describe('the Spanish voice service', () => {
     const cache = path.join(tmp, 'cache');
     expect(createTts(undefined, tmp, cache).spanish).toBeUndefined();
     mkdirSync(path.join(cache, 'voices-es'), { recursive: true });
-    writeFileSync(path.join(cache, 'voices-es', 'installed.json'), '{}');
+    writeFileSync(path.join(cache, 'voices-es', 'installed.json'), '{"version":2}');
     const tts = createTts(undefined, tmp, cache);
     expect(tts.mode).toBe('browser');
     expect(tts.spanish!.chatterbox!.python).toBe(path.join(cache, 'voices-es', 'venv', 'bin', 'python'));

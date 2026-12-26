@@ -1,5 +1,6 @@
 """
-Downloads what engine.py needs into <folder>/{model,tokenizer,speakers}: exact versions, checked by
+Downloads what engine.py needs into <folder>/{model,decoder,tokenizer,speakers}, and listens once to the
+recordings (voices.safetensors), so the game never has to load the models that do it. Exact versions, checked by
 SHA-256. Weights are safetensors (numbers only) and no downloaded code is run. Safe to run again:
 what is already there and intact is kept. Run by scripts/voices-es.mjs.
 """
@@ -21,6 +22,10 @@ FILES = {
         "model.safetensors": "35c2653a76fd5ba5f1643ae641638a20eb18e115a4b810999e05000044e50a79",
         "tokenizer.json": "69632f47220a788a52ce2661d096453c5655e9bf25289d89a8d832c46ee07dbf",  # check-secrets:allow (a checksum)
         "config.json": "8ad90b69233beecea2d32868a40d099b7c2879f16391e21c9bd3e55608d8cd1f",
+    }),
+    # Resemble AI's Chatterbox Turbo (MIT) at 8 bits: only its fast sound decoder is used
+    "decoder": ("mlx-community/chatterbox-turbo-8bit", "2f2e21a03863f86a1274d1060dcc188e7cde77e1", {
+        "model.safetensors": "cbfe447b04d11bb2d877f1305c37945ca109ffcf74a982a533e4baa40f273ba2",
     }),
     "tokenizer": ("mlx-community/S3TokenizerV2", "e0c9886f0e1c35ae85b1f27277416fb19fc72bec", {
         "model.safetensors": "928726bc1f206a613d36b8f49e297eae9c5593a21bf9b92ddfe2c23f85eb92cc",
@@ -84,8 +89,40 @@ def speakers(base):
             tmp.rename(out / f"{s}.wav")
 
 
+def listen(base):
+    """What the engine needs to know about each speaker: their manner of speaking and the sound of their voice."""
+    out = base / "voices.safetensors"
+    names = sorted(json.loads((Path(__file__).parent / "speakers.json").read_text())["speakers"])
+    import mlx.core as mx
+
+    if out.exists() and {k.split("/")[0] for k in mx.load(str(out))} == set(names):
+        return
+    import huggingface_hub
+    from mlx_audio.tts.models.chatterbox.chatterbox import Model
+
+    # the library would look its tokenizer up online: it gets the copy checked above
+    huggingface_hub.snapshot_download = lambda **_: str(base / "tokenizer")
+    model = Model.from_pretrained(str(base / "model"))
+    known = {}
+    for i, name in enumerate(names, 1):
+        print(f"  listening to speaker {i} of {len(names)}", flush=True)
+        x, _ = sf.read(base / "speakers" / f"{name}.wav", dtype="float32")
+        whole = model.prepare_conditionals(mx.array(x), RATE)
+        # five seconds are enough for the sound of the voice, and the decoder works half as much as with ten
+        short = model.prepare_conditionals(mx.array(x[: 5 * RATE]), RATE)
+        known[f"{name}/manner"] = whole.t3.speaker_emb
+        known[f"{name}/manner_tokens"] = whole.t3.cond_prompt_speech_tokens
+        for k in ("prompt_token", "prompt_feat", "embedding"):
+            known[f"{name}/{k}"] = short.gen[k]
+        mx.eval(*known.values())
+    tmp = base / "voices.part.safetensors"
+    mx.save_safetensors(str(tmp), known)
+    tmp.rename(out)
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     weights(folder)
     speakers(folder)
+    listen(folder)
     print("  done", flush=True)

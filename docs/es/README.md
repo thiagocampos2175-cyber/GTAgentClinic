@@ -55,7 +55,7 @@ Gasta el uso de su plan de ChatGPT. OpenAI incluye Codex para terminal en el pla
 
 Sin instalar nada, los personajes hablan con las voces en español de su navegador. En una Mac con Apple Silicon (M1 o posterior) y macOS 15 o más nuevo puede darle a cada personaje una voz propia, que además cambia con el estado del paciente.
 
-1. En Terminal, dentro de la carpeta del juego: `npm run voices:es` (descarga unos 2 GB).
+1. En Terminal, dentro de la carpeta del juego: `npm run voices:es` (descarga unos 3 GB).
 2. Reinicie el juego con `npm start` y active 🔊. El motor tarda un poco en cargar; mientras tanto se oye la voz del navegador.
 
 Otros comandos: `npm run voices:es:test` mide la velocidad en su Mac y `npm run voices:es:remove` lo quita todo.
@@ -64,7 +64,7 @@ Otros comandos: `npm run voices:es:test` mide la velocidad en su Mac y `npm run 
 - **Dolor:** la voz gana intensidad a partir de 4/10, y más desde 6/10 y 8/10.
 - **Disnea:** desde 22 respiraciones por minuto se oye tomar aire entre frases; desde 25 las frases son cortas; por encima de 30, o desde 25 con SpO₂ menor de 90 %, dice dos o tres palabras por respiración. Los umbrales son para adultos.
 - La voz mejora cuando el tratamiento mejora al paciente. Los criterios y sus fuentes están en `server/tts/strain.ts`.
-- **Velocidad:** es un modelo grande. El juego mide cuánto tarda y, si una frase fuera a empezar más de 10 segundos tarde, la dice el navegador. Lo ya generado se guarda (hasta 500 MB) y la próxima vez suena sin espera.
+- **Velocidad:** es un modelo grande. La primera versión tardaba 2.5 segundos por cada segundo de voz en una Mac M1 de 8 GB; la actual usa un decodificador de sonido más corto, todavía sin medir en una Mac. Si instaló la primera, repita `npm run voices:es`: solo descarga lo que falta. El juego mide cuánto tarda y, si una frase fuera a empezar más de 10 segundos tarde, la dice el navegador. Lo ya generado se guarda (hasta 500 MB) y la próxima vez suena sin espera.
 - **Final de las frases:** el modelo a veces sigue hablando después de la última palabra, con ruido o palabras inventadas. El motor sigue la lectura del texto, lo detiene ahí y recorta lo que sobra. Si una frase no sale completa en tres intentos, la dice el navegador.
 
 La intensidad del dolor y el ruido de la respiración son una recreación, no grabaciones de pacientes.

@@ -5,6 +5,12 @@ native speaker (voices/es/speakers.json). Installed by `npm run voices:es`.
 
 The server (server/tts/spanishWorker.mjs) starts this file and talks to it in lines of JSON:
 
+Two models take turns. The first (T3) turns text into 25 speech tokens a second, in the speaker's
+manner; the second turns the tokens into sound. The es-mx-latam model's own decoder takes 20 passes
+for that. Resemble AI's distilled one (Chatterbox Turbo, MIT) reads the same tokens and takes 2: on
+an M1 the long way was two thirds of the work. Both speak from `voices.safetensors`, what setup.py
+heard in the 26 recordings, so neither the recordings nor the models that listen are loaded here.
+
   in   {"id", "speaker", "text", "groups": [breath groups], "exaggeration", "seed"}
   out  {"type": "ready", "ms"}
        {"type": "done", "id", "pcm": base64 float32 at 24 kHz, "gaps": [seconds], "stats"}
@@ -16,6 +22,7 @@ attention heads follow the text while it speaks (Resemble AI's own analyzer uses
 the first silence after it. The same reading says where each breath group ends ("gaps").
 """
 import base64
+import contextlib
 import json
 import os
 import sys
@@ -33,20 +40,6 @@ FRAMES = 25  # speech tokens per second
 HEADS = {9: 2, 12: 15, 13: 11}
 # after the last word: how long the model may take to close the sentence by itself
 GRACE = 12
-
-
-class FinalSlope(nn.Module):
-    """
-    The V3 vocoder's last activation has slope 0.01; mlx-audio 0.6 uses 0.1 there, which saturates
-    the sound. Its input is already "leaked" by 0.1, so another 0.1 on the negative side sets it right.
-    """
-
-    def __init__(self, conv):
-        super().__init__()
-        self.conv = conv
-
-    def __call__(self, x):
-        return self.conv(mx.where(x < 0, x * 0.1, x))
 
 
 class Reader:
@@ -145,29 +138,36 @@ def cut_tail(x, done):
     return x
 
 
+def quantized(module, weights):
+    """load 8-bit weights: only the layers that were quantized have "scales\""""
+    nn.quantize(module, group_size=64, bits=8, class_predicate=lambda path, m: hasattr(m, "to_quantized") and f"{path}.scales" in weights)
+    module.load_weights(list(weights.items()), strict=False)
+    module.eval()
+    return module
+
+
+def part(path, prefix):
+    return {k[len(prefix) :]: v for k, v in mx.load(str(path)).items() if k.startswith(prefix)}
+
+
 class Voice:
-    def __init__(self, model_dir, speakers_dir, tokenizer_dir):
-        import huggingface_hub
+    def __init__(self, base):
         from mlx_audio.tts.models.chatterbox.chatterbox import Model
+        from mlx_audio.tts.models.chatterbox.config import ModelConfig
+        from mlx_audio.tts.models.chatterbox_turbo.models.s3gen.s3gen import S3Token2Wav
 
-        # the library prints (stdout is our protocol) and would look up its speech tokenizer online
-        # every time: it gets the copy that was installed
-        out, sys.stdout = sys.stdout, sys.stderr
-        online, huggingface_hub.snapshot_download = huggingface_hub.snapshot_download, lambda **_: str(tokenizer_dir)
-        try:
-            self.model = Model.from_pretrained(str(model_dir))
-        finally:
-            sys.stdout, huggingface_hub.snapshot_download = out, online
-        v = self.model.s3gen.mel2wav
-        v.conv_post = FinalSlope(v.conv_post)
-        self.reader = Reader(self.model.t3.tfmr.model.layers)
-        self.speakers = Path(speakers_dir)
+        # MLX makes arrays when they are used: of this model only the text half ever is
+        self.model = Model(ModelConfig.from_dict(json.loads((base / "model" / "config.json").read_text())))
+        self.model._init_text_tokenizers(base / "model")
+        t3 = self.model.t3
+        quantized(t3, t3.sanitize(part(base / "model" / "model.safetensors", "t3.")))
+        self.decoder = quantized(S3Token2Wav(meanflow=True), part(base / "decoder" / "model.safetensors", "s3gen."))
+        mx.eval(t3.parameters(), {k: v for k, v in self.decoder.parameters().items() if k != "speaker_encoder"})
+        self.reader = Reader(t3.tfmr.model.layers)
         self.known = {}
-
-    def speaker(self, name):
-        if name not in self.known:
-            self.known[name] = self.model.prepare_conditionals(str(self.speakers / f"{name}.wav"), RATE, 0.5)
-        return self.known[name]
+        for k, v in mx.load(str(base / "voices.safetensors")).items():
+            name, what = k.split("/")
+            self.known.setdefault(name, {})[what] = v
 
     def tokens(self, text):
         # in lower case, as Resemble AI's own package reads it (mlx-audio would keep the capitals)
@@ -181,10 +181,10 @@ class Voice:
         t0 = time.perf_counter()
         t3, hp = self.model.t3, self.model.t3.hp
         mx.random.seed(seed)
-        known = self.speaker(speaker)
+        known = self.known[speaker]
         cond = T3Cond(
-            speaker_emb=known.t3.speaker_emb,
-            cond_prompt_speech_tokens=known.t3.cond_prompt_speech_tokens,
+            speaker_emb=known["manner"],
+            cond_prompt_speech_tokens=known["manner_tokens"],
             emotion_adv=mx.ones((1, 1, 1)) * exaggeration,
         )
         toks = self.tokens(text)
@@ -229,7 +229,9 @@ class Voice:
         self.said = said[1:]
         t1 = time.perf_counter()
         speech = mx.array([[t for t in said[1:] if t < hp.start_speech_token]], dtype=mx.int32)
-        wav = np.array(self.model.s3gen(speech_tokens=speech, ref_dict=known.gen, finalize=True), dtype=np.float32).reshape(-1)
+        ref = {k: known[k] for k in ("prompt_token", "prompt_feat", "embedding")}
+        ref["prompt_token_len"] = mx.array([ref["prompt_token"].shape[1]])
+        wav = np.array(self.decoder.inference(speech, ref_dict=ref)[0], dtype=np.float32).reshape(-1)
         mx.clear_cache()
         done = None if r.done_at is None else r.done_at / FRAMES
         x = cut_tail(wav, done)
@@ -257,14 +259,17 @@ class Voice:
 
 def main():
     base = Path(sys.argv[1])
-    say = lambda **m: print(json.dumps(m), flush=True)
+    out = sys.stdout
+    say = lambda **m: print(json.dumps(m), file=out, flush=True)
     t = time.perf_counter()
-    voice = Voice(base / "model", base / "speakers", base / "tokenizer")
+    with contextlib.redirect_stdout(sys.stderr):  # the library prints, and stdout is the protocol
+        voice = Voice(base)
     say(type="ready", ms=round((time.perf_counter() - t) * 1000))
     for line in sys.stdin:
         m = json.loads(line)
         try:
-            x, gaps, stats = voice.speak(m["speaker"], m["text"], m.get("groups", []), m.get("exaggeration", 0.5), seed=m.get("seed", 1) & 0x7FFFFFFF)
+            with contextlib.redirect_stdout(sys.stderr):
+                x, gaps, stats = voice.speak(m["speaker"], m["text"], m.get("groups", []), m.get("exaggeration", 0.5), seed=m.get("seed", 1) & 0x7FFFFFFF)
             say(type="done", id=m["id"], pcm=base64.b64encode(x.tobytes()).decode(), gaps=gaps, stats=stats)
         except Exception as e:
             say(type="fail", id=m["id"], message=f"{type(e).__name__}: {e}")

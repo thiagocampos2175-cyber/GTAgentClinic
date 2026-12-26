@@ -43,7 +43,7 @@ const CUES: [string, string][] = [
   ['adminis?tr(?:a|e|ar|en|as|ale|ele|arle|emos|alo|ela)|da(?:le|dle|r|rle|me|selo|sela)|de(?:le|mos|mosle)|p[oó]n(?:le|er|erle|ga|gale|gan|gas|emos|dle|gamos|gamosle|selo|sela)?|inyect(?:a|e|ale|ele|ar|arle)|pas(?:ale|arle|ele)|trat(?:a|ar|ale|arlo|arla)', 'give'],
   ['inici(?:a|e|ar|ale|emos|amos)|empie(?:za|ce|zale)|empez(?:ar|amos|emos)|comienz(?:a|e)|comenz(?:ar|amos)|arranc(?:a|ar)', 'start'],
   ['sac(?:a|ar|ale|arle)|saqu(?:e|en|ele|emos)|extra(?:e|er|ele|erle|iga|igan|igale|igamos)|tom(?:ale|arle|ar)|recog(?:e|er)|cog(?:e|er|ele|erle)', 'draw'],
-  ['pid(?:e|a|ele|an|o|amos)|ped(?:ir|irle|imos)|solicit(?:a|e|ar|amos|o)|prescrib(?:e|ir|o)|indic(?:a|ar)', 'order'],
+  ['pid(?:e|a|ele|an|o|amos)|ped(?:ir|irle|imos)|solicit(?:a|e|ar|amos|o)|prescrib(?:e|ir|o)|indi(?:ca|car|que|quen|quele)', 'order'],
   ['haz(?:le|me)?|hag(?:a|ale|an|amos|amosle)|hac(?:er|erle|ed|emos)|realiz(?:a|ar|ale|amos)', 'do'],
   ['envi(?:a|ar|e|eme|ale)|mand(?:a|ar|e|eme|ale)', 'send'],
   ['repit(?:e|a|ele)|repet(?:ir|irle|imos)|revis(?:a|e|ar)|comprueb(?:a|e)|comprobar|control(?:a|ar)|vuelv(?:e|a) a (?:tomar|medir|sacar)', 'recheck'],
@@ -55,8 +55,8 @@ const CUES: [string, string][] = [
   ['nivel(?:es)?', 'level'],
 
   // ── place and person ──
-  ['cama|box|camilla', 'bed'],
-  ['(?:a|en|de|para|al|del) ?(?:la |el )?(?:cama|box|camilla)', 'for bed'],
+  ['cama|box|cubiculo|camilla', 'bed'],
+  ['(?:a|en|de|para|al|del) ?(?:la |el )?(?:cama|box|cubiculo|camilla)', 'for bed'],
   ['reanimacion|sala de criticos|reani', 'resus'],
   ['consulta rapida|via rapida|area rapida|triaje rapido', 'fast track'],
   ['pasillo', 'hall'],
@@ -86,8 +86,8 @@ const CUES: [string, string][] = [
   ['sonda nasogastrica|sng|sonda de alimentacion', 'ng'],
   ['intrarticular|intraarticular', 'intraarticular'],
   ['epidural|intratecal', 'intrathecal'], ['intraose[oa]', 'intraosseous'],
-  ['(?:canaliza(?:r|le)?|coge(?:r|le)?|pon(?:er|le)?|coloca(?:r|le)?)? ?(?:una |un |dos |2 )?(?:via periferica|vias perifericas|vias|via venosa|acceso venoso|accesos venosos|acceso intravenoso|via)', 'place iv access'],
-  ['gafas nasales|canula nasal|gafitas|puntas nasales|lentillas nasales|bigotera', 'nasal cannula'],
+  ['(?:canaliza(?:r|le)?|coge(?:r|le)?|abr(?:e|ir|ele)|pon(?:er|le)?|coloca(?:r|le)?)? ?(?:una |un |dos |2 )?(?:via periferica|vias perifericas|vias|via venosa|acceso venoso|accesos venosos|acceso intravenoso|via)', 'place iv access'],
+  ['gafas nasales|canula nasal|gafitas|puntas nasales|canulas nasales|lentillas nasales|bigotera', 'nasal cannula'],
   ['mascarilla (?:con |de )?reservorio|reservorio|mascarilla de no reinhalacion|mascara (?:con |de )?reservorio', 'nonrebreather'],
   ['mascarilla venturi|ventimask', 'venturi mask'], ['mascarilla|mascara', 'mask'],
   ['oxigeno', 'oxygen'],
@@ -116,7 +116,7 @@ const CUES: [string, string][] = [
   ['monitor(?:iza(?:r|le|cion)?|izalo|izala)?(?: cardiac[oa])?|telemetria', 'monitor'],
   ['en ayunas|ayunas|ayuno|nada por boca|nada por via oral|dieta absoluta', 'npo nothing by mouth'],
   ['no (?:puede |debe )?(?:comer|coma|comas)(?: (?:ni|o) (?:beber|beba|bebas|tomar))?(?: nada)?', 'not eat nothing to eat'],
-  ['sonda(?: vesical| urinaria| foley)?', 'foley catheter'], ['ecografia vesical|residuo postmiccional|residuo posmiccional', 'bladder scan'],
+  ['sonda(?: vesical| urinaria| foley)?', 'foley catheter'], ['ecografia vesical|ultrasonido vesical|residuo postmiccional|residuo posmiccional', 'bladder scan'],
   ['hielo(?: y elevacion)?', 'ice'], ['tobillera|ferula neumatica', 'ankle brace'], ['muletas', 'crutches'],
 
   // ── medicines ──
@@ -170,7 +170,7 @@ const CUES: [string, string][] = [
   ['anticoagulantes?|sintrom|warfarina', 'blood thinner anticoag'], ['enfermedades|enfermedad|antecedentes(?: medicos| personales)?|problemas de salud|padece', 'medical history conditions problems illness'],
   ['diabetes|azucar', 'diabetes sugar'], ['hipertension|tension(?: alta| arterial)?|presion(?: alta| arterial)?', 'blood pressure hypertension'], ['colesterol', 'cholesterol'], ['tiroides', 'thyroid'],
   ['cirugias?|operaciones|operacion|operad[oa]|operaron|operarla|operarlo|quirofano|quirurgic[oa]', 'surgery operation'], ['ulceras?', 'ulcer'], ['rinon(?:es)?|renal(?:es)?', 'kidney'],
-  ['sangr(?:ado|a|ados|ar|ando)|hemorragias?', 'bleed bleeding blood'], ['sangre', 'blood'], ['coagulos?|trombos?', 'clot'], ['ictus|derrame cerebral|embolia cerebral|acv', 'stroke'], ['convulsion(?:es)?', 'seizure'],
+  ['sangr(?:ado|a|ados|ar|ando)|hemorragias?', 'bleed bleeding blood'], ['sangre', 'blood'], ['coagulos?|trombos?', 'clot'], ['ictus|derrame(?: cerebral)?|embolia cerebral|(?:evento|accidente|ataque|enfermedad) (?:vascular cerebral|cerebro ?vascular)|ataque cerebral|infarto cerebral|evc|acv|ecv', 'stroke'], ['convulsion(?:es)?', 'seizure'],
   ['fum(?:a|as|ar|o|ador|adora|aba)|tabaco|cigarr(?:o|os|illos)', 'smok smoke tobacco'], ['alcohol|cerveza|vino', 'alcohol drink'], ['drogas?|cocaina|marihuana', 'drug drugs cocaine'], ['cafe|cafeina', 'coffee caffeine'],
   ['trabaj(?:o|a|as)|ocupacion|se dedica|profesion', 'work job occupation'], ['vive|vives|con quien vive', 'live alone home'], ['casa', 'home'], ['deportes?|juega|jugar|torneo|partido', 'sport play'],
   ['famili(?:a|ar|ares)', 'family'], ['padres?|papa', 'father dad family'], ['madre|mama', 'mother mom family'], ['herman[oa]s?', 'brother family'],
@@ -182,7 +182,7 @@ const CUES: [string, string][] = [
   ['apetito|hambre', 'appetite'], ['ultim[oa] (?:vez que comi(?:o|ste)|comida|que comi(?:o|ste))|a que hora comi(?:o|ste)', 'last ate last meal eat last'], ['com(?:er|ido|io|iste|e|ida)', 'eat ate food'], ['beb(?:er|e|es|ido|io|a|iste)', 'drink'],
   ['prueba de esfuerzo|ergometria', 'stress test'], ['cateterismo|coronariografia|cateter', 'catheter cath angiogram'], ['stent', 'stent'],
   ['peso|adelgazad[oa]|kilos', 'weight'], ['tembl(?:or|ores|oroso)', 'tremor'], ['habitual(?:mente)?|normal(?:mente)?|basal', 'baseline normal usual'], ['memoria|confus[oa]|confusion|desorientad[oa]', 'confused confusion memory'],
-  ['voluntades(?: anticipadas)?|testamento vital|respirador|reanimar(?:la|lo)?|intubar(?:la|lo)?|instrucciones previas|que querria', 'advance directive living will code status wishes'],
+  ['voluntades(?: anticipadas)?|testamento vital|respirador|ventilador|reanimar(?:la|lo)?|intubar(?:la|lo)?|instrucciones previas|que querria', 'advance directive living will code status wishes'],
   ['viaj(?:e|es|ado)', 'travel'], ['vacunas?', 'vaccine'], ['tetanos', 'tetanus'], ['resonancia(?: magnetica)?', 'mri'], ['radiografias?|placas?', 'x-ray'], ['cultivo', 'culture'], ['informes?|registros|historial|copia', 'records copy'], ['fax', 'fax'],
   ['resistente', 'resistant'], ['creatinina', 'creatinine'],
 
@@ -191,12 +191,12 @@ const CUES: [string, string][] = [
   ['consentimiento|de acuerdo|acepta', 'consent agree'], ['procedimiento|intervencion', 'procedure'],
   ['ataque al corazon', 'heart attack'], ['arteria', 'artery'], ['obstruid[oa]|tapad[oa]|bloquead[oa]', 'blocked'],
   ['(?:vuelva|vuelve|regrese|volver|regresar|acuda) (?:a urgencias |de nuevo |aqui )?si', 'come back return if'], ['no puede (?:caminar|andar|apoyar)', 'cannot walk'], ['revision|seguimiento|control ambulatorio', 'follow up'],
-  ['(?:volver|vuelta|regresar|regreso) (?:a|al) (?:jugar|deporte|cancha|baloncesto)', 'return to play sport'], ['ejercicios?|rehabilitacion|movilizacion|mover(?:lo)?', 'exercise move early'], ['semanas?', 'weeks'], ['dias', 'days'], ['horas', 'hours'],
+  ['(?:volver|vuelta|regresar|regreso) (?:a|al) (?:jugar|deporte|cancha|baloncesto|basquetbol|basquet)', 'return to play sport'], ['ejercicios?|rehabilitacion|movilizacion|mover(?:lo)?', 'exercise move early'], ['semanas?', 'weeks'], ['dias', 'days'], ['horas', 'hours'],
 
   // ── diagnoses ──
   ['esguince (?:lateral )?(?:de[l]? )?tobillo(?: derecho)?|torcedura (?:de[l]? )?tobillo', 'ankle sprain'], ['esguince|torcedura', 'sprain'],
   ['apendicitis(?: aguda)?', 'acute appendicitis'], ['dolor abdominal', 'abdominal pain'], ['fosa iliaca derecha|fid', 'right lower quadrant rlq'],
-  ['(?:infarto|iam|sca) (?:agudo )?(?:de miocardio )?(?:con elevacion del st|cest)|iamcest|scacest', 'stemi st elevation myocardial infarction acute mi'],
+  ['(?:infarto|iam|sca) (?:agudo )?(?:de miocardio )?(?:con elevacion (?:del )?(?:segmento )?st|cest)|iamcest|scacest', 'stemi st elevation myocardial infarction acute mi'],
   ['infarto (?:agudo )?(?:de miocardio )?inferior|iam inferior|(?:iamcest|scacest) inferior', 'inferior stemi inferior mi acute mi'],
   ['infarto agudo de miocardio|iam', 'acute mi myocardial infarction'], ['ventriculo derecho|del vd', 'right ventricular rv'],
   ['elevacion (?:del )?(?:segmento )?st|supradesnivel(?: del)?(?: segmento)? st|st elevado', 'st elevation'], ['descenso (?:del )?(?:segmento )?st|infradesnivel(?: del)?(?: segmento)? st', 'st depression'], ['inferior(?:es)?', 'inferior'], ['isquemia', 'ischemia'],

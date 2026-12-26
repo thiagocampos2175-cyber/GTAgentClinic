@@ -10,11 +10,14 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - Practice cases can be searched by presenting complaint in Spanish. The contents of the cases outside the two shifts above are still in English.
 - Spanish guide: [docs/es/README.md](docs/es/README.md).
 - **Gemini API** as a connection for patients, families and staff: set `GEMINI_API_KEY`, then pick it on the title screen or start with `--llm gemini`. On a Mac, `npm run gemini` keeps the key in the Keychain. Shows tokens, not dollars.
+- An AI doctor started from the Spanish interface speaks, documents and thinks aloud in Spanish.
 
 ### Changed
 
 - A Codex AI doctor no longer goes off shift when Codex pauses or reconnects: it goes on until the shift is over. The debrief says what ended an AI doctor's shift, such as a used-up plan limit.
 - Characters on Codex send about 40% less prompt text per line: Codex's coding extras (sub-agents, skills, sandbox notes) are left out.
+- Spanish is now Latin American, in everyday and medical language. Word choices: [docs/es/glosario.md](docs/es/glosario.md).
+- The debrief no longer mixes English into a Spanish report.
 - Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
 - In Spanish, characters use the browser's voices instead of the recorded English ones.
 

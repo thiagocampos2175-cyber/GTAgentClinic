@@ -150,6 +150,12 @@ describe('what the player writes in Spanish', () => {
 });
 
 describe('Spanish characters and voices', () => {
+  it('uses Latin American words, not those of Spain', () => {
+    const spain = /(?<!\p{L})(ordenador|m[oó]vil(?=$|\)| del)|coche|aparca\p{L}*|zumo|nevera|taquilla|papelera|box|boxes|ictus|anamnesis|adjunt[oa]|constantes|anal[ií]tica|prescri\p{L}*|gafas|celador|cribado|baloncesto|rat[oó]n|vosotros|vuestr\p{L}*|vale)(?!\p{L})/iu;
+    const found = [...Object.entries(interfaceText), ...Object.entries(caseText)].filter(([, es]) => spain.test(es));
+    expect(found).toEqual([]);
+  });
+
   it('asks a language model for Spanish only when the player plays in Spanish', async () => {
     const systems: string[] = [];
     const provider = { status: { provider: 'vllm', label: 'test', ok: true }, chat: async (r: { system: string }) => (systems.push(r.system), { json: { say: 'ok', emotion: 'neutral', revealed: [], counseled: [], actions: [] }, text: '', latencyMs: 1 }), forget() {} };

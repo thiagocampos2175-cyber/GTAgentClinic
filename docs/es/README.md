@@ -1,6 +1,6 @@
 # GTAgentClinic en español
 
-Versión en español de [GTAgentClinic](https://github.com/eth-medical-ai-lab/GTAgentClinic), un servicio de Urgencias simulado en 3D. Pacientes e historias son ficticios.
+Versión en español de [GTAgentClinic](https://github.com/eth-medical-ai-lab/GTAgentClinic), un servicio de Urgencias simulado en 3D. Los pacientes y sus expedientes son ficticios.
 
 > **Solo para investigación y aprendizaje personal.** Los autores originales avisan de que los casos aún no han sido validados por expertos clínicos, y esta traducción tampoco. No la use para atender pacientes. No escriba datos de pacientes reales en el juego ni en este repositorio, que es público.
 
@@ -8,7 +8,7 @@ Versión en español de [GTAgentClinic](https://github.com/eth-medical-ai-lab/GT
 
 Necesita [Node.js](https://nodejs.org) 22.12 o posterior, git, y Chrome o Edge.
 
-1. Abra **Terminal** (⌘ + espacio, escriba «Terminal», Intro).
+1. Abra **Terminal** (⌘ + espacio, escriba “Terminal”, Intro).
 2. Compruebe Node y git. Si `node --version` da error o un número menor que 22.12, instale Node desde su web. Si falta git, macOS le ofrece instalarlo.
 
    ```bash
@@ -16,7 +16,7 @@ Necesita [Node.js](https://nodejs.org) 22.12 o posterior, git, y Chrome o Edge.
    git --version
    ```
 
-3. Descargue el juego y arránquelo:
+3. Descargue el juego y ejecútelo:
 
    ```bash
    git clone -b idioma-espanol https://github.com/thiagocampos2175-cyber/GTAgentClinic.git
@@ -24,12 +24,12 @@ Necesita [Node.js](https://nodejs.org) 22.12 o posterior, git, y Chrome o Edge.
    npm start
    ```
 
-La primera vez instala unos 200 MB de dependencias y tarda unos minutos. Después abre `http://127.0.0.1:5317`. Para cerrar el juego, pulse Control + C en Terminal.
+La primera vez instala unos 200 MB de dependencias y tarda unos minutos. Después abre `http://127.0.0.1:5317`. Para cerrar el juego, presione Control + C en Terminal.
 
 - **Volver a jugar:** `cd GTAgentClinic` y `npm start`.
 - **Actualizar:** `git pull` y `npm start`.
-- **Sin modelo de IA:** `npm start -- --llm offline`. Los personajes siguen un guion y no hay coste.
-- **Con modelo de IA:** la conversación es libre. Las opciones y su coste están en [docs/SETUP.md](../SETUP.md) (en inglés).
+- **Sin modelo de IA:** `npm start -- --llm offline`. Los personajes siguen un guion y no tiene costo.
+- **Con modelo de IA:** la conversación es libre. Las opciones y su costo están en [docs/SETUP.md](../SETUP.md) (en inglés).
 
 ## Conectar Gemini o ChatGPT
 
@@ -59,7 +59,7 @@ En la pantalla de inicio, debajo del título: **Español** / **English**. El jue
 
 | Parte | Estado |
 |---|---|
-| Menús, tableta, historia clínica, prescripciones, exploración, informe final, carteles 3D | En español |
+| Menús, tableta, expediente clínico, indicaciones, exploración, informe final, carteles 3D | En español |
 | Casos de Día de orientación y Turno de noche (tobillo, apendicitis, urosepsis, IAMCEST, FA) | En español |
 | Motivos de consulta y buscador de los 111 casos | En español |
 | Contenido de los otros 106 casos | En inglés |
@@ -74,7 +74,7 @@ La simulación sigue en inglés por dentro y se traduce lo que se lee y se oye. 
 - `content/i18n/es.json`: textos de los casos. Se quedan en el servidor para no revelar los diagnósticos en el navegador.
 - `shared/i18n/cues.ts`: palabras en español que entienden los personajes con guion.
 
-Cada línea es `"inglés": "español"`. Cambie solo la parte española y conserve los huecos: `{}` (cualquier texto) y `{n}` (un número). Lo que no está en el diccionario aparece en inglés. Después ejecute:
+Las palabras elegidas están en el [glosario](glosario.md): español latinoamericano. Cada línea es `"inglés": "español"`. Cambie solo la parte española y conserve los huecos: `{}` (cualquier texto) y `{n}` (un número). Lo que no está en el diccionario aparece en inglés. Después ejecute:
 
 ```bash
 npx vitest run tests/spanish.test.ts

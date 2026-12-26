@@ -98,7 +98,7 @@ Open the printed `?spectate=` link. Any agent session shows the AI resident. Age
 | `POST /api/sessions/:id/narration` | think-aloud line `{ text, kind?: 'thought'\|'action'\|'result'\|'reflection', patientId? }` → `201 { ok, id }` (see observe mode) |
 | `GET /api/sessions/:id/narration[?since=<id>]` | `{ entries }`: the feed's ring buffer |
 | `POST /api/sessions/:id/pace` | `{ seconds: 0–10 }`: pause between the agent's actions for watchers |
-| `POST /api/observe` | launch one AI doctor: `{ mapId, agent: 'claude'\|'demo', model?: 'haiku'\|'sonnet'\|'opus', seed?, pace?: 1.5, maxTurns?: 250 }` → `201 { sessionId, spectateUrl, … }` (`409` if one is running, `403` for Claude without the [personal Claude Code opt-in](SETUP.md#claude-code), `503` if Claude Code is not logged in). Loopback only. |
+| `POST /api/observe` | launch one AI doctor: `{ mapId, agent: 'claude'\|'demo', model?: 'haiku'\|'sonnet'\|'opus', seed?, pace?: 1.5, maxTurns?: 250 (Codex and vLLM: 400) }` → `201 { sessionId, spectateUrl, … }` (`409` if one is running, `403` for Claude without the [personal Claude Code opt-in](SETUP.md#claude-code), `503` if Claude Code is not logged in). Loopback only. |
 | `GET /api/observe` | `{ running, current, claude }`: state (`running`/`finished`/`stopped`/`failed`), pid, last console lines; `claude: { allowed, note? }` says whether the Claude option is enabled (the opt-in) |
 | `DELETE /api/observe` | stop it (the agent, `claude` and the MCP server) and end its shift. Loopback only. |
 | `GET /api/runs/:id` · `GET /api/runs/:id/agent-log` | the saved run log (JSON, written when the shift ends; includes `narration`) · an observe run's agent console output |

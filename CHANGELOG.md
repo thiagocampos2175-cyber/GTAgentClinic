@@ -16,6 +16,7 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 ### Changed
 
 - A Codex AI doctor no longer goes off shift when Codex pauses or reconnects: it goes on until the shift is over. The debrief says what ended an AI doctor's shift, such as a used-up plan limit.
+- Codex and vLLM doctors get 400 actions per shift (was 250) and are told when few are left, so they close the shift themselves. Reaching the limit no longer counts as a failure.
 - Characters on Codex send about 40% less prompt text per line: Codex's coding extras (sub-agents, skills, sandbox notes) are left out.
 - Spanish is now Latin American, in everyday and medical language. Word choices: [docs/es/glosario.md](docs/es/glosario.md).
 - The debrief no longer mixes English into a Spanish report.

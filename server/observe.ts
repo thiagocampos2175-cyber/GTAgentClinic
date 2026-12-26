@@ -26,7 +26,7 @@ import type http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { childEnv } from './llm/provider';
-import { CODEX_DOCTOR_MODEL, DOCTOR_ERROR, modelName, parseNpcSelection, vllmUrl, type NpcSelection } from '../shared/llm';
+import { CODEX_DOCTOR_MODEL, DOCTOR_ERROR, DOCTOR_LIMIT, modelName, parseNpcSelection, vllmUrl, type NpcSelection } from '../shared/llm';
 import { codexReady } from './llm/selection';
 import { VllmClient } from './llm/vllm';
 import type { HttpReply } from './sim/aiDoctor';
@@ -194,8 +194,9 @@ export function validateObserve(body: Record<string, unknown>, maps: string[]): 
   }
   const pace = body.pace === undefined ? 1.5 : Number(body.pace);
   if (!Number.isFinite(pace) || pace < 0 || pace > 10) return { ok: false, error: 'pace must be 0–10 seconds' };
-  // Claude's turn budget (cost control): 250 covers a full shift
-  const maxTurns = Number(body.maxTurns ?? (controlMode === 'embodied' ? 60 : 250));
+  // the turn budget (cost control): 250 covers a full shift for Claude, which can use several tools in a turn;
+  // Codex and vLLM count every tool call, and a Night Shift can take more than 250
+  const maxTurns = Number(body.maxTurns ?? (controlMode === 'embodied' ? 60 : agent === 'codex' || agent === 'vllm' ? 400 : 250));
   if (!Number.isInteger(maxTurns) || maxTurns < 5 || maxTurns > 400) return { ok: false, error: 'maxTurns must be an integer 5–400' };
   return { ok: true, controlMode, camera, mapId, agent, model, seed, paceSec: pace, maxTurns, npc, baseUrl, ...(body.lang === 'es' ? { lang: 'es' as const } : {}) };
 }
@@ -396,8 +397,13 @@ export class ObserveManager {
       l.status.state = code === 0 && !error ? 'finished' : 'failed';
       if (error) l.status.error = error;
       else if (code !== 0) l.status.error = l.status.tail.findLast((x) => x.startsWith(DOCTOR_ERROR))?.slice(DOCTOR_ERROR.length) || l.status.tail.slice(-3).join(' · ') || `exit code ${code}`;
+      const limit = l.status.error === DOCTOR_LIMIT;
+      if (limit) {
+        l.status.state = 'finished';
+        l.status.error = undefined;
+      }
       if (l.status.state === 'failed') this.hooks.note(sid, `The AI doctor stopped unexpectedly (${l.status.error}).`, 'bad');
-      this.hooks.endSession(sid, l.status.state === 'failed' ? `The AI doctor stopped early: ${l.status.error}` : 'The AI doctor went off shift');
+      this.hooks.endSession(sid, l.status.state === 'failed' ? `The AI doctor stopped early: ${l.status.error}` : limit ? 'The AI doctor used up its actions for this shift' : 'The AI doctor went off shift');
     }
     // stragglers in the group (an MCP server whose parent is gone)
     if (l.child?.pid) killGroup(l.child, 'SIGTERM');

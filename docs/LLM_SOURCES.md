@@ -125,7 +125,7 @@ Use `--max-tokens` to limit NPC usage across the server. Dollar budgets include 
 
 Sources are `default`, `offline`, `claude`, `codex`, `openai-api`, `gemini`, and `vllm`. Claude accepts `claudeMode: "claude-code"` or `"api"`. Other models use `model`. Omitted `npc` preserves the old behavior.
 
-`POST /api/observe` accepts `agent: "claude" | "codex" | "vllm" | "demo"`, `model`, an independent `npc`, and `baseUrl` for a vLLM physician. `claudeConsent: true` authorizes a Claude physician for that request. Existing `mapId`, `seed`, `pace`, and `maxTurns` fields retain their meanings. Codex bounds hospital tool calls; vLLM bounds model turns.
+`POST /api/observe` accepts `agent: "claude" | "codex" | "vllm" | "demo"`, `model`, an independent `npc`, and `baseUrl` for a vLLM physician. `claudeConsent: true` authorizes a Claude physician for that request. Existing `mapId`, `seed`, `pace`, and `maxTurns` fields retain their meanings. Codex bounds hospital tool calls; vLLM bounds model turns (default 400 for both). With 40 calls left, the tools tell the doctor to close its patients; at zero they only accept `end_shift`.
 
 Only local clients can select explicit model connections or launch physicians. The existing Host and Origin checks still apply.
 

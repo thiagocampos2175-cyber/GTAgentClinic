@@ -11,7 +11,7 @@ const url = `http://127.0.0.1:${port}`;
 let server: ChildProcess;
 let log = '';
 
-/** Round 1 pauses with a message after a reconnect notice; round 2 ends the shift. Model "limit" hits the plan limit, "idle" never uses a tool. */
+/** Round 1 pauses with a message after a reconnect notice; round 2 ends the shift. Model "limit" hits the plan limit, "idle" never uses a tool, "budget" listens to the countdown, "deaf" ignores it. */
 const FAKE = `#!/usr/bin/env node
 const args = process.argv.slice(2);
 if (args[0] === 'login') process.exit(0);
@@ -28,14 +28,21 @@ const config = args.find((a) => a.startsWith('mcp_servers='));
 const field = (key) => JSON.parse(config.match(new RegExp('"' + key + '"=("[^"\\\\n]*")'))[1]);
 const client = new Client({ name: 'fixture', version: '1.0.0' });
 await client.connect(new StdioClientTransport({ command: field('command'), args: JSON.parse(config.match(/"args"=(\\[[^\\]]*\\])/)[1]), cwd: field('cwd'),
-  env: { PATH: process.env.PATH, AGENTCLINIC_URL: field('AGENTCLINIC_URL'), AGENTCLINIC_SESSION: field('AGENTCLINIC_SESSION') } }));
+  env: { PATH: process.env.PATH, AGENTCLINIC_URL: field('AGENTCLINIC_URL'), AGENTCLINIC_SESSION: field('AGENTCLINIC_SESSION'), AGENTCLINIC_ACTIONS_LEFT: field('AGENTCLINIC_ACTIONS_LEFT') } }));
 const use = async (tool, params = {}) => {
   const result = await client.callTool({ name: tool, arguments: params });
   out({ type: 'item.completed', item: { id: tool, type: 'mcp_tool_call', server: 'agentclinic', tool, status: 'completed', arguments: params, result } });
+  return JSON.stringify(result.content);
 };
 await use('start_shift');
 if (model === 'limit') { out({ type: 'turn.failed', error: { message: 'You have hit your usage limit.' } }); await client.close(); process.exit(1); }
-if (!prompt.includes('partway through this shift')) {
+if (model === 'budget' || model === 'deaf') {
+  for (let i = 0; i < 100; i++) {
+    const heard = await use('observe');
+    if (model === 'budget' && heard.includes('No tool calls left')) { say('Out after ' + i); await use('end_shift'); break; }
+    if (model === 'budget' && i === 0 && !heard.includes('tool calls left in this shift')) throw new Error('No countdown.');
+  }
+} else if (!prompt.includes('partway through this shift')) {
   out({ type: 'error', message: 'Reconnecting... 1/5' });
   await use('wait', { minutes: 5 });
   say('Labs are pending.');
@@ -72,8 +79,8 @@ async function post(route: string, body: unknown) {
   expect(res.ok, JSON.stringify(value)).toBe(true);
   return value;
 }
-async function play(model: string) {
-  const { sessionId } = await post('/api/observe', { agent: 'codex', model, mapId: 'orientation', seed: 9, pace: 0, npc: { source: 'offline' } });
+async function play(model: string, maxTurns?: number) {
+  const { sessionId } = await post('/api/observe', { agent: 'codex', model, mapId: 'orientation', seed: 9, pace: 0, maxTurns, npc: { source: 'offline' } });
   let current: { state: string; error?: string } = { state: 'running' };
   await expect.poll(async () => (current = (await (await fetch(`${url}/api/observe`)).json()).current).state, { timeout: 30_000, interval: 200 }).not.toBe('running');
   const run = await (await fetch(`${url}/api/runs/${sessionId}`)).json();
@@ -94,5 +101,15 @@ describe.skipIf(process.platform === 'win32')('Codex physician', () => {
     expect(limit.run.endReason).toBe('The AI doctor stopped early: You have hit your usage limit.');
     const idle = await play('idle');
     expect(idle.run.endReason).toContain('stopped using the hospital tools');
+  }, 60_000);
+  it('hears that its actions run out and ends the shift itself; past the limit the shift still counts as finished', async () => {
+    const budget = await play('budget', 8);
+    expect(budget.current, JSON.stringify(budget.current)).toMatchObject({ state: 'finished' });
+    expect(budget.run.endReason).toBe('The AI doctor ended the shift');
+    expect(budget.run.usage.agent.totals?.calls ?? budget.run.usage.agent.calls).toBe(1);
+    const deaf = await play('deaf', 8);
+    expect(deaf.current).toMatchObject({ state: 'finished' });
+    expect(deaf.current.error).toBeUndefined();
+    expect(deaf.run.endReason).toBe('The AI doctor used up its actions for this shift');
   }, 60_000);
 });

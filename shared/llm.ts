@@ -14,6 +14,8 @@ export const CODEX_NPC_MODEL = 'gpt-6-luna';
 export const CODEX_DOCTOR_MODEL = CODEX_NPC_MODEL;
 /** marks the line in an AI doctor's output that says why it stopped (agents/model-doctor.ts → server/observe.ts) */
 export const DOCTOR_ERROR = 'AI doctor error: ';
+/** the AI doctor used its whole action budget: the shift ends and is scored, which is not a failure */
+export const DOCTOR_LIMIT = 'AI physician reached its action limit.';
 export const CODEX_MODELS = [
   { id: CODEX_NPC_MODEL, label: 'Luna — fast' },
   { id: 'gpt-6.1-sol', label: 'Sol — balanced' },

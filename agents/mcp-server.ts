@@ -10,6 +10,8 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import type { RegisteredTool } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { LAYOUTS } from '../shared/layout';
 import type { Action, Debrief, MapSummary } from '../shared/types';
@@ -132,6 +134,19 @@ async function getBackend(): Promise<Backend> {
 }
 
 const server = new McpServer({ name: 'agentclinic', version: '0.4.0' });
+// A budgeted AI doctor (agents/model-doctor.ts sets AGENTCLINIC_ACTIONS_LEFT) hears near the end how many
+// tool calls it has left, so it closes its patients and the shift itself instead of being cut off.
+const WARN_AT = 40;
+let left = process.env.AGENTCLINIC_ACTIONS_LEFT ? Number(process.env.AGENTCLINIC_ACTIONS_LEFT) : Infinity;
+const register = server.registerTool.bind(server) as (name: string, config: object, handler: (...a: unknown[]) => Promise<CallToolResult>) => RegisteredTool;
+server.registerTool = ((name: string, config: object, handler: (...a: unknown[]) => Promise<CallToolResult>) =>
+  register(name, config, async (...a) => {
+    if (name !== 'end_shift' && left <= 0) return { isError: true, ...text('No tool calls left. Call end_shift now.') };
+    left--;
+    const result = await handler(...a);
+    if (name === 'end_shift' || left > WARN_AT) return result;
+    return { ...result, content: [...result.content, ...text(`${Math.max(0, left)} tool calls left in this shift. Start nothing new: record a diagnosis and a disposition for every patient who lacks one, then call end_shift.`).content] };
+  })) as typeof server.registerTool;
 const text = (t: string) => ({ content: [{ type: 'text' as const, text: t }] });
 const withObs = (r: { text: string; observation: string; ended: boolean }, full = false) =>
   text(`${r.text}\n\n${full ? r.observation : r.observation.split('\n\n').filter((b) => !b.startsWith('Staff elsewhere')).join('\n\n')}${r.ended ? '\n\nTHE SHIFT HAS ENDED — call end_shift for the debrief.' : ''}`);

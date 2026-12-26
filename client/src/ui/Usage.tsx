@@ -89,7 +89,7 @@ export function UsageDetails({ usage, modelLabel, title }: { usage: UsageView; m
   const estimated = usage.provider === 'codex' || usage.provider === 'openai-api';
   const s = usage.session;
   const models = usage.models.length ? usage.models.map(prettyModel).join(', ') : (modelLabel ?? '—');
-  const via = usage.provider === 'claude-code' ? 'your Claude Code login' : usage.provider === 'anthropic-api' ? 'the Claude API' : usage.provider === 'codex' ? 'the Codex SDK and your login' : usage.provider === 'openai-api' ? 'the OpenAI API' : usage.provider === 'vllm' ? 'your custom API server' : 'offline';
+  const via = usage.provider === 'claude-code' ? 'your Claude Code login' : usage.provider === 'anthropic-api' ? 'the Claude API' : usage.provider === 'codex' ? 'the Codex SDK and your login' : usage.provider === 'openai-api' ? 'the OpenAI API' : usage.provider === 'gemini' ? 'the Gemini API' : usage.provider === 'vllm' ? 'your custom API server' : 'offline';
   const plan = usage.plan ?? usage.agent?.plan;
   const b = usage.budget;
   return (

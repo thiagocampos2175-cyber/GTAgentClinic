@@ -2,7 +2,7 @@
 
 The title screen's **Default connection** applies to new shifts. The **NPC connection for this shift** selector can override it. Running shifts keep their original connection.
 
-Both controls list Claude Code login, Anthropic API, Codex login, OpenAI API and Custom API (OpenAI-compatible) separately. **No default** leaves NPCs scripted until a shift selects a connection. **Offline** prevents LLM use in new runs. Existing runs keep their connection.
+Both controls list Claude Code login, Anthropic API, Codex login, OpenAI API, Gemini API and Custom API (OpenAI-compatible) separately. **No default** leaves NPCs scripted until a shift selects a connection. **Offline** prevents LLM use in new runs. Existing runs keep their connection.
 
 Select **Change…** beside **AI dialogue** to open **AI connections**. Select **Use** to open one connection's settings. Choose its model, then select **Apply and go online** (or **Apply** when already Online). Only Custom API needs a URL. The active connection has an **Edit** button. Closing a form preserves its draft without applying it. The **Offline** button on the title screen disables LLM use for new runs.
 
@@ -70,6 +70,18 @@ Codex login costs remain **Estimated API-equivalent cost**, not subscription cha
 
 The OpenAI key is sent only through the OpenAI API connection. Custom connections use `LOCAL_API_KEY`, even if you give one an OpenAI URL.
 
+## Gemini API key
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/api-keys).
+2. Set `GEMINI_API_KEY` in the game server's environment, then restart the game. On a Mac, `npm run gemini` asks for the key once, keeps it in the Keychain and starts the game with Gemini.
+3. Select **Gemini API** under **AI dialogue → Change…** or in the NPC selector, or start with `npm start -- --llm gemini`.
+
+The endpoint is fixed at Google's [OpenAI-compatible API](https://ai.google.dev/gemini-api/docs/openai), which is in beta. The initial model is `gemini-3.8-flash`; `AGENTCLINIC_GEMINI_MODEL` changes it. Setup reads that model's record, which checks the key and the model without generating a reply. Requests ask for low reasoning effort.
+
+The game shows tokens, not dollars, because it cannot tell a free-tier key from a paid one. A dollar budget therefore does not limit Gemini: use `--max-tokens`. When the key reaches its usage limit, characters answer from their scripts and the terminal shows HTTP 429.
+
+On the free tier Google may use the conversation to improve its products, and people may read it. Never enter real patient data. See Google's [prices](https://ai.google.dev/gemini-api/docs/pricing) and [terms](https://ai.google.dev/gemini-api/terms). Gemini is for NPCs only; the AI doctor cannot use it yet.
+
 ## Claude and scripted modes
 
 Existing startup settings continue to work. **Use server default** keeps the existing NPC selection. **Scripted** uses no model.
@@ -82,7 +94,7 @@ The scripted physician uses offline NPCs when the menu retains **Use server defa
 
 The AI connections dialog checks login availability and the custom server automatically. API entries say **Key configured** or **Key missing**; this does not prove that a key works. **Check again** repeats the checks. Restart the game after changing environment variables.
 
-**Check NPC connection** does not generate a reply. Codex checks its saved login. OpenAI and custom APIs check `/models`. Anthropic checks key presence only. The first reply checks generation and structured-output support.
+**Check NPC connection** does not generate a reply. Codex checks its saved login. OpenAI and custom APIs check `/models`. Gemini checks the chosen model's record. Anthropic checks key presence only. The first reply checks generation and structured-output support.
 
 Invalid setup prevents a shift from starting. A later NPC request failure uses the existing scripted fallback. An AI physician failure stops its run and appears in its status and log.
 
@@ -90,7 +102,7 @@ Use `--max-tokens` to limit NPC usage across the server. Dollar budgets include 
 
 ## Server and API settings
 
-`--llm codex` selects Codex NPCs at server startup. `--llm vllm` selects vLLM NPCs. Existing `auto`, `api`, `claude-code`, and `offline` values retain their behavior.
+`--llm codex` selects Codex NPCs at server startup. `--llm vllm` selects vLLM NPCs. `--llm gemini` selects Gemini NPCs. Existing `auto`, `api`, `claude-code`, and `offline` values retain their behavior.
 
 | Environment variable | Use |
 |---|---|
@@ -101,6 +113,8 @@ Use `--max-tokens` to limit NPC usage across the server. Dollar budgets include 
 | `LOCAL_API_MODEL` | Default custom API model ID |
 | `ANTHROPIC_API_KEY` | Anthropic API connection |
 | `OPENAI_API_KEY` | OpenAI API connection |
+| `GEMINI_API_KEY` | Gemini API connection |
+| `AGENTCLINIC_GEMINI_MODEL` | Default Gemini model |
 | `LOCAL_API_KEY` | Optional custom API key |
 
 `POST /api/sessions` and the WebSocket `start` message accept an optional `npc` object:
@@ -109,9 +123,9 @@ Use `--max-tokens` to limit NPC usage across the server. Dollar budgets include 
 {"source":"vllm","baseUrl":"http://127.0.0.1:8000/v1","model":"my-model"}
 ```
 
-Sources are `default`, `offline`, `claude`, `codex`, `openai-api`, and `vllm`. Claude accepts `claudeMode: "claude-code"` or `"api"`. Other models use `model`. Omitted `npc` preserves the old behavior.
+Sources are `default`, `offline`, `claude`, `codex`, `openai-api`, `gemini`, and `vllm`. Claude accepts `claudeMode: "claude-code"` or `"api"`. Other models use `model`. Omitted `npc` preserves the old behavior.
 
-`POST /api/observe` accepts `agent: "claude" | "codex" | "vllm" | "demo"`, `model`, an independent `npc`, and `baseUrl` for a vLLM physician. `claudeConsent: true` authorizes a Claude physician for that request. Existing `mapId`, `seed`, `pace`, and `maxTurns` fields retain their meanings. Codex bounds hospital tool calls; vLLM bounds model turns.
+`POST /api/observe` accepts `agent: "claude" | "codex" | "vllm" | "demo"`, `model`, an independent `npc`, and `baseUrl` for a vLLM physician. `claudeConsent: true` authorizes a Claude physician for that request. Existing `mapId`, `seed`, `pace`, and `maxTurns` fields retain their meanings. Codex bounds hospital tool calls; vLLM bounds model turns (default 400 for both). With 40 calls left, the tools tell the doctor to close its patients; at zero they only accept `end_shift`.
 
 Only local clients can select explicit model connections or launch physicians. The existing Host and Origin checks still apply.
 

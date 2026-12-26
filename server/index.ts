@@ -30,7 +30,7 @@ import { caseTextInSpanish } from './i18n';
 import { type EmbodiedRun, ObserveManager, readJsonCapped, readRunFile } from './observe';
 import { createGuard, flagValues, splitList } from './security';
 import { catalogText, contactsText, observationText } from './sim/agentText';
-import { attachAiDoctor, feedFromEvent, isAgentSession, narrationEntries, narrationRequest, paced, recordAction, setPace, systemNote, takeFeedDirty, type AgentDriver } from './sim/aiDoctor';
+import { driverView, attachAiDoctor, feedFromEvent, isAgentSession, narrationEntries, narrationRequest, paced, recordAction, setPace, systemNote, takeFeedDirty, type AgentDriver } from './sim/aiDoctor';
 import { debrief } from './sim/scoring';
 import { SaveSlots, validOwner } from './saveSlots';
 import { ShiftJournal } from './sim/shiftJournal';
@@ -225,7 +225,7 @@ function finish(run: Run) {
     mkdirSync(DATA, { recursive: true });
     writeFileSync(
       path.join(DATA, `${s.id}.json`),
-      JSON.stringify({ version: VERSION, map: s.scenario.id, seed: s.seed, player: s.playerName, mode: s.mode, ...(run.embodied ? { controlMode: 'embodied', observations: run.embodied.observations, doctor: { source: run.embodied.source, model: run.embodied.model, maxTurns: run.embodied.maxTurns, initialCamera: run.embodied.camera } } : isAgentSession(s) ? { controlMode: 'clinical' } : {}), llm: s.brain.status.provider, createdAt: new Date(s.createdAt).toISOString(), actions: run.actions, log: s.log, debrief: d, usage: usage.sessionSnapshot(s.id, s.brain.status.provider), ...(isAgentSession(s) ? { narration: narrationEntries(s) } : {}) }, null, 1),
+      JSON.stringify({ version: VERSION, map: s.scenario.id, seed: s.seed, player: s.playerName, mode: s.mode, ...(run.embodied ? { controlMode: 'embodied', observations: run.embodied.observations, doctor: { source: run.embodied.source, model: run.embodied.model, maxTurns: run.embodied.maxTurns, initialCamera: run.embodied.camera } } : isAgentSession(s) ? { controlMode: 'clinical' } : {}), llm: s.brain.status.provider, createdAt: new Date(s.createdAt).toISOString(), actions: run.actions, log: s.log, ...(isAgentSession(s) ? { endReason: driverView(s).endReason } : {}), debrief: d, usage: usage.sessionSnapshot(s.id, s.brain.status.provider), ...(isAgentSession(s) ? { narration: narrationEntries(s) } : {}) }, null, 1),
     );
     takeFeedDirty(s);
   } catch (e) {
@@ -713,7 +713,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (!local) return json(res, 403, { error: 'Only the computer running the game can switch between online and offline.' }), true;
       const b = await body(req);
       if (typeof b.online !== 'boolean') return json(res, 400, { error: 'online must be true or false' }), true;
-      if (b.use !== undefined && !(['api', 'claude-code', 'codex', 'openai-api', 'vllm', 'none'] as unknown[]).includes(b.use)) return json(res, 400, { error: 'use must be api, claude-code, codex, openai-api, vllm or none' }), true;
+      if (b.use !== undefined && !(['api', 'claude-code', 'codex', 'openai-api', 'gemini', 'vllm', 'none'] as unknown[]).includes(b.use)) return json(res, 400, { error: 'use must be api, claude-code, codex, openai-api, gemini, vllm or none' }), true;
       if (b.consent !== undefined && b.consent !== 'claude-code' && b.consent !== 'codex') return json(res, 400, { error: 'consent must be claude-code or codex' }), true;
       let model: string | undefined;
       let custom: CustomApiConfig | undefined;

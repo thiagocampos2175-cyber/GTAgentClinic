@@ -8,6 +8,7 @@ import { isLocalAddress } from '../server/llm/selection';
 const facts = (o: Partial<LlmFacts> = {}): LlmFacts => ({
   apiKey: false,
   openaiKey: false,
+  geminiKey: false,
   claude: { installed: false, loggedIn: false },
   optIn: false,
   codexOptIn: false,
@@ -86,6 +87,16 @@ describe('going online from the title screen: what it uses, and what it says whe
     // Detecting a new API key does not silently select a billed default.
     expect(planOnline('auto', apiOnly, no)).toMatchObject({ ok: true, use: 'none' });
     expect(planPick('none', facts({ apiKey: true }), no)).toMatchObject({ ok: true });
+  });
+
+  it('offers Gemini with its key, never picks it silently, and honours --llm gemini', () => {
+    const gemini = facts({ geminiKey: true });
+    expect(llmOptions(gemini, no).gemini).toMatchObject({ ready: true, use: 'gemini' });
+    expect(llmOptions(facts(), no).gemini).toMatchObject({ ready: false, hint: expect.stringContaining('GEMINI_API_KEY') });
+    expect(planPick('gemini', gemini, no)).toMatchObject({ ok: true, use: 'gemini' });
+    expect(planPick('gemini', facts({ openaiKey: true }), no)).toMatchObject({ ok: false });
+    expect(planOnline('auto', gemini, no)).toMatchObject({ ok: true, use: 'none' });
+    expect(planOnline('gemini', gemini, no)).toMatchObject({ ok: true, use: 'gemini' });
   });
 
   it('"no default" is a choice only when a shift could pick Codex or a local model', () => {

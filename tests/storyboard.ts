@@ -3221,6 +3221,7 @@ const settingsMenu: Scene = {
 const LLM_MODE_OPTIONS = {
   api: { ready: true, use: 'api', model: 'claude-haiku-5-5', label: 'Key configured · ANTHROPIC_API_KEY' },
   openai: { ready: true, use: 'openai-api', model: 'gpt-6-luna', label: 'Key configured · OPENAI_API_KEY' },
+  gemini: { ready: true, use: 'gemini', model: 'gemini-3.8-flash', label: 'Key configured · GEMINI_API_KEY' },
   claude: { ready: true, use: 'claude-code', model: 'haiku', label: 'Claude Code · your claude.ai login (Pro plan)', needsConsent: true, plan: true },
   codex: { ready: true, use: 'codex', model: 'gpt-6-luna', label: 'Codex · your Codex login', needsConsent: true },
   vllm: { ready: false, use: 'vllm', model: '', hint: 'No custom API: nothing answers at the default URL.' },
@@ -3255,7 +3256,7 @@ const llmMode: Scene = {
         const option = view.options[key];
         if (option.needsConsent && body.consent !== body.use) throw new Error('Login selected without consent.');
         const status = body.use === 'none' ? { provider: 'offline', label: 'Online · no default LLM', ok: true }
-          : { provider: body.use === 'api' ? 'anthropic-api' : body.use, label: key === 'openai' ? 'OpenAI API' : key === 'vllm' ? 'Custom API' : option.label,
+          : { provider: body.use === 'api' ? 'anthropic-api' : body.use, label: key === 'openai' ? 'OpenAI API' : key === 'gemini' ? 'Gemini API' : key === 'vllm' ? 'Custom API' : option.label,
               model: body.model === 'haiku' && key === 'claude' ? 'Claude Haiku (latest)' : body.model, ok: true };
         view = { ...view, online: true, current: body.use, status,
           options: { ...view.options, [key]: { ...option, ready: true, needsConsent: false, model: body.model } },
@@ -3381,7 +3382,7 @@ const llmMode: Scene = {
     await card.getByRole('button', { name: 'Edit Codex login', exact: true }).waitFor();
     check('Codex model reaches the server', posts.at(-1)?.model === 'gpt-6.1-sol' && posts.at(-1)?.consent === 'codex');
 
-    for (const [name, chosen] of [['Anthropic API', 'claude-sonnet-5-5'], ['OpenAI API', 'gpt-6-luna']]) {
+    for (const [name, chosen] of [['Anthropic API', 'claude-sonnet-5-5'], ['Gemini API', 'gemini-3.8-flash'], ['OpenAI API', 'gpt-6-luna']]) {
       await card.getByRole('button', { name: `Use ${name}`, exact: true }).click();
       await assertForm(name);
       await model(name).fill(chosen);

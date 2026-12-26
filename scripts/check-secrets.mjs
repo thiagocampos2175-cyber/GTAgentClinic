@@ -41,6 +41,7 @@ const RULES = [
   { id: 'github-token', title: 'GitHub token', re: /(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{60,255})(?![A-Za-z0-9_])/g, entropy: 3 },
   { id: 'gitlab-token', title: 'GitLab token', re: /(?<![A-Za-z0-9_-])glpat-[A-Za-z0-9_-]{20,}/g, entropy: 3 },
   { id: 'google-api-key', title: 'Google API key', re: /(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![A-Za-z0-9_-])/g, entropy: 3 },
+  { id: 'google-auth-key', title: 'Google API key (auth key)', re: /(?<![A-Za-z0-9_-])AQ\.[0-9A-Za-z_-]{30,}/g, entropy: 3 },
   { id: 'google-oauth', title: 'Google OAuth token or client secret', re: /(?<![A-Za-z0-9_-])(?:ya29\.[0-9A-Za-z_-]{20,}|GOCSPX-[0-9A-Za-z_-]{28}|1\/\/0[0-9A-Za-z_-]{40,})/g, entropy: 3 },
   { id: 'slack-token', title: 'Slack token or webhook', re: /(?<![A-Za-z0-9-])xox[abposr]-[0-9A-Za-z-]{10,}|(?<![A-Za-z0-9-])xapp-\d-[A-Z0-9]+-\d+-[a-z0-9]+|https:\/\/hooks\.slack\.com\/services\/T[A-Z0-9]+\/B[A-Z0-9]+\/[A-Za-z0-9]{20,}/g, entropy: 3 },
   { id: 'stripe-key', title: 'Stripe secret, restricted or webhook key', re: /(?<![A-Za-z0-9_])(?:(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{16,}|whsec_[0-9A-Za-z]{32,})/g, entropy: 3 },

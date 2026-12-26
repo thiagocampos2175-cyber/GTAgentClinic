@@ -17,18 +17,19 @@
  * gathers the facts they need; startOnline() builds the provider they picked.
  */
 import { createRequire } from 'node:module';
-import { CODEX_NPC_MODEL, OPENAI_NPC_MODEL } from '../../shared/llm';
+import { CODEX_NPC_MODEL, GEMINI_NPC_MODEL, OPENAI_NPC_MODEL } from '../../shared/llm';
 import { AnthropicApiProvider } from './anthropicApi';
 import { ClaudeCodeProvider } from './claudeCode';
 import { CodexProvider } from './codex';
 import { checkClaudeCode, HAIKU_MODEL, type ClaudeAuth, type LlmProvider } from './provider';
 import { anthropicModel, codexReady } from './selection';
-import { openaiProvider, VllmClient, VllmProvider, vllmModelFor } from './vllm';
+import { geminiProvider, openaiProvider, VllmClient, VllmProvider, vllmModelFor } from './vllm';
 
 /** what this machine offers right now */
 export interface LlmFacts {
   apiKey: boolean;
   openaiKey: boolean;
+  geminiKey: boolean;
   claude: ClaudeAuth | null;
   /** the player's standing Claude Code choice (agentclinic.local.json, --llm claude-code) */
   optIn: boolean;
@@ -45,7 +46,7 @@ export interface LlmFacts {
   vllm: { ready: boolean; url: string; models: string[]; model?: string; why?: string; modelWhy?: string };
 }
 
-export type OnlineUse = 'api' | 'claude-code' | 'codex' | 'openai-api' | 'vllm' | 'none';
+export type OnlineUse = 'api' | 'claude-code' | 'codex' | 'openai-api' | 'gemini' | 'vllm' | 'none';
 /** Editable IDs, not display labels. Omitted models retain the existing startup defaults. */
 export function connectionModel(use: OnlineUse, model?: string): string | undefined {
   switch (use) {
@@ -53,6 +54,7 @@ export function connectionModel(use: OnlineUse, model?: string): string | undefi
     case 'claude-code': return model ?? process.env.AGENTCLINIC_MODEL ?? 'haiku';
     case 'codex': return model ?? process.env.AGENTCLINIC_CODEX_NPC_MODEL ?? CODEX_NPC_MODEL;
     case 'openai-api': return model ?? OPENAI_NPC_MODEL;
+    case 'gemini': return model ?? process.env.AGENTCLINIC_GEMINI_MODEL ?? GEMINI_NPC_MODEL;
     default: return model;
   }
 }
@@ -74,6 +76,7 @@ export type OnlinePlan =
 
 export const API_LABEL = 'Anthropic API · your ANTHROPIC_API_KEY';
 export const OPENAI_LABEL = 'OpenAI API · your OPENAI_API_KEY';
+export const GEMINI_LABEL = 'Gemini API · your GEMINI_API_KEY';
 /** "Claude Code · your claude.ai login (Pro plan)": the same words in the options list and "Online would use …" */
 export const claudeLabel = (a: ClaudeAuth | null) => `Claude Code · your ${a?.subscriptionType ? `claude.ai login (${a.subscriptionType[0].toUpperCase()}${a.subscriptionType.slice(1)} plan)` : 'login'}`;
 export const CODEX_LABEL = 'Codex · your Codex login';
@@ -99,6 +102,8 @@ function planFor(use: OnlineUse, f: LlmFacts, consent: Consent, asked = false): 
   switch (use) {
     case 'openai-api':
       return f.openaiKey ? { ok: true, use, label: OPENAI_LABEL } : { ok: false, error: 'OPENAI_API_KEY is not set: set it in the terminal and restart the game.' };
+    case 'gemini':
+      return f.geminiKey ? { ok: true, use, label: GEMINI_LABEL } : { ok: false, error: 'GEMINI_API_KEY is not set: set it in the terminal and restart the game.' };
     case 'api':
       return f.apiKey ? { ok: true, use: 'api', label: API_LABEL } : { ok: false, error: API_KEY_MISSING };
     case 'claude-code':
@@ -115,7 +120,7 @@ function planFor(use: OnlineUse, f: LlmFacts, consent: Consent, asked = false): 
       if (!f.vllm.ready) return { ok: false, error: f.vllm.why ?? `No vLLM server answers at ${f.vllm.url}.` };
       return f.vllm.model ? { ok: true, use: 'vllm', label: vllmLabel(f) } : { ok: false, error: f.vllm.modelWhy ?? 'Select a model served by vLLM.' };
     case 'none':
-      return f.apiKey || f.openaiKey || claudeIn(f) || f.codex.ready || f.vllm.ready ? { ok: true, use: 'none', label: NO_DEFAULT_LABEL } : { ok: false, error: NO_DEFAULT_NEEDS };
+      return f.apiKey || f.openaiKey || f.geminiKey || claudeIn(f) || f.codex.ready || f.vllm.ready ? { ok: true, use: 'none', label: NO_DEFAULT_LABEL } : { ok: false, error: NO_DEFAULT_NEEDS };
   }
 }
 
@@ -128,7 +133,7 @@ export function planWithoutClaude(f: LlmFacts, consent: Consent): OnlinePlan | n
   // (a local model whose model isn't settled can't be the default: Codex, rather than a failed switch)
   if (f.vllm.ready && f.vllm.model) return planFor('vllm', f, consent);
   if (f.codex.ready) return planFor('codex', f, consent);
-  if (f.vllm.ready || f.openaiKey) return planFor('none', f, consent);
+  if (f.vllm.ready || f.openaiKey || f.geminiKey) return planFor('none', f, consent);
   return null;
 }
 
@@ -145,6 +150,7 @@ export function planOnline(pref: string, f: LlmFacts, consent: Consent): OnlineP
       return f.apiKey ? { ok: true, use: 'api', label: API_LABEL } : { ok: false, error: 'You started the game for the Claude API (--llm api), but ANTHROPIC_API_KEY is not set. Set it in the terminal before npm start.' };
     case 'claude-code':
     case 'codex':
+    case 'gemini':
     case 'vllm':
       return planFor(pref, f, consent, true);
   }
@@ -178,7 +184,7 @@ export interface LlmOption {
 }
 
 /** Each connection has its own availability; API key presence does not prove model access. */
-export function llmOptions(f: LlmFacts, consent: Consent): Record<'claude' | 'api' | 'codex' | 'openai' | 'vllm' | 'none', LlmOption> {
+export function llmOptions(f: LlmFacts, consent: Consent): Record<'claude' | 'api' | 'codex' | 'openai' | 'gemini' | 'vllm' | 'none', LlmOption> {
   const claudeOk = claudeIn(f) && (f.optIn || consent.claude);
   const claude: LlmOption = !f.claude?.installed
     ? { ready: false, use: 'claude-code', hint: CLAUDE_NOT_INSTALLED }
@@ -190,8 +196,9 @@ export function llmOptions(f: LlmFacts, consent: Consent): Record<'claude' | 'ap
     api: { ready: f.apiKey, use: 'api', label: 'Key configured · ANTHROPIC_API_KEY', hint: 'Key missing: set ANTHROPIC_API_KEY, then restart.' },
     codex: f.codex.ready ? { ready: true, use: 'codex', label: CODEX_LABEL, needsConsent: !(f.codexOptIn || consent.codex) } : { ready: false, use: 'codex', hint: f.codex.why },
     openai: { ready: f.openaiKey, use: 'openai-api', label: 'Key configured · OPENAI_API_KEY', hint: 'Key missing: set OPENAI_API_KEY, then restart.' },
+    gemini: { ready: f.geminiKey, use: 'gemini', label: 'Key configured · GEMINI_API_KEY', hint: 'Key missing: set GEMINI_API_KEY, then restart.' },
     vllm: f.vllm.ready && f.vllm.model ? { ready: true, use: 'vllm', label: f.vllm.model } : { ready: false, use: 'vllm', hint: f.vllm.ready ? f.vllm.modelWhy : f.vllm.why },
-    none: f.apiKey || f.openaiKey || claudeIn(f) || f.codex.ready || f.vllm.ready ? { ready: true, use: 'none', label: 'Scripted NPCs, unless a shift picks a connection' } : { ready: false, use: 'none', hint: NO_DEFAULT_NEEDS },
+    none: f.apiKey || f.openaiKey || f.geminiKey || claudeIn(f) || f.codex.ready || f.vllm.ready ? { ready: true, use: 'none', label: 'Scripted NPCs, unless a shift picks a connection' } : { ready: false, use: 'none', hint: NO_DEFAULT_NEEDS },
   };
 }
 
@@ -251,7 +258,7 @@ function vllmDefaultModel(models: string[], url: string, named?: string): { mode
 export async function checkAvailability(optIn: boolean, codexOptIn = false, custom?: CustomApiConfig): Promise<LlmFacts> {
   const apiKey = !!process.env.ANTHROPIC_API_KEY;
   const [claude, codex, vllm] = await Promise.all([checkClaudeCode().catch(() => null), codexFacts(), vllmFacts(custom)]);
-  return { apiKey, openaiKey: !!process.env.OPENAI_API_KEY, claude, optIn, codexOptIn, preferClaudeCode: !!process.env.AGENTCLINIC_PREFER_CLAUDE_CODE, codex, vllm };
+  return { apiKey, openaiKey: !!process.env.OPENAI_API_KEY, geminiKey: !!process.env.GEMINI_API_KEY, claude, optIn, codexOptIn, preferClaudeCode: !!process.env.AGENTCLINIC_PREFER_CLAUDE_CODE, codex, vllm };
 }
 
 /** the provider for an ok plan (null: online without a default) */
@@ -260,6 +267,8 @@ export async function startOnline(use: OnlineUse, f: LlmFacts, model?: string): 
   switch (use) {
     case 'openai-api':
       return openaiProvider(model);
+    case 'gemini':
+      return geminiProvider(model);
     case 'api':
       return new AnthropicApiProvider(model);
     case 'claude-code':

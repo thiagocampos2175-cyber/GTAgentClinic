@@ -31,6 +31,26 @@ La primera vez instala unos 200 MB de dependencias y tarda unos minutos. Despué
 - **Sin modelo de IA:** `npm start -- --llm offline`. Los personajes siguen un guion y no tiene costo.
 - **Con modelo de IA:** la conversación es libre. Las opciones y su costo están en [docs/SETUP.md](../SETUP.md) (en inglés).
 
+## Conectar Gemini o ChatGPT
+
+Los personajes conversan libremente con el modelo que elija. No escriba datos de pacientes reales con ninguno.
+
+**Gemini**
+
+1. Cree una clave en [Google AI Studio](https://aistudio.google.com/api-keys) y cópiela.
+2. En Terminal, dentro de la carpeta del juego, ejecute `npm run gemini`. La primera vez pide la clave (no se ve al pegarla), la guarda en el Llavero del Mac y arranca el juego con Gemini. Las siguientes veces arranca directamente.
+
+Para cambiar la clave: `npm run gemini -- --nueva-clave`. En el nivel gratuito, Google puede usar la conversación para mejorar sus productos y puede haber personas que la lean ([condiciones](https://ai.google.dev/gemini-api/terms)).
+
+**ChatGPT (mediante Codex)**
+
+1. `npx codex login` abre el navegador para entrar con su cuenta de ChatGPT. Solo hace falta una vez.
+2. `npm start -- --llm codex`
+
+Gasta el uso de su plan de ChatGPT. OpenAI incluye Codex para terminal en el plan Plus; en Free y Go solo anuncia la aplicación de escritorio, así que puede no funcionar ([planes](https://learn.chatgpt.com/docs/pricing)).
+
+**Cómo saber si responde el modelo:** el indicador ◆ suma tokens con cada respuesta. Si no sube, está hablando el guion, y Terminal muestra el motivo.
+
 ## Cambiar de idioma
 
 En la pantalla de inicio, debajo del título: **Español** / **English**. El juego recuerda la elección.

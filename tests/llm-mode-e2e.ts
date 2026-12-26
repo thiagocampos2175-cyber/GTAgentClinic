@@ -28,6 +28,8 @@ const fixture = http.createServer(async (req, res) => {
   if (req.url?.startsWith('/unavailable/')) { res.statusCode = 401; return res.end('{}'); }
   if (req.url === '/custom/v1/models') return res.end(JSON.stringify({ data: [{ id: served }, { id: 'custom-second' }] }));
   if (req.url === '/openai/v1/models') return res.end(JSON.stringify({ data: [{ id: 'gpt-6-luna' }, { id: 'openai-second' }] }));
+  if (req.url === '/gemini/v1/models/gemini-3.8-flash') return res.end(JSON.stringify({ id: 'models/gemini-3.8-flash' }));
+  if (req.url?.startsWith('/gemini/v1/models/')) { res.statusCode = 404; return res.end('{}'); }
   if (req.url === '/v1/models') return res.end(JSON.stringify({ data: [{ id: served }] }));
   let raw = '';
   for await (const chunk of req) raw += chunk;
@@ -70,8 +72,10 @@ try {
     const original = globalThis.fetch;
     globalThis.fetch = (url, init) => String(url).startsWith('https://api.openai.com/v1/')
       ? original(String(url).replace('https://api.openai.com/v1', ${JSON.stringify(vllmUrl.replace('/v1', '/openai/v1'))}), init)
+      : String(url).startsWith('https://generativelanguage.googleapis.com/v1beta/openai/')
+      ? original(String(url).replace('https://generativelanguage.googleapis.com/v1beta/openai', ${JSON.stringify(vllmUrl.replace('/v1', '/gemini/v1'))}), init)
       : String(url).startsWith('http://127.0.0.1:') ? original(url, init) : Promise.reject(new Error('Unexpected external request in fixture'));`);
-  const env: Record<string, string | undefined> = { ...process.env, ANTHROPIC_API_KEY: 'fixture-anthropic', AGENTCLINIC_CLAUDE_BIN: 'fixture-claude', OPENAI_API_KEY: 'fixture-openai', LOCAL_API_KEY: 'fixture-custom', AGENTCLINIC_CODEX_BIN: signedOut, LOCAL_API_URL: vllmUrl, AGENTCLINIC_SAVE_DIR: path.join(tmp, 'saves'), AGENTCLINIC_USAGE_FILE: path.join(tmp, 'usage.json') };
+  const env: Record<string, string | undefined> = { ...process.env, ANTHROPIC_API_KEY: 'fixture-anthropic', AGENTCLINIC_CLAUDE_BIN: 'fixture-claude', OPENAI_API_KEY: 'fixture-openai', GEMINI_API_KEY: 'fixture-gemini', LOCAL_API_KEY: 'fixture-custom', AGENTCLINIC_CODEX_BIN: signedOut, LOCAL_API_URL: vllmUrl, AGENTCLINIC_SAVE_DIR: path.join(tmp, 'saves'), AGENTCLINIC_USAGE_FILE: path.join(tmp, 'usage.json') };
   delete env.AGENTCLINIC_MODEL;
   delete env.AGENTCLINIC_CODEX_NPC_MODEL;
   delete env.LOCAL_API_MODEL;
@@ -165,6 +169,17 @@ try {
   check('existing custom shift remains independent of OpenAI', (await talk(shift.sessionId)) === 'npc-model');
   const explicit = await ok('/api/sessions', { mapId: 'night_shift', npc: { source: 'openai-api', model: 'gpt-6-luna' } });
   check('per-shift OpenAI selection overrides the default model', (await ok(`/api/sessions/${explicit.sessionId}/usage`)).provider === 'openai-api');
+
+  mode = await ok('/api/llm-mode', { online: true, use: 'gemini' });
+  check('Gemini is a distinct default', mode.current === 'gemini' && mode.status.model === 'gemini-3.8-flash');
+  const geminiShift = await ok('/api/sessions', { mapId: 'night_shift' });
+  await ok(`/api/sessions/${geminiShift.sessionId}/act`, { action: { type: 'wait', minutes: 6 } });
+  await ok(`/api/sessions/${geminiShift.sessionId}/act`, { action: { type: 'move', to: 'bed_4' } });
+  check('Gemini default reaches patient dialogue', (await talk(geminiShift.sessionId)) === 'gemini-3.8-flash' && askedPath === '/gemini/v1/chat/completions');
+  const geminiUsage = await ok(`/api/sessions/${geminiShift.sessionId}/usage`);
+  check('Gemini reports tokens without a price', geminiUsage.provider === 'gemini' && geminiUsage.costAvailable === false && geminiUsage.session.calls > 0);
+  check('an unknown Gemini model is refused', (await call('/api/llm-mode', { online: true, use: 'gemini', model: 'nope' })).status === 503);
+  await ok('/api/llm-mode', { online: true, use: 'openai-api', model: 'openai-second' });
 
   const codex = await call('/api/llm-mode', { online: true, use: 'codex' });
   check('Codex when it is not ready: refused with the reason, and the default stays', codex.status === 503 && typeof codex.body.error === 'string' && (await ok('/api/llm-mode')).current === 'openai-api');

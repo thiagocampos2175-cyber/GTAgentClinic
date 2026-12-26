@@ -102,7 +102,8 @@ export function isAgentSession(s: GameSession): boolean {
 export function driverView(s: GameSession): DriverView {
   const st = registry.get(s);
   if (!st) return { kind: 'human' };
-  return { kind: 'agent', label: st.driver.label, model: st.driver.model, observe: st.driver.observe, paceSec: st.paceMs / 1000 };
+  return { kind: 'agent', label: st.driver.label, model: st.driver.model, observe: st.driver.observe, paceSec: st.paceMs / 1000,
+    ...(s.endReason ? { endReason: s.endReason === 'You ended the shift' ? 'The AI doctor ended the shift' : s.endReason } : {}) };
 }
 
 /** the AI resident as an NPC for PlayerView.npcs (null for human sessions) */

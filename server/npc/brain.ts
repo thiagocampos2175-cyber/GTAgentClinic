@@ -38,7 +38,7 @@ const MAX_CONCURRENT = 4;
 export const SPANISH_RULE = `
 
 ## Language
-The player works in Spanish. Write "say" in natural spoken Spanish, whatever language your facts, sample lines and rules above are in: put them in your own words, as a native speaker of your age and background would say them. Address the doctor as "usted". Clinical staff use the usual Spanish terms and abbreviations (PA, FC, SpO₂, IAMCEST, TC). Keep people's names, and keep every id, code, bed id and JSON key exactly as given above, in English.`;
+The player works in Spanish. Write "say" in natural spoken Latin American Spanish, whatever language your facts, sample lines and rules above are in: put them in your own words, as a native speaker of your age and background would say them. Address the doctor as "usted". Clinical staff use the usual Latin American terms and abbreviations (PA, FC, SpO₂, IAMCEST, TC). Keep people's names, and keep every id, code, bed id and JSON key exactly as given above, in English.`;
 
 export class NpcBrain {
   private running = 0;

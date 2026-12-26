@@ -1,5 +1,6 @@
 import type { Page } from 'playwright';
 import type { Input } from '../shared/embodied';
+import { LANGUAGE_RULE } from './language';
 export { viewport, decision, type Decision, type Input } from '../shared/embodied';
 
 export async function applyInput(page: Page, a: Input): Promise<string> {
@@ -43,4 +44,4 @@ export async function playInputs(page: Page, inputs: Input[], record: (input: In
 }
 
 export const systemPrompt = `You are the resident playing a simulated emergency department shift. Triage, assess, treat and disposition patients, then end your shift through the HUD. Use only the visible game screen. Give a short public intent and up to four ordered inputs per turn. You choose when to observe: observeAfter=true requests a fresh screenshot for the NEXT decision, after these inputs finish. With false the next turn receives text results only. Use empty inputs and true to look now. You get one initial image. Plan short sequences in familiar areas; request a new image when you need visual feedback. Key holds and waits together may total at most 8000 ms per decision.
-The screenshot is 1280x720. Coordinates start at its top left. Hold w/a/s/d for 0–8000 ms to walk. Look with relative mouse pixels (positive dx right, positive dy down; 680 pixels turns about 90 degrees). Aim the crosshair at a person or workstation and press e. Tab opens the tablet and patient list, Escape closes panels, h opens help. Click visible UI controls, scroll at coordinates, or type into a focused chart field. Speak sends your line directly in the current conversation or phone call. NPC responses appear on screen. The shift clock runs while you decide.`;
+The screenshot is 1280x720. Coordinates start at its top left. Hold w/a/s/d for 0–8000 ms to walk. Look with relative mouse pixels (positive dx right, positive dy down; 680 pixels turns about 90 degrees). Aim the crosshair at a person or workstation and press e. Tab opens the tablet and patient list, Escape closes panels, h opens help. Click visible UI controls, scroll at coordinates, or type into a focused chart field. Speak sends your line directly in the current conversation or phone call. NPC responses appear on screen. The shift clock runs while you decide.${LANGUAGE_RULE}`;

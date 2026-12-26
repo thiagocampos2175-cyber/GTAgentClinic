@@ -30,6 +30,7 @@ import { CODEX_DOCTOR_MODEL, modelName, parseNpcSelection, vllmUrl, type NpcSele
 import { codexReady } from './llm/selection';
 import { VllmClient } from './llm/vllm';
 import type { HttpReply } from './sim/aiDoctor';
+import type { Lang } from '../shared/i18n/translate';
 
 export type ControlMode = 'clinical' | 'embodied';
 export type ObserveAgent = 'claude' | 'demo' | 'codex' | 'vllm';
@@ -75,7 +76,7 @@ export interface ObserveHooks {
   runsDir: string;
   maps: () => string[];
   /** Create a clinical step-mode session or an embodied realtime session. */
-  createSession(o: { mapId: string; seed: number; label: string; model?: string; paceSec: number; offlineNpcs: boolean; npc?: NpcSelection; embodied?: EmbodiedRun }): string | Promise<string>;
+  createSession(o: { mapId: string; seed: number; label: string; model?: string; paceSec: number; offlineNpcs: boolean; npc?: NpcSelection; embodied?: EmbodiedRun; lang?: Lang }): string | Promise<string>;
   /** end the session if it is still running (debrief + run log) */
   endSession(sessionId: string, reason: string): void;
   /** a line in the session's think-aloud feed */
@@ -157,7 +158,7 @@ function killGroup(child: ChildProcess | null, sig: NodeJS.Signals) {
   }
 }
 
-export function validateObserve(body: Record<string, unknown>, maps: string[]): { ok: true; controlMode: ControlMode; camera: 'first' | 'third'; mapId: string; agent: ObserveAgent; model?: string; seed: number; paceSec: number; maxTurns: number; npc?: NpcSelection; baseUrl?: string } | { ok: false; error: string } {
+export function validateObserve(body: Record<string, unknown>, maps: string[]): { ok: true; controlMode: ControlMode; camera: 'first' | 'third'; mapId: string; agent: ObserveAgent; model?: string; seed: number; paceSec: number; maxTurns: number; npc?: NpcSelection; baseUrl?: string; lang?: Lang } | { ok: false; error: string } {
   const mapId = typeof body.mapId === 'string' ? body.mapId : 'night_shift';
   if (!maps.includes(mapId)) return { ok: false, error: `Unknown map "${mapId}". Maps: ${maps.join(', ')}` };
   const controlMode = body.controlMode ?? 'clinical';
@@ -196,7 +197,7 @@ export function validateObserve(body: Record<string, unknown>, maps: string[]): 
   // Claude's turn budget (cost control): 250 covers a full shift
   const maxTurns = Number(body.maxTurns ?? (controlMode === 'embodied' ? 60 : 250));
   if (!Number.isInteger(maxTurns) || maxTurns < 5 || maxTurns > 400) return { ok: false, error: 'maxTurns must be an integer 5–400' };
-  return { ok: true, controlMode, camera, mapId, agent, model, seed, paceSec: pace, maxTurns, npc, baseUrl };
+  return { ok: true, controlMode, camera, mapId, agent, model, seed, paceSec: pace, maxTurns, npc, baseUrl, ...(body.lang === 'es' ? { lang: 'es' as const } : {}) };
 }
 
 export class ObserveManager {
@@ -280,7 +281,7 @@ export class ObserveManager {
     const driver: EmbodiedRun | undefined = embodied ? {
       token: randomUUID(), observations: { startedAt, count: 0, events: [] }, source: api ? 'api' : 'claude-code', model: v.model as ObserveModel, maxTurns: v.maxTurns, camera: v.camera,
     } : undefined;
-    const sessionId = await this.hooks.createSession({ mapId: v.mapId, seed: v.seed, label, model: v.model, paceSec: v.paceSec, offlineNpcs: v.agent === 'demo' && !v.npc, npc: v.npc, embodied: driver });
+    const sessionId = await this.hooks.createSession({ mapId: v.mapId, seed: v.seed, label, model: v.model, paceSec: v.paceSec, offlineNpcs: v.agent === 'demo' && !v.npc, npc: v.npc, embodied: driver, lang: v.lang });
     const script = path.join(this.hooks.root, 'agents', embodied ? 'embodied-doctor.ts' : v.agent === 'claude' ? 'claude-doctor.ts' : v.agent === 'demo' ? 'demo-agent.ts' : 'model-doctor.ts');
     const args = ['--import', this.loader, script, '--session', sessionId, '--map', v.mapId, '--seed', String(v.seed)];
     if (v.agent !== 'demo') args.push('--model', v.model!, '--max-turns', String(v.maxTurns));
@@ -313,7 +314,7 @@ export class ObserveManager {
     try {
       child = spawn(process.execPath, args, {
         cwd: this.hooks.root,
-        env: { ...childEnv(), AGENTCLINIC_URL: this.hooks.baseUrl, AGENTCLINIC_OBSERVE: '1', ...(driver ? { AGENTCLINIC_RUNS_DIR: this.hooks.runsDir, AGENTCLINIC_DRIVER_TOKEN: driver.token, AGENTCLINIC_VISION_SOURCE: driver.source, AGENTCLINIC_DRIVER_CAMERA: driver.camera } : {}), NO_COLOR: '1' },
+        env: { ...childEnv(), AGENTCLINIC_URL: this.hooks.baseUrl, AGENTCLINIC_OBSERVE: '1', ...(v.lang ? { AGENTCLINIC_LANG: v.lang } : {}), ...(driver ? { AGENTCLINIC_RUNS_DIR: this.hooks.runsDir, AGENTCLINIC_DRIVER_TOKEN: driver.token, AGENTCLINIC_VISION_SOURCE: driver.source, AGENTCLINIC_DRIVER_CAMERA: driver.camera } : {}), NO_COLOR: '1' },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
         // (its own process group, for killGroup. Not on Windows: a detached process has no console, so every
         // console program below it that is started without windowsHide, as the Codex SDK starts Codex, opens a

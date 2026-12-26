@@ -265,7 +265,7 @@ const observe = new ObserveManager({
   baseUrl: `http://${['0.0.0.0', '::', ''].includes(HOST) ? '127.0.0.1' : HOST.includes(':') ? `[${HOST}]` : HOST}:${PORT}`,
   runsDir: DATA,
   maps: () => mapIds,
-  createSession: async (o) => createRun({ mapId: o.mapId, seed: o.seed, playerName: o.label, mode: o.embodied ? 'realtime' : 'step', embodied: o.embodied, llm: o.offlineNpcs ? 'offline' : undefined, npcBrain: await selectBrain(o.npc, '127.0.0.1'), driver: o.embodied ? undefined : { label: o.label, model: o.model, observe: true }, paceSec: o.paceSec }).session.id,
+  createSession: async (o) => createRun({ mapId: o.mapId, seed: o.seed, playerName: o.label, mode: o.embodied ? 'realtime' : 'step', embodied: o.embodied, llm: o.offlineNpcs ? 'offline' : undefined, npcBrain: await selectBrain(o.npc, '127.0.0.1'), driver: o.embodied ? undefined : { label: o.label, model: o.model, observe: true }, paceSec: o.paceSec, settings: o.lang ? { lang: o.lang } : undefined }).session.id,
   endSession: (id, reason) => {
     const r = runs.get(id);
     if (!r || r.saved) return;

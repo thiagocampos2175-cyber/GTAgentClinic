@@ -111,5 +111,6 @@ export const store = {
 export const isObserving = (s: AppState = state) => s.view?.driver?.kind === 'agent';
 
 export function useStore<T>(selector: (s: AppState) => T): T {
-  return useSyncExternalStore(store.subscribe, () => selector(state));
+  const snapshot = () => selector(state);
+  return useSyncExternalStore(store.subscribe, snapshot, snapshot);
 }

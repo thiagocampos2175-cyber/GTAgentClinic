@@ -144,7 +144,7 @@ describe('Spanish characters and voices', () => {
     const conv = () => ({ key: 'pt', history: [], lines: [] }) as never;
     await brain.reply(spec, conv(), '', 'hola', { firstTurn: true, lang: 'es' });
     await brain.reply(spec, conv(), '', 'hello', { firstTurn: true });
-    expect(systems[0]).toMatch(/spoken Spanish/);
+    expect(systems[0]).toMatch(/spoken Latin American Spanish/);
     expect(systems[1]).toBe(spec.system);
   });
 

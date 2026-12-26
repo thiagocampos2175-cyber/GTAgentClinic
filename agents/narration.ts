@@ -164,6 +164,8 @@ export function describeToolCall(name: string, input: Record<string, unknown>, c
       const d = DISPO_LABELS[str(input.decision) as Dispo] ?? str(input.decision);
       return { text: `→ disposition: ${d}${input.service ? ` (${str(input.service)})` : ''}`, patientId: pid };
     }
+    case 'escalate':
+      return { text: `→ escalate to the attending (${input.mode === 'call' ? 'phone' : 'bedside'})${input.reason ? `: “${clip(str(input.reason), 200)}”` : ''}`, patientId: pid };
     case 'wait':
       return { text: `→ wait ${str(input.minutes)} min` };
     case 'end_shift':

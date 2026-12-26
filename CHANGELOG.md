@@ -7,7 +7,8 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 ### Added
 
 - **The game in Spanish.** Spanish is the default; the title screen switches between Español and English. Menus, tablet, AgentChart, orders, examination, 3D signs, the debrief and the five cases of Orientation Day and Night Shift are translated. Scripted characters understand questions, orders, diagnoses and ECG readings written in Spanish, and answer in Spanish. With a language model, characters are asked to speak Spanish. Dictation and the browser's voices are Spanish too.
-- Practice cases can be searched by presenting complaint in Spanish. The contents of the cases outside the two shifts above are still in English.
+- Practice cases can be searched by presenting complaint in Spanish.
+- All 111 cases are in Spanish: what patients, relatives and phone contacts say, results, findings, scoring and teaching. Diagnoses written in Spanish are recognized in every case, and scripted patients of the case library understand questions and explanations in Spanish.
 - Spanish guide: [docs/es/README.md](docs/es/README.md).
 - An AI doctor started from the Spanish interface speaks, documents and thinks aloud in Spanish.
 

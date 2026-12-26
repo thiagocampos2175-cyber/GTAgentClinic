@@ -42,7 +42,7 @@ En la pantalla de inicio, debajo del título: **Español** / **English**. El jue
 | Menús, tableta, expediente clínico, indicaciones, exploración, informe final, carteles 3D | En español |
 | Casos de Día de orientación y Turno de noche (tobillo, apendicitis, urosepsis, IAMCEST, FA) | En español |
 | Motivos de consulta y buscador de los 111 casos | En español |
-| Contenido de los otros 106 casos | En inglés |
+| Contenido de los otros 106 casos | En español |
 | Voces | Las del navegador en español. Las voces grabadas del original están en inglés |
 | Conversación con modelo de IA | Se le pide que hable en español; no está probado con un modelo real |
 

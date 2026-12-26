@@ -30,10 +30,10 @@ describe('Spanish dictionaries', () => {
     }
   });
 
-  it('covers everything the people of the two built-in shifts say', () => {
+  it('covers what everybody says in every case, and its teaching', () => {
     const say = (en: string) => caseTextInSpanish({ text: en }).text;
-    for (const id of ['ankle_sprain', 'appendicitis', 'urosepsis_esbl', 'stemi_inferior', 'afib_rvr']) {
-      const c = CASES[id];
+    for (const c of Object.values(CASES)) {
+      for (const line of c.teaching) expect(say(line), line).not.toBe(line);
       for (const p of [c.persona, c.family?.persona, ...(c.phoneContacts ?? []).map((x) => x.persona)]) {
         if (p) for (const line of [p.opening, p.fallback, ...p.facts.map((f) => f.text)]) expect(say(line), line).not.toBe(line);
       }
@@ -120,6 +120,21 @@ describe('scripted characters asked in Spanish', () => {
   });
 });
 
+describe('patients of the case library asked in Spanish', () => {
+  const brain = new NpcBrain(null);
+  const ask = (id: string, es: string) => brain.reply(patientSpec('k', 'p', CASES[id]), { key: 'p', history: [], lines: [] } as never, '', es, { firstTurn: false, lang: 'es' });
+  it.each([
+    ['congestive_heart_failure', '¿Cuántas almohadas usa para dormir?', 'hx1'],
+    ['open_ankle_fracture', '¿Le cayó tierra a la herida?', 'detail2'],
+    ['thiazide_hyponatremia', '¿Cuánta agua toma al día?', 'water_volume'],
+    ['pmc-PMC9197752-testicular-torsion-rlq-pain', '¿Le duele el testículo?', 'hx1'],
+  ])('%s: "%s" gets the fact %s', async (id, es, fact) => expect((await ask(id, es)).revealed).toContain(fact));
+  it('credits what is explained, not what is only asked', async () => {
+    expect((await ask('thiazide_hyponatremia', 'Vamos a suspender la hidroclorotiazida y a vigilar el sodio')).counseled).toContain('hold_thiazide');
+    expect((await ask('thiazide_hyponatremia', '¿Cuánta agua toma al día?')).counseled).toEqual([]);
+  });
+});
+
 describe('what the player writes in Spanish', () => {
   const verdict = (id: string, dx: string, lang?: 'es') => dxVerdict({ c: CASES[id], diagnoses: [dx] } as unknown as PatientState, lang).verdict;
   it.each([
@@ -131,6 +146,21 @@ describe('what the player writes in Spanish', () => {
     ['urosepsis_esbl', 'Sepsis de origen urinario'],
   ])('%s: "%s" is a right diagnosis', (id, dx) => {
     expect(verdict(id, dx, 'es')).toBe('correct');
+  });
+  it('knows the diagnosis of every case as the debrief writes it', () => {
+    const missed = Object.entries(CASES).filter(([id, c]) => verdict(id, tr(caseTextInSpanish({ text: c.truth.diagnosis.label }).text), 'es') !== 'correct').map(([id]) => id);
+    expect(missed).toEqual([]);
+  });
+  it.each([
+    ['open_ankle_fracture', 'Fractura expuesta del tobillo izquierdo'],
+    ['congestive_heart_failure', 'ICC descompensada'],
+    ['pmc-PMC12315597-syncope-high-risk-pe', 'Tromboembolia pulmonar'],
+    ['pmc-PMC7434240-euglycemic-dka-sglt2-pericarditis', 'Cetoacidosis diabética euglicémica'],
+    ['uncomplicated_cystitis', 'Infección de vías urinarias'],
+    ['achilles_rupture', 'Ruptura del tendón de Aquiles'],
+  ])('%s: "%s" is how it is said here', (id, dx) => {
+    expect(verdict(id, dx, 'es')).toBe('correct');
+    expect(verdict(id, 'Migraña sin aura', 'es')).toBe('incorrect');
   });
   it('is not lenient with a wrong one', () => expect(verdict('stemi_inferior', 'Pericarditis aguda', 'es')).toBe('incorrect'));
 });

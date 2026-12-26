@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import caseText from '../content/i18n/es.json';
 import { CASES } from '../content/scenarios';
 import { pickBrowserVoice } from '../client/src/ui/voicePick';
+import { ClaudeCodeProvider } from '../server/llm/claudeCode';
+import { CodexProvider } from '../server/llm/codex';
+import { VllmClient, VllmProvider } from '../server/llm/vllm';
 import { NpcBrain } from '../server/npc/brain';
 import { offlineReply, type OfflineCtx } from '../server/npc/offline';
 import { patientSpec, type NpcSpec } from '../server/npc/prompts';
@@ -44,6 +47,17 @@ describe('Spanish dictionaries', () => {
     const fill = (s: string) => s.replace(/\{n?\}/g, '7');
     const changed = Object.values(caseText as Dictionary).map(fill).filter((s) => tr(s) !== s);
     expect(changed).toEqual([]);
+  });
+  it('describes every AI connection in Spanish, model name in front', () => {
+    const claude = (billing: string) => new ClaudeCodeProvider({ installed: true, loggedIn: true, subscriptionType: billing === 'plan' ? 'pro' : undefined }, 'haiku');
+    const api = (source?: 'openai-api' | 'gemini') => new VllmProvider(new VllmClient('http://127.0.0.1:1/v1'), 'm', source);
+    for (const p of [new CodexProvider(), claude('plan'), claude('account'), api(), api('openai-api'), api('gemini')]) {
+      const { model, detail } = p.status as { model?: string; detail: string };
+      const shown = tr(`${model} · ${detail}`);
+      expect(shown).not.toMatch(/\b(your|the|are|is|costs|estimated)\b/i);
+      p.dispose();
+    }
+    expect(tr('$0.0018 estimated (partial)')).toBe('$0.0018 estimado (parcial)');
   });
   it('writes age and sex without the ambiguous M (male or "mujer")', () => {
     expect(tr('64M')).toBe('64 ♂');

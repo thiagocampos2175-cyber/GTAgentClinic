@@ -141,7 +141,7 @@ def cut_tail(x, done):
     floor = max(0.004, 0.1 * float(np.sqrt((x**2).mean())))
     for a, b in quiet_runs(x, floor, 0.12):
         if b / RATE > done and a / RATE > done - 0.25:
-            return x[: a + int(0.1 * RATE)]
+            return x[: min(b, a + int(0.18 * RATE))]
     return x
 
 
@@ -170,7 +170,8 @@ class Voice:
         return self.known[name]
 
     def tokens(self, text):
-        return self.model._tokenize_text(text, "es")
+        # in lower case, as Resemble AI's own package reads it (mlx-audio would keep the capitals)
+        return self.model._tokenize_text(text.lower(), "es")
 
     def speak(self, speaker, text, groups=(), exaggeration=0.5, cfg=0.5, temperature=0.8, seed=1):
         from mlx_audio.lm.models.cache import make_prompt_cache

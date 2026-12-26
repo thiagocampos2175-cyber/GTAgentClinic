@@ -10,6 +10,8 @@
  * The chat panel always shows the original text; only the audio uses this.
  */
 
+import type { Lang } from './i18n/translate';
+
 const STAGE_PAREN =
   /\(\s*(?:sigh|cough|wince|groan|laugh|chuckl|paus|gasp|moan|mumbl|whisper|sniff|hesitat|shrug|nod|cry|cries|crying|sob|yawn|grimac|mutter|smil|frown|inhal|exhal|swallow|clears?\s+(?:his|her|their)\s+throat|beat\b|silence|static|beep|hold music|typing|long pause)[^()]{0,48}\)/gi;
 
@@ -106,9 +108,32 @@ function normalizeClinical(text: string): string {
   return t;
 }
 
+/** The same for Spanish. System voices read Spanish abbreviations and dates well: only units and shorthand need words. */
+function normalizeSpanish(text: string): string {
+  const units: Record<string, [string, string]> = {
+    mcg: ['microgramo', 'microgramos'], mg: ['miligramo', 'miligramos'], ml: ['mililitro', 'mililitros'], kg: ['kilo', 'kilos'],
+    g: ['gramo', 'gramos'], l: ['litro', 'litros'], min: ['minuto', 'minutos'], h: ['hora', 'horas'],
+  };
+  return text
+    .replace(/\s?(?:mg\/dl|mmol\/l|[µμ]mol\/l|g\/dl|mmHg|mEq\/l|U\/l|ng\/ml|ng\/l|pg\/ml)(?![\w/])/gi, '')
+    .replace(/\/kg\b/g, ' por kilo')
+    .replace(/\/min\b/g, ' por minuto')
+    .replace(/\/h\b/g, ' por hora')
+    .replace(/\bc\/(\d+)\s?h\b/g, 'cada $1 horas')
+    .replace(/(?<![\w.,])(\d+(?:[.,]\d+)?)\s?(mcg|mg|ml|kg|g|l|min|h)\b/gi, (_, n: string, u: string) => `${n} ${units[u.toLowerCase()][n === '1' ? 0 : 1]}`)
+    .replace(/(\d)\s?°\s?C?\b/g, '$1 grados')
+    .replace(/(?<![\d/])(\d{2,3})\/(\d{2,3})(?![\d/])/g, '$1 sobre $2')
+    .replace(/\b(?:1-)?(?:\d{3}-)?\d{3}-\d{4}\b/g, spellOut)
+    .replace(/\bi\.v\./g, 'intravenoso')
+    .replace(/\bp\. ej\./g, 'por ejemplo')
+    .replace(/~\s?(?=\d)/g, 'unos ')
+    .replace(/\s?(?:->|→)\s?/g, ', después ')
+    .replace(/[~^<>«»]+/g, ' ');
+}
+
 /** The text an engine should actually say ('' = nothing speakable, e.g. "*coughs*"). */
-export function speechText(text: string): string {
-  const t = normalizeClinical(stripNonSpeech(text))
+export function speechText(text: string, lang: Lang = 'en'): string {
+  const t = (lang === 'es' ? normalizeSpanish : normalizeClinical)(stripNonSpeech(text))
     .replace(/\s+([,.!?;:…])/g, '$1')
     .replace(/([,;:])(?:\s*[,;:])+/g, '$1')
     .replace(/\s+/g, ' ')
@@ -117,7 +142,7 @@ export function speechText(text: string): string {
   return /[\p{L}\p{N}]/u.test(t) ? t.replace(/^[,;:.\s]+/, '') : '';
 }
 
-const ABBREV = new Set(['dr', 'mr', 'mrs', 'ms', 'prof', 'st', 'sr', 'jr', 'vs', 'etc', 'approx', 'no', 'vol', 'fig', 'dept', 'inc', 'co', 'mt', 'lt', 'sgt', 'capt']);
+const ABBREV = new Set(['dr', 'mr', 'mrs', 'ms', 'prof', 'st', 'sr', 'jr', 'vs', 'etc', 'approx', 'no', 'vol', 'fig', 'dept', 'inc', 'co', 'mt', 'lt', 'sgt', 'capt', 'dra', 'sra', 'srta', 'enf']);
 
 /** Sentence boundaries that survive "Dr. Shaw", "E. coli", "38.7", "approx. five" and "I... I don't know". */
 export function splitSentences(text: string): string[] {
@@ -181,7 +206,7 @@ export function splitSpeech(text: string, firstMax = 80, max = 240, hardMax = 28
 }
 
 /** speechText + splitSpeech */
-export function speechChunks(text: string): string[] {
-  const t = speechText(text);
+export function speechChunks(text: string, lang: Lang = 'en'): string[] {
+  const t = speechText(text, lang);
   return t ? splitSpeech(t) : [];
 }

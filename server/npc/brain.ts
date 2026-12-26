@@ -7,6 +7,7 @@ import type { Emotion } from '../../shared/types';
 import { LlmError, offlineStatus, type LlmCallUsage, type LlmProvider } from '../llm/provider';
 import type { Conversation } from '../sim/session';
 import { usage as processLedger, type UsageLedger } from '../usage';
+import { englishCues } from '../../shared/i18n/cues';
 import { offlineReply, type OfflineCtx } from './offline';
 import { EMOTIONS, type NpcSpec } from './prompts';
 
@@ -32,6 +33,12 @@ export interface NpcReply {
 }
 
 const MAX_CONCURRENT = 4;
+
+/** appended to every character's system prompt when the player chose Spanish */
+export const SPANISH_RULE = `
+
+## Language
+The player works in Spanish. Write "say" in natural spoken Spanish, whatever language your facts, sample lines and rules above are in: put them in your own words, as a native speaker of your age and background would say them. Address the doctor as "usted". Clinical staff use the usual Spanish terms and abbreviations (PA, FC, SpO₂, IAMCEST, TC). Keep people's names, and keep every id, code, bed id and JSON key exactly as given above, in English.`;
 
 export class NpcBrain {
   private running = 0;
@@ -69,11 +76,12 @@ export class NpcBrain {
 
   async reply(spec: NpcSpec, conv: Conversation, situation: string, text: string, offline: OfflineCtx, useLlm = true): Promise<NpcReply> {
     const message = `${situation}\nDoctor: ${text}`;
+    const spanish = offline.lang === 'es';
     let reply: NpcReply | null = null;
     const overBudget = !!this.provider && useLlm && this.ledger.overBudget();
     if (this.provider && useLlm && !overBudget) {
       try {
-        const res = await this.slot(() => this.provider!.chat({ key: spec.key, system: spec.system, schema: spec.schema, history: conv.history, message }));
+        const res = await this.slot(() => this.provider!.chat({ key: spec.key, system: spanish ? spec.system + SPANISH_RULE : spec.system, schema: spec.schema, history: conv.history, message }));
         this.record(spec, conv, res.usage);
         this.ledger.setPlan(res.plan);
         reply = this.validate(spec, res.json, res.text);
@@ -89,7 +97,8 @@ export class NpcBrain {
       }
     }
     if (!reply) {
-      reply = spec.offline ? spec.offline(text, offline) : offlineReply(spec, text, offline);
+      const heard = spanish ? englishCues(text) : text;
+      reply = spec.offline ? spec.offline(heard, offline) : offlineReply(spec, heard, offline);
       reply.source = 'offline';
       if (overBudget) {
         reply.fallback = 'budget';

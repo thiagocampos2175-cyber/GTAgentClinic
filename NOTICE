@@ -19,3 +19,12 @@ Licences
   report's authors. Each case records its source and licence.
 - Third-party assets, models and libraries keep their own licences. See
   THIRD_PARTY_NOTICES.md.
+
+Changes in this copy
+This is a modified version of GTAgentClinic. It adds a Spanish edition: a
+translation layer (shared/i18n/, client/src/i18n/, server/i18n.ts), Spanish
+texts of the interface and of five cases (shared/i18n/es.json,
+content/i18n/es.json; the latter is adapted from content/cases/ and is
+CC BY 4.0), and changes to the client and server files that use them. The
+full list of changed files is in the Git history and in CHANGELOG.md. The
+translations have not been reviewed by the original authors.

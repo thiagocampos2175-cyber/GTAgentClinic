@@ -1,3 +1,5 @@
+> 🇪🇸 **Versión en español.** Esta copia modifica [GTAgentClinic](https://github.com/eth-medical-ai-lab/GTAgentClinic) para jugar en español. Guía de instalación y uso: [docs/es/README.md](docs/es/README.md).
+
 <p align="center"><img src="site/img/wordmark.png" alt="GTAgentClinic" width="560"></p>
 
 <p align="center">

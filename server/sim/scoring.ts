@@ -7,6 +7,8 @@ import { authorLabel, reviewLabel } from '../../content/cases/provenance';
 import { ORDERS } from '../../shared/catalog';
 import { dischargeStatus, type CaseDebrief, type Debrief, type Dispo, type ScoreItem } from '../../shared/types';
 import { escalationRecords } from './escalation';
+import { englishCues } from '../../shared/i18n/cues';
+import type { Lang } from '../../shared/i18n/translate';
 import { infectionControl } from './hygiene';
 import { M, type GameSession, type LogEntry, type PatientState } from './session';
 
@@ -14,6 +16,11 @@ type Verdict = { ok: boolean; na?: boolean; detail?: string };
 
 function norm(s: string): string {
   return ` ${s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ')} `;
+}
+
+/** diagnoses as the case's English keywords can read them (a Spanish one is followed by its English cues) */
+function dxText(dx: string[], lang?: Lang): string {
+  return (lang === 'es' ? dx.flatMap((d) => [d, englishCues(d)]) : dx).join(' | ');
 }
 
 function relMin(p: PatientState, t: number): number {
@@ -83,7 +90,7 @@ export function evalRule(s: GameSession, p: PatientState, rule: Rule, log: LogEn
     case 'dispo':
       return { ok: !!p.dispo && rule.decisions.includes(p.dispo.decision) };
     case 'dx': {
-      const all = norm([...p.diagnoses, ...(p.dispo?.diagnoses ?? [])].join(' | '));
+      const all = norm(dxText([...p.diagnoses, ...(p.dispo?.diagnoses ?? [])], s.settings.lang));
       return { ok: rule.keywords.some((k) => all.includes(k.toLowerCase())) };
     }
     case 'flag':
@@ -129,10 +136,10 @@ export function hasTerm(text: string, term: string): boolean {
 }
 
 /** the diagnosis verdict of the debrief */
-export function dxVerdict(p: PatientState): { verdict: CaseDebrief['dxVerdict']; your: string[] } {
+export function dxVerdict(p: PatientState, lang?: Lang): { verdict: CaseDebrief['dxVerdict']; your: string[] } {
   const your = [...new Set([...p.diagnoses, ...(p.dispo?.diagnoses ?? [])])];
   if (!your.length) return { verdict: 'none', your };
-  const text = norm(your.join(' | '));
+  const text = norm(dxText(your, lang));
   const d = p.c.truth.diagnosis;
   if (d.accept.some((a) => hasTerm(text, a))) return { verdict: 'correct', your };
   if (d.partial.some((a) => hasTerm(text, a))) return { verdict: 'partial', your };
@@ -146,11 +153,11 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
   const log = s.log;
 
   // diagnosis
-  const dx = dxVerdict(p);
+  const dx = dxVerdict(p, s.settings.lang);
   const dxPts = dx.verdict === 'correct' ? sc.dxPoints : dx.verdict === 'partial' ? Math.round(sc.dxPoints / 2) : 0;
   items.push({ kind: 'dx', id: 'diagnosis', label: `Diagnosis: ${c.truth.diagnosis.label}`, points: dxPts, max: sc.dxPoints, ok: dx.verdict === 'correct', detail: dx.your.length ? `You wrote: ${dx.your.join('; ')}` : 'No diagnosis recorded' });
   for (const sd of sc.secondaryDx ?? []) {
-    const ok = sd.keywords.some((k) => norm(dx.your.join(' | ')).includes(k.toLowerCase()));
+    const ok = sd.keywords.some((k) => norm(dxText(dx.your, s.settings.lang)).includes(k.toLowerCase()));
     items.push({ kind: 'dx', label: sd.label, points: ok ? sd.points : 0, max: sd.points, ok });
   }
 

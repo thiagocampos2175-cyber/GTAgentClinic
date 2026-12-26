@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { dischargeStatus, DISPO_LABELS, type Dispo } from '../../../../../shared/types';
+import { plain } from '../../../../../shared/i18n/cues';
+import { tr } from '../../../i18n';
 import { browserDemo } from '../../../demo/mode';
 import { COMMON_DIAGNOSES, SERVICES } from '../diagnoses';
 import { classNames } from '../util';
@@ -28,7 +30,7 @@ export function DxDispo(p: SectionProps) {
   const suggestions = useMemo(() => {
     const q = input.trim().toLowerCase();
     if (!q) return [];
-    return COMMON_DIAGNOSES.filter((d) => d.toLowerCase().includes(q) && !dx.includes(d)).slice(0, 8);
+    return COMMON_DIAGNOSES.filter((d) => (d.toLowerCase().includes(q) || plain(tr(d)).includes(plain(q))) && !dx.includes(d)).slice(0, 8);
   }, [input, dx]);
 
   const commit = async (next: string[]) => {

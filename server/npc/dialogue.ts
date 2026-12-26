@@ -10,6 +10,7 @@ import { ATTENDING_LINE, escalationSituation, lineEscalation, ringLine } from '.
 import { evalRule } from '../sim/scoring';
 import type { Conversation, GameSession, PatientState } from '../sim/session';
 import type { NpcAction, NpcReply } from './brain';
+import type { Lang } from '../../shared/i18n/translate';
 import type { OfflineCtx } from './offline';
 import { familySpec, patientSpec, phoneSpec, staffSpec, type NpcSpec } from './prompts';
 import { isSmallTalk, smallTalk } from './smalltalk';
@@ -259,7 +260,7 @@ export async function talk(s: GameSession, npcId: string, text: string, topic?: 
   let pid: string | undefined;
   let location: string | undefined;
   let fallbackPatient: PatientState | undefined;
-  const offline: OfflineCtx = { firstTurn: false, beds: bedsCtx(s) };
+  const offline: OfflineCtx = { firstTurn: false, beds: bedsCtx(s), lang: s.settings.lang };
 
   if (npcId.startsWith('pt_')) {
     const p = s.patients.get(npcId.slice(3));
@@ -347,7 +348,7 @@ export async function talk(s: GameSession, npcId: string, text: string, topic?: 
 
 // ───────────────────────────── phone ─────────────────────────────
 
-function verifyIdentifiers(c: CaseDef, text: string): boolean {
+function verifyIdentifiers(c: CaseDef, text: string, lang?: Lang): boolean {
   const t = text.toLowerCase();
   const [y, m, d] = c.patient.dob.split('-');
   const nameOk = t.includes(c.patient.lastName.toLowerCase());
@@ -357,6 +358,11 @@ function verifyIdentifiers(c: CaseDef, text: string): boolean {
   const dobOk =
     t.includes(y) &&
     (t.includes(`${mi}/${di}`) || t.includes(`${m}/${d}`) || t.includes(`${di}.${mi}`) || t.includes(`${d}.${m}`) || t.includes(`${y}-${m}-${d}`) || t.includes(months[mi - 1]) || t.includes(months[mi - 1].slice(0, 3)));
+  if (nameOk && !dobOk && lang === 'es') {
+    // day first, and the month by its Spanish name
+    const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][mi - 1];
+    return t.includes(y) && (new RegExp(`\\b0?${di}\\s*[/.-]\\s*0?${mi}\\b`).test(t) || (new RegExp(`\\b0?${di}\\b`).test(t) && t.includes(mes)));
+  }
   return nameOk && dobOk;
 }
 
@@ -391,7 +397,7 @@ export async function call(s: GameSession, contactId: string, text: string, pidH
   const owner = pid ? s.patients.get(pid) : undefined;
   if (pc.requiresIdentifiers && owner) {
     const all = conv.lines.filter((l) => l.speaker === 'player').map((l) => l.text).join(' ') + ' ' + text;
-    if (verifyIdentifiers(owner.c, all)) conv.verified!.add(owner.id);
+    if (verifyIdentifiers(owner.c, all, s.settings.lang)) conv.verified!.add(owner.id);
   }
   const consultCriteria = internal
     ? s.presentPatients().flatMap((p) => p.c.consults.filter((cd) => cd.contactId === contactId).map((cd) => ({ pid: p.id, bed: p.bed, name: `${p.c.patient.firstName} ${p.c.patient.lastName}`, c: cd })))
@@ -408,6 +414,7 @@ export async function call(s: GameSession, contactId: string, text: string, pidH
   const offline: OfflineCtx = {
     firstTurn: false,
     beds: bedsCtx(s),
+    lang: s.settings.lang,
     identifiersOk: pc.requiresIdentifiers ? (owner ? conv.verified!.has(owner.id) : false) : undefined,
     acceptable: Object.fromEntries(s.presentPatients().map((p) => {
       const cd = p.c.consults.find((x) => x.contactId === contactId);
@@ -494,7 +501,7 @@ async function attendingCall(s: GameSession, text: string): Promise<ActionResult
   conv.lines.push(line(s, 'player', 'You', text));
   conv.typing = true;
   s.dirty = true;
-  const reply = await s.reply(spec, conv, situation, text, { firstTurn: false, beds: bedsCtx(s), defaultBed: s.patients.get(esc.pid)?.bed });
+  const reply = await s.reply(spec, conv, situation, text, { firstTurn: false, beds: bedsCtx(s), lang: s.settings.lang, defaultBed: s.patients.get(esc.pid)?.bed });
   if (reply.notice) s.emit({ kind: 'toast', text: reply.notice, tone: 'warn' });
   conv.typing = false;
   const spoken = line(s, 'npc', conv.title, reply.say, reply.emotion);

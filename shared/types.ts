@@ -8,6 +8,7 @@ import type { PlayerSave, SlotInfo } from './saveGame';
  * same views and send the same Action union — that parity is what makes the game
  * usable as an agent-training environment.
  */
+import type { Lang } from './i18n/translate';
 import type { NpcSelection } from './llm';
 
 // ───────────────────────────── basics ─────────────────────────────
@@ -915,6 +916,8 @@ export interface GameSettings {
   units: UnitSystem;
   tts: boolean;
   hints: boolean;
+  /** language the characters speak and understand (default English) */
+  lang?: Lang;
 }
 
 export interface LlmStatus {

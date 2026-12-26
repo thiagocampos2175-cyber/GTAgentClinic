@@ -1,0 +1,67 @@
+# GTAgentClinic en español
+
+Versión en español de [GTAgentClinic](https://github.com/eth-medical-ai-lab/GTAgentClinic), un servicio de Urgencias simulado en 3D. Pacientes e historias son ficticios.
+
+> **Solo para investigación y aprendizaje personal.** Los autores originales avisan de que los casos aún no han sido validados por expertos clínicos, y esta traducción tampoco. No la use para atender pacientes. No escriba datos de pacientes reales en el juego ni en este repositorio, que es público.
+
+## Instalar en un Mac
+
+Necesita [Node.js](https://nodejs.org) 22.12 o posterior, git, y Chrome o Edge.
+
+1. Abra **Terminal** (⌘ + espacio, escriba «Terminal», Intro).
+2. Compruebe Node y git. Si `node --version` da error o un número menor que 22.12, instale Node desde su web. Si falta git, macOS le ofrece instalarlo.
+
+   ```bash
+   node --version
+   git --version
+   ```
+
+3. Descargue el juego y arránquelo:
+
+   ```bash
+   git clone -b idioma-espanol https://github.com/thiagocampos2175-cyber/GTAgentClinic.git
+   cd GTAgentClinic
+   npm start
+   ```
+
+La primera vez instala unos 200 MB de dependencias y tarda unos minutos. Después abre `http://127.0.0.1:5317`. Para cerrar el juego, pulse Control + C en Terminal.
+
+- **Volver a jugar:** `cd GTAgentClinic` y `npm start`.
+- **Actualizar:** `git pull` y `npm start`.
+- **Sin modelo de IA:** `npm start -- --llm offline`. Los personajes siguen un guion y no hay coste.
+- **Con modelo de IA:** la conversación es libre. Las opciones y su coste están en [docs/SETUP.md](../SETUP.md) (en inglés).
+
+## Cambiar de idioma
+
+En la pantalla de inicio, debajo del título: **Español** / **English**. El juego recuerda la elección.
+
+## Qué está en español
+
+| Parte | Estado |
+|---|---|
+| Menús, tableta, historia clínica, prescripciones, exploración, informe final, carteles 3D | En español |
+| Casos de Día de orientación y Turno de noche (tobillo, apendicitis, urosepsis, IAMCEST, FA) | En español |
+| Motivos de consulta y buscador de los 111 casos | En español |
+| Contenido de los otros 106 casos | En inglés |
+| Voces | Las del navegador en español. Las voces grabadas del original están en inglés |
+| Conversación con modelo de IA | Se le pide que hable en español; no está probado con un modelo real |
+
+## Cómo funciona y cómo corregir una traducción
+
+La simulación sigue en inglés por dentro y se traduce lo que se lee y se oye. Así se pueden incorporar las mejoras del proyecto original.
+
+- `shared/i18n/es.json`: textos de la interfaz.
+- `content/i18n/es.json`: textos de los casos. Se quedan en el servidor para no revelar los diagnósticos en el navegador.
+- `shared/i18n/cues.ts`: palabras en español que entienden los personajes con guion.
+
+Cada línea es `"inglés": "español"`. Cambie solo la parte española y conserve los huecos: `{}` (cualquier texto) y `{n}` (un número). Lo que no está en el diccionario aparece en inglés. Después ejecute:
+
+```bash
+npx vitest run tests/spanish.test.ts
+```
+
+Con `?debug=1&lang=es` en la dirección, `window.__acUntranslated` guarda los textos que se han mostrado sin traducir.
+
+## Licencias
+
+El código tiene licencia Apache 2.0 y los casos, CC BY 4.0. Los cambios de esta copia constan en [NOTICE](../../NOTICE) y en [CHANGELOG.md](../../CHANGELOG.md).

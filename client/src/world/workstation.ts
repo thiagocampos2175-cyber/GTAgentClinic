@@ -18,6 +18,7 @@
  * asked (World.setInputMode), and every way out restores the camera, so it is never stranded.
  * Walking past a computer never starts it: only E or a click on one does.
  */
+import { tr } from '../i18n';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LayoutDef } from '../../../shared/layout';
@@ -1355,12 +1356,12 @@ export class Workstations implements WorkstationUi {
     el.replaceChildren();
     const main = document.createElement('div');
     main.className = 'ws-notice-main';
-    main.textContent = `${icon} ${text}`;
+    main.textContent = `${icon} ${tr(text)}`;
     el.appendChild(main);
     if (sub) {
       const s = document.createElement('div');
       s.className = 'ws-notice-sub';
-      s.textContent = sub;
+      s.textContent = tr(sub);
       el.appendChild(s);
     }
     el.classList.add('on');

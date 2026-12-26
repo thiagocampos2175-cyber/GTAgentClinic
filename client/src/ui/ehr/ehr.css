@@ -259,6 +259,7 @@ span.s-canceled, span.s-held, span.s-refused, span.s-stopped { background: #f1f3
 .ehr-study-name, .ehr-noteitem-title { font-weight: 650; font-size: 12.5px; }
 .ehr-noteitem.unread .ehr-noteitem-title { font-weight: 850; }
 .ehr-noteitem.unread::after { content: 'NEW'; position: absolute; }
+html[lang='es'] .ehr-noteitem.unread::after { content: 'NUEVA'; }
 .ehr-noteitem { position: relative; }
 .ehr-noteitem.unread { box-shadow: inset 3px 0 0 #1c7ed6; }
 .ehr-mod { font-size: 10px; font-weight: 800; border-radius: 4px; padding: 2px 5px; background: #343a40; color: #fff; grid-row: span 3; align-self: start; }

@@ -2,6 +2,7 @@
  * Live canvas screens: bedside monitors (vitals + sweeping ECG/pleth), the tracking
  * board, workstation screens, TV, whiteboard and small device screens.
  */
+import { tr } from '../i18n';
 import * as THREE from 'three';
 import { alarmPriority } from '../../../shared/alarms';
 import type { MonitorView, PatientBoardRow } from '../../../shared/types';
@@ -425,7 +426,7 @@ export function showTvItem(kind: 'news' | 'weather', headline: string): void {
   c.fillRect(0, 236, W, 30);
   c.fillStyle = '#ffffff';
   c.font = '700 16px ui-sans-serif, system-ui, sans-serif';
-  const words = headline.split(' ');
+  const words = tr(headline).split(' ');
   let line = '';
   for (const w of words) {
     if (c.measureText(`${line} ${w}`.toUpperCase()).width > W - tagW - 24) break;

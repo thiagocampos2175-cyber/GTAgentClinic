@@ -387,7 +387,8 @@ export class TtsService {
     if (this.mode === 'off') return e;
     const cast = castVoice(s, e);
     const voice: SpeechVoice = { id: cast.id, speed: cast.speed, ...(cast.phone ? { phone: true } : {}) };
-    if (this.mode === 'kokoro' && wanted()) {
+    // the neural voices speak English only: a Spanish game uses the browser's Spanish voices
+    if (this.mode === 'kokoro' && s.settings.lang !== 'es' && wanted()) {
       if (this.status === 'ready') {
         // id '' = not queued (queue full): the client speaks that part with a browser voice
         // waiting-room small talk (e.ambient) queues behind every NPC line, like the soundscape's background speech

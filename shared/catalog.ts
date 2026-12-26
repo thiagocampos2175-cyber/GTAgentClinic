@@ -137,7 +137,7 @@ const med = (code: string, name: string, m: MedDef, costUSD: number, extra: Part
   ...extra,
 });
 
-const ORDER_LIST: OrderDef[] = [
+export const ORDER_LIST: OrderDef[] = [
   // ── Labs ──
   lab('cbc', 'CBC with differential', ['wbc', 'rbc', 'hgb', 'hct', 'mcv', 'plt', 'neut', 'bands', 'lymph', 'mono', 'eos'], [20, 45], 25, { synonyms: ['blood count', 'full blood count', 'fbc', 'hemogram'] }),
   lab('bmp', 'Basic metabolic panel', ['na', 'k', 'cl', 'hco3', 'bun', 'creat', 'glu', 'ca', 'agap'], [30, 60], 30, { synonyms: ['chem 7', 'chem7', 'electrolytes', 'lytes', 'renal panel', 'u&e'] }),

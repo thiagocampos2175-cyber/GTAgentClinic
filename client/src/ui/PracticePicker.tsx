@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { englishCues, plain } from '../../../shared/i18n/cues';
+import { lang, tr } from '../i18n';
 import type { MapSummary } from '../../../shared/types';
 
 type Lookup = { query: string; hits: { mapId: string; diagnosis: string }[]; error?: boolean };
@@ -26,7 +28,7 @@ export function PracticePicker({ cases, selected, onChoose, onClose }: {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
-        const res = await fetch('/api/practice-search?q=' + encodeURIComponent(term), { signal: controller.signal });
+        const res = await fetch('/api/practice-search?q=' + encodeURIComponent(lang === 'es' ? englishCues(term) : term), { signal: controller.signal });
         if (!res.ok) throw new Error('Lookup failed');
         const hits: Lookup['hits'] = await res.json();
         if (!controller.signal.aborted) setLookup({ query: term, hits });
@@ -39,7 +41,7 @@ export function PracticePicker({ cases, selected, onChoose, onClose }: {
   const result = lookup?.query === term ? lookup : null;
   const diagnoses = new Map(result?.hits.map(h => [h.mapId, h.diagnosis]));
   const matches = cases.filter(c => (!specialty || c.specialty === specialty) && (!difficulty || c.difficulty === difficulty)
-    && (byDiagnosis ? diagnoses.has(c.id) : c.title.toLowerCase().includes(term)));
+    && (byDiagnosis ? diagnoses.has(c.id) : plain(`${c.title} ${tr(c.title)}`).includes(plain(term))));
   let status = matches.length === 1 ? '1 case' : matches.length + ' cases';
   if (byDiagnosis && !term) status = 'Enter a diagnosis or case ID.';
   else if (byDiagnosis && !result) status = 'Searching…';
@@ -62,11 +64,11 @@ export function PracticePicker({ cases, selected, onChoose, onClose }: {
       <div className="practice-filters">
         <label>Specialty<select value={specialty} onChange={e => setSpecialty(e.target.value)}>
           <option value="">All specialties</option>
-          {specialties.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
+          {specialties.map(s => <option key={s} value={s}>{tr(s[0].toUpperCase() + s.slice(1))}</option>)}
         </select></label>
         <label>Difficulty<select value={difficulty} onChange={e => setDifficulty(e.target.value)}>
           <option value="">All levels</option>
-          {['easy', 'medium', 'hard'].map(d => <option key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</option>)}
+          {['easy', 'medium', 'hard'].map(d => <option key={d} value={d}>{tr(d[0].toUpperCase() + d.slice(1))}</option>)}
         </select></label>
       </div>
     </div>

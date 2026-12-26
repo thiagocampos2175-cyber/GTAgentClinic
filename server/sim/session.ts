@@ -36,6 +36,7 @@ import type {
   Priority,
   VitalsEntry,
 } from '../../shared/types';
+import { englishCues } from '../../shared/i18n/cues';
 import { UNAVAILABLE_RESULT, computeFlag, formatLabValue, formatVitalsLine, labUnit, map as mapOf, spokenVitals } from '../../shared/units';
 import type { NpcBrain } from '../npc/brain';
 import { route, routeLength, Walker, WALK_SPEED } from './walker';
@@ -1749,8 +1750,8 @@ export class GameSession {
       if (e.signedAt !== undefined) return { ok: false, message: 'ECG already signed.' };
       e.signedAt = this.t;
       e.physicianRead = interpretation;
-      const read = ` ${interpretation.toLowerCase()} `;
-      this.logEvent({ kind: 'ecg_signed', pid: p.id, id: ecgId, correct: ecgReadCorrect(read, p.c.ecg.readKeywords) });
+      const reads = this.settings.lang === 'es' ? [interpretation, englishCues(interpretation)] : [interpretation];
+      this.logEvent({ kind: 'ecg_signed', pid: p.id, id: ecgId, correct: reads.some((r) => ecgReadCorrect(r, p.c.ecg.readKeywords)) });
       if (p.firstContactT === undefined) p.firstContactT = this.t;
       this.touch(p);
       return { ok: true, message: `ECG signed at ${this.clock()}.` };

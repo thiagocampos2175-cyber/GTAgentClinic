@@ -1,4 +1,5 @@
 import './resCache'; // first import: versions /res URLs before any model, texture or sound is requested
+import { installCanvasText } from './i18n/canvas';
 import { createRoot } from 'react-dom/client';
 import { EmbodiedWatch } from './ui/EmbodiedWatch';
 import { App } from './App';
@@ -9,6 +10,7 @@ import { initFullscreen } from './ui/fullscreen';
 import { browserDemo } from './demo/mode';
 import './styles.css';
 
+installCanvasText(); // before the world draws its signs
 const params = new URLSearchParams(location.search);
 
 const embodied = browserDemo ? null : params.get('embodied');

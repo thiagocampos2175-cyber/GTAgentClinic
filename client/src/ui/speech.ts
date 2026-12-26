@@ -24,6 +24,7 @@
  *   speechLevel(key) — smoothed 0..1 amplitude of what that speaker is saying right now
  *   isSpeaking(key)  — true while a line for that speaker is audible
  */
+import { lang, spanishLocale } from '../i18n';
 import { speechChunks } from '../../../shared/speechText';
 import type { SpeechVoice, TtsMode } from '../../../shared/types';
 import { voiceTraits } from '../../../shared/voices';
@@ -304,8 +305,8 @@ function speakBrowser(ch: Channel, text: string, voice?: SpeechVoice, gain = 1, 
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
     const traits = voice ? voiceTraits(voice.id) : null;
-    const lang = traits?.lang ?? 'en-US';
-    const v = pickBrowserVoice(systemVoices, { sex: traits?.sex, lang }, ch.key);
+    const accent = lang === 'es' ? spanishLocale() : (traits?.lang ?? 'en-US');
+    const v = pickBrowserVoice(systemVoices, { sex: traits?.sex, lang: accent }, ch.key);
     // a recorded demo speaker is never voiced by a browser voice that may not be a man's: silent instead
     if (browserDemo && DEMO_VOICES[ch.key] && (!v || voiceSex(v) !== 'M')) {
       unvoice(cap?.c);
@@ -313,7 +314,7 @@ function speakBrowser(ch: Channel, text: string, voice?: SpeechVoice, gain = 1, 
       return;
     }
     if (v) u.voice = v;
-    u.lang = v?.lang ?? lang;
+    u.lang = v?.lang ?? accent;
     const p = browserProsody(ch.key, voice?.speed ?? 1);
     u.pitch = p.pitch;
     u.rate = p.rate;
@@ -419,7 +420,7 @@ export function speakNpc(key: string, _name: string, text: string, voice?: Speec
   if (recorded) {
     parts = recorded.map((r) => ({ text: r.text, audio: fetchClip(r.url, 2) }));
   } else {
-    parts = voice?.clips ? voice.clips.map((c) => ({ text: c.text, clip: c.id || undefined })) : speechChunks(text).map((t) => ({ text: t }));
+    parts = voice?.clips ? voice.clips.map((c) => ({ text: c.text, clip: c.id || undefined })) : speechChunks(text, lang).map((t) => ({ text: t }));
   }
   if (!parts.length) return unvoice(cap);
   setParts(cap, parts.map((p) => p.text));
@@ -611,7 +612,7 @@ export function startDictation(onText: (text: string, final: boolean) => void, o
     return { stop() {}, cancel() {} };
   }
   const rec: Rec = new Ctor();
-  rec.lang = 'en-US';
+  rec.lang = lang === 'es' ? spanishLocale() : 'en-US';
   rec.interimResults = true;
   rec.continuous = true;
   let finalText = '';

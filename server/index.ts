@@ -26,6 +26,7 @@ import { isLocalAddress, requireLocalSelection, selectedProvider } from './llm/s
 import type { LlmProvider } from './llm/provider';
 import { NpcBrain } from './npc/brain';
 import { watcherMessage } from './npc/watcher';
+import { caseTextInSpanish } from './i18n';
 import { type EmbodiedRun, ObserveManager, readJsonCapped, readRunFile } from './observe';
 import { createGuard, flagValues, splitList } from './security';
 import { catalogText, contactsText, observationText } from './sim/agentText';
@@ -479,8 +480,11 @@ setInterval(() => {
 
 // ───────────────────────────── WebSocket ─────────────────────────────
 
+/** sockets of players who read the game in Spanish (/ws?lang=es): case texts are translated here, so they stay out of the client's bundle */
+const spanish = new WeakSet<WebSocket>();
+
 function send(ws: WebSocket, msg: ServerMsg) {
-  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(spanish.has(ws) ? caseTextInSpanish(msg) : msg));
 }
 
 /** the run each socket is bound to */
@@ -501,6 +505,7 @@ function bind(ws: WebSocket, run: Run) {
 }
 
 function onSocket(ws: WebSocket, req: http.IncomingMessage) {
+  if (new URL(req.url ?? '/', 'http://localhost').searchParams.get('lang') === 'es') spanish.add(ws);
   send(ws, { type: 'welcome', version: VERSION, llm: llmStatus(), online, maps: mapSummaries, tts: tts.mode, ...(tts.note ? { ttsNote: tts.note } : {}) });
   let run: Run | null = null;
   async function createSoloRun(opts: Pick<Parameters<typeof createRun>[0], 'owner' | 'mapId' | 'seed' | 'playerName' | 'settings' | 'npc' | 'roster'>) {

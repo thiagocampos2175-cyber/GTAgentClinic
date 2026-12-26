@@ -3,6 +3,7 @@
  * rules. Deterministic — useful for tests, CI and very fast RL rollouts.
  */
 import { ORDERS } from '../../shared/catalog';
+import type { Lang } from '../../shared/i18n/translate';
 import type { OrderDef } from '../../shared/types';
 import type { NpcSpec } from './prompts';
 import type { NpcReply } from './brain';
@@ -24,6 +25,8 @@ export interface OfflineCtx {
   /** default patient (bed) for staff actions */
   defaultBed?: string;
   beds?: { bed: string; label?: string; lastName: string }[];
+  /** the player's language: Spanish input is read through its English cues (shared/i18n/cues.ts) */
+  lang?: Lang;
 }
 
 export function offlineReply(spec: NpcSpec, text: string, ctx: OfflineCtx): NpcReply {

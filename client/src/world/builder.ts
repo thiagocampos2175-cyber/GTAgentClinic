@@ -7,6 +7,7 @@
  * the lighting rig turns into lights. Static meshes are merged by material at the end,
  * with world-space UVs for textured materials (see materials.ts).
  */
+import { tr } from '../i18n';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { LayoutDef, PropDef, Rect, RoomDef, Side } from '../../../shared/layout';
@@ -198,7 +199,7 @@ function posterCanvas(title: string, lines: string[], accent: string, w = 384, h
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 ${Math.round(h * 0.07)}px ui-sans-serif, system-ui, -apple-system, Arial, sans-serif`;
   ctx.textBaseline = 'middle';
-  const words = title.split(' ');
+  const words = tr(title).split(' ');
   let line = '';
   let y = h * 0.075;
   for (const wd of words) {

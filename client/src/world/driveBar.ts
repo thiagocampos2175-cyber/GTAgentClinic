@@ -2,6 +2,8 @@
  * The keys at the bottom of the screen while you drive the ambulance (joyride.ts). They stay as long as
  * you are at the wheel (a hint fades within seconds), and the siren's key shows whether it is on.
  */
+import { tr } from '../i18n';
+
 const KEYS: [keys: string[], what: string][] = [
   [['W', 'A', 'S', 'D'], 'Drive'],
   [['Shift'], 'Faster'],
@@ -27,7 +29,7 @@ export class DriveBar {
   private entry(keys: string[], what: string): HTMLElement {
     const item = document.createElement('span');
     for (const k of keys) item.append(Object.assign(document.createElement('kbd'), { textContent: k }));
-    item.append(` ${what} `);
+    item.append(` ${tr(what)} `);
     this.el.append(item);
     return item;
   }
@@ -35,7 +37,7 @@ export class DriveBar {
   /** every frame */
   update(show: boolean, siren: boolean) {
     if (this.el.hidden === show) this.el.hidden = !show;
-    const word = siren ? 'ON' : 'OFF';
+    const word = tr(siren ? 'ON' : 'OFF');
     if (this.state.textContent === word) return;
     this.state.textContent = word;
     this.siren.classList.toggle('on', siren);

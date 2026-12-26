@@ -5,7 +5,8 @@
  * prompt before ionizing-radiation imaging in women of reproductive age.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ORDERS, ORDER_SETS, searchOrders } from '../../../../shared/catalog';
+import { ORDERS, ORDER_SETS } from '../../../../shared/catalog';
+import { findOrders } from '../../i18n/orders';
 import type { OrderDef, OrderParams, PatientChart, Priority } from '../../../../shared/types';
 import { PENICILLIN_WORDS, allergyList, classNames, hasAllergyTo, isActiveOrder, weightDoseHint } from './util';
 
@@ -90,7 +91,7 @@ export function OrderEntry({ chart, onSign, onClose, initialSet }: OrderEntryPro
   const addRef = useRef<HTMLButtonElement>(null);
   const commentRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => searchOrders(query, 30), [query]);
+  const results = useMemo(() => findOrders(query, 30), [query]);
   const activeSet = ORDER_SETS.find((s) => s.code === setCode) ?? ORDER_SETS[0];
 
   useEffect(() => {

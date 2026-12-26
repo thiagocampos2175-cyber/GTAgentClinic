@@ -4,6 +4,8 @@ import { clockAt, dischargeStatus, DISPO_LABELS, type ConversationView, type Esc
 import { formatBP, formatVitalsLine } from '../../../shared/units';
 import { wardPerson } from '../../../shared/floors';
 import { nextRadioClue, RADIO_PIN } from '../../../shared/nightRadio';
+import { plain } from '../../../shared/i18n/cues';
+import { tr } from '../i18n';
 import { client } from '../net';
 import { store, useStore } from '../store';
 import { ChatInput, Transcript } from './Chat';
@@ -258,7 +260,7 @@ function ExamTab({ view, pid, far }: { view: PlayerView; pid: string; far?: bool
   const groups = useMemo(() => {
     const g = new Map<string, typeof EXAM_MANEUVERS>();
     for (const m of EXAM_MANEUVERS) {
-      if (filter && !`${m.system} ${m.label}`.toLowerCase().includes(filter.toLowerCase())) continue;
+      if (filter && !plain(`${m.system} ${m.label} ${tr(m.system)} ${tr(m.label)}`).includes(plain(filter))) continue;
       g.set(m.system, [...(g.get(m.system) ?? []), m]);
     }
     return [...g.entries()];

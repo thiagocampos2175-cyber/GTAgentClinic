@@ -75,7 +75,6 @@ NPC speech is synthesized **on the game server** with Kokoro-82M (`onnx-communit
 - **Lazy loading.** The model loads the first time a session turns voice on. It is cached in `~/.cache/GTAgentClinic/models` (`AGENTCLINIC_CACHE_DIR` / `XDG_CACHE_HOME` override this), outside the repo. The fp32 download is 326 MB once. The voice files ship inside kokoro-js.
 - **Pipeline** (`server/tts/index.ts`):
   - When a speech event is emitted, the server casts the voice from content and turns the line into speech text (`shared/speechText.ts`). That step drops stage directions like `*sighs*`, spells out what eSpeak misreads ("IV" as "roman four", "94/56", "x4410", phone numbers read as ranges, OR/AKI/COPD read as words), and splits the line into sentence chunks with a short first chunk.
-  - In a Spanish game the line is translated first, `spanishPhonemes.ts` turns it into phonemes (kokoro-js only knows English spelling), and `strain.ts` splits it into breath groups from the patient's pain, breathing rate and SpO2. The worker makes the voice (`SPANISH_VOICES`: a Spanish speaker's melody with a blended timbre) and the breaths, groan and tremor (`voicefx.mjs`). Only the audio carries the strain: the event says nothing about it.
   - Each chunk is queued as a clip, first sentences ahead of continuations, with id = hash(voice + speed + text). The clip ids travel in the event: `voice: {id, speed, clips[], phone}`.
   - The worker returns PCM. The main thread levels it to about −21 dBFS (raw voices differ by ~9 dB), fades the edges and encodes 24 kHz 16-bit WAV, about 1.6 ms per clip. Clips are kept in a 64 MB LRU.
   - Routes: `GET /api/tts/:clipId` (held until the clip is ready), `POST /api/tts {text, voice, speed, priority?}` → WAV for ad-hoc use (`priority: "background"` queues it behind every NPC line: the soundscape's pages, TV and radio host), `GET /api/tts` → status.
@@ -102,6 +101,11 @@ NPC speech is synthesized **on the game server** with Kokoro-82M (`onnx-communit
   - Load from cache: 1.0–1.2 s. Cold first line (spawn, load, synthesis): 2.7 s.
   - Warm: the first sentence is audible 0.6–1.1 s after the event, and a 2-sentence line is complete in about 1.5 s. Cached clips return in milliseconds.
   - Server RSS: +0.75 GB once loaded, plateauing at 1.0–1.3 GB above idle after synthesis. `AGENTCLINIC_TTS_DTYPE=q8` roughly halves that on small machines.
+- **Spanish** (optional, `npm run voices:es`, Apple Silicon): a second `TtsService` with the same queue (`TtsService.spanish`).
+  - The line is translated first (`lineInSpanish`), numbers and abbreviations become words (`spokenSpanish.ts`), and `strain.ts` sets intensity and breath groups from the patient's pain, breathing rate and SpO2. Only the audio carries the strain: the event says nothing about it.
+  - `spanishWorker.mjs` runs `voices/es/engine.py` in its own Python (MLX, in the game's cache folder) and adds the breaths (`voicefx.mjs`). The voice imitates a recording of a native speaker (`SPANISH_SPEAKERS`, `voices/es/speakers.json`).
+  - The model can go on after the last word. Three attention heads show where in the text it is, so the engine stops it there and cuts at the next silence. A sentence that isn't read to the end is tried again with another seed, three times at most.
+  - It is far slower than Kokoro. Clips are kept on disk (500 MB, least recently used go first), and a line that would start more than 10 s late, at the pace measured so far, goes to the browser's voice. Speed: `npm run voices:es:test`.
 - **Licenses.** Kokoro-82M weights, kokoro-js and transformers.js are Apache-2.0; ONNX Runtime is MIT. The `phonemizer` package is labelled Apache-2.0 but embeds eSpeak NG (GPL-3.0-or-later) as WASM. It runs server-side only, never in the client bundle, but review it before redistributing a packaged build.
 
 ## Soundscape

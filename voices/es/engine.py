@@ -71,10 +71,16 @@ class Reader:
         """call once per generated frame"""
         row = np.array(sum(self.step) / len(self.step), dtype=np.float32)
         self.step = []
+        return self.follow(row)
+
+    def follow(self, row):
+        """`row` = how much each text token is being looked at in this frame"""
         n = len(self.path)
         row[n + 1 :] = 0
-        near = int(row.argmax())
-        if -4 < near - self.at < 7:
+        # it reads on from where it was: a look far away (a repeated word, a comma) is not a jump
+        low = max(0, self.at - 3)
+        near = low + int(row[low : self.at + 11].argmax())
+        if row[near] > 0.3 * row.max():
             self.at = near
         self.path.append(self.at)
         if self.done_at is None:
@@ -132,10 +138,10 @@ def cut_tail(x, done):
     """`done` = seconds at which the last word was being said: end at the first silence after it"""
     if done is None or not len(x):
         return x
-    floor = max(0.004, 0.05 * float(np.sqrt((x**2).mean())) * 2)
+    floor = max(0.004, 0.1 * float(np.sqrt((x**2).mean())))
     for a, b in quiet_runs(x, floor, 0.12):
         if b / RATE > done and a / RATE > done - 0.25:
-            return x[: a + int(0.06 * RATE)]
+            return x[: a + int(0.1 * RATE)]
     return x
 
 

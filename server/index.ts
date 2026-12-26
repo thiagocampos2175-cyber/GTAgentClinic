@@ -187,7 +187,7 @@ function createRun(opts: { owner?: string; npc?: NpcSelection; mapId: string; se
     feedFromEvent(session, e); // agent sessions: pages, results, arrivals → the watchers' feed
     if (run.saved && e.kind === 'narration') scheduleRunPatch(run);
   });
-  if (session.settings.tts) tts.warm();
+  if (session.settings.tts) tts.warm(session.settings.lang);
   runs.set(session.id, run);
   usage.registerSession(session.id, { map: opts.mapId, player: session.playerName, apiEquivalent: session.brain.provider?.billing !== 'api' });
   const npc = session.brain.status;
@@ -619,7 +619,7 @@ function onSocket(ws: WebSocket, req: http.IncomingMessage) {
           if (journal) await journal.sequence(() => journal.settings(st));
           else run.session.settings = { ...run.session.settings, ...st };
           run.session.dirty = true;
-          if (st.tts) tts.warm();
+          if (st.tts) tts.warm(run.session.settings.lang);
           break;
         }
         case 'focus':

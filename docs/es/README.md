@@ -51,19 +51,23 @@ Gasta el uso de su plan de ChatGPT. OpenAI incluye Codex para terminal en el pla
 
 **Cómo saber si responde el modelo:** el indicador ◆ suma tokens con cada respuesta. Si no sube, está hablando el guion, y Terminal muestra el motivo.
 
-## Voces neuronales
+## Voces latinoamericanas
 
-Sin instalar nada, los personajes hablan con las voces de su navegador. Con las neuronales, cada personaje tiene su propia voz y la del paciente cambia con su estado.
+Sin instalar nada, los personajes hablan con las voces en español de su navegador. En una Mac con Apple Silicon (M1 o posterior) y macOS 15 o más nuevo puede darle a cada personaje una voz propia, que además cambia con el estado del paciente.
 
-1. En Terminal, dentro de la carpeta del juego: `npm run voices:install` (unos 440 MB).
-2. Reinicie el juego con `npm start` y active 🔊. La primera vez descarga el modelo (326 MB); mientras tanto se oyen las del navegador.
+1. En Terminal, dentro de la carpeta del juego: `npm run voices:es` (descarga unos 2 GB).
+2. Reinicie el juego con `npm start` y active 🔊. El motor tarda un poco en cargar; mientras tanto se oye la voz del navegador.
 
-- **Origen:** las voces parten de las tres en español de Kokoro (Dora, Alex y Santa). Conservan su melodía y su acento, y cambian el timbre y el tono. Las recetas están en `SPANISH_VOICES` (`shared/voices.ts`).
-- **Dolor:** a partir de 4/10 sube el tono; desde 6/10 hay un quejido al empezar, y desde 8/10 más temblor y pausas más largas.
+Otros comandos: `npm run voices:es:test` mide la velocidad en su Mac y `npm run voices:es:remove` lo quita todo.
+
+- **Origen:** 26 voces, 14 de mujer y 12 de hombre. Cada una imita la grabación de una persona de Colombia o de Chile (colección de Google, OpenSLR 72 y 71, CC BY-SA 4.0). Las genera [Chatterbox para español latinoamericano](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-es-mx-latam) (Resemble AI, MIT) en su computadora: el texto no sale de ella.
+- **Dolor:** la voz gana intensidad a partir de 4/10, y más desde 6/10 y 8/10.
 - **Disnea:** desde 22 respiraciones por minuto se oye tomar aire entre frases; desde 25 las frases son cortas; por encima de 30, o desde 25 con SpO₂ menor de 90 %, dice dos o tres palabras por respiración. Los umbrales son para adultos.
 - La voz mejora cuando el tratamiento mejora al paciente. Los criterios y sus fuentes están en `server/tts/strain.ts`.
+- **Velocidad:** es un modelo grande. El juego mide cuánto tarda y, si una frase fuera a empezar más de 10 segundos tarde, la dice el navegador. Lo ya generado se guarda (hasta 500 MB) y la próxima vez suena sin espera.
+- **Final de las frases:** el modelo a veces sigue hablando después de la última palabra, con ruido o palabras inventadas. El motor sigue la lectura del texto, lo detiene ahí y recorta lo que sobra. Si una frase no sale completa en tres intentos, la dice el navegador.
 
-El quejido, el temblor y el ruido de la respiración son una recreación, no grabaciones de pacientes.
+La intensidad del dolor y el ruido de la respiración son una recreación, no grabaciones de pacientes.
 
 ## Cambiar de idioma
 
@@ -77,7 +81,7 @@ En la pantalla de inicio, debajo del título: **Español** / **English**. El jue
 | Casos de Día de orientación y Turno de noche (tobillo, apendicitis, urosepsis, IAMCEST, FA) | En español |
 | Motivos de consulta y buscador de los 111 casos | En español |
 | Contenido de los otros 106 casos | En español |
-| Voces | Las del navegador, o voces neuronales en español latinoamericano ([cómo activarlas](#voces-neuronales)). La megafonía, la televisión y la radio siguen en inglés |
+| Voces | Las del navegador o, en Mac con Apple Silicon, voces latinoamericanas propias ([cómo activarlas](#voces-latinoamericanas)). La megafonía, la televisión y la radio siguen en inglés |
 | Conversación con modelo de IA | Se le pide que hable en español; no está probado con un modelo real |
 
 ## Cómo funciona y cómo corregir una traducción

@@ -8,15 +8,15 @@
  * in primary care, Malays Fam Physician 2018;13(3):20-26, table 6); 25 is the BTS/SIGN mark for
  * "can't complete a sentence". The cases are all adults; children would need other rates.
  *
- * Pain: mean pitch rises (Lautenbacher et al., Pain Rep 2017;2:e597). Speech does not get slower
- * (Gonzales et al., Pain Rep 2025;10:e1293), so it isn't slowed here. The groan, the hiss and the
- * tremor are acting, not measurements.
+ * Pain: mean pitch rises (Lautenbacher et al., Pain Rep 2017;2:e597) and speech does not get slower
+ * (Gonzales et al., Pain Rep 2025;10:e1293). Here it raises the voice model's own "exaggeration":
+ * how much of it is heard is acting, not a measurement.
  */
 import { splitSpeech, speechText } from '../../shared/speechText';
-import { clampSpeed, SPANISH_VOICES, type KokoroVoiceId } from '../../shared/voices';
+import { SPANISH_SPEAKERS, type KokoroVoiceId } from '../../shared/voices';
 import type { GameSession } from '../sim/session';
 import type { SpeechEvent } from './casting';
-import { spanishPhonemes, WEAK } from './spanishPhonemes';
+import { spokenSpanish, WEAK } from './spokenSpanish';
 
 type Level = 0 | 1 | 2 | 3;
 
@@ -42,23 +42,18 @@ export function strainOf(s: GameSession, e: SpeechEvent): Strain {
   return p ? strainFrom(s.trueVitals(p), e.emotion) : AT_EASE;
 }
 
-export interface Phrase {
-  ph: string;
-  /** seconds of an audible breath in before it */
-  breath?: number;
-  /** seconds of silence before it */
-  pause?: number;
-}
-
-/** what the worker needs to speak one clip (server/tts/voicefx.mjs perform) */
+/** what the worker needs to speak one clip (server/tts/spanishWorker.mjs) */
 export interface SpanishJob extends Strain {
-  base: string;
-  mix: number;
-  pitch: number;
-  speed: number;
-  phrases: Phrase[];
-  /** phonemes of a groan before the first phrase */
-  moan?: string;
+  /** the native speaker to imitate (voices/es/speakers.json) */
+  speaker: string;
+  /** the text as it is said, in breath groups */
+  groups: string[];
+  /** how intense the voice is: 0.5 = a normal conversation */
+  exaggeration: number;
+  /** seconds of the breath taken before every group; none = no audible breathing */
+  breath?: number;
+  /** a breath before the first word too */
+  gasp?: boolean;
 }
 
 const WORDS_PER_BREATH = [Infinity, 8, 5, 3];
@@ -96,23 +91,21 @@ export function spanishChunks(text: string, strain: Strain): string[] {
   return strain.air >= 2 ? splitSpeech(t, 40, 90, 90) : splitSpeech(t);
 }
 
-export function spanishJob(chunk: string, voice: KokoroVoiceId, speed: number, strain: Strain, first: boolean): SpanishJob {
-  const { base, mix, pitch } = SPANISH_VOICES[voice];
+/** 0.75 is as far as the model goes without losing words */
+const EXAGGERATION = [0.5, 0.6, 0.7, 0.75];
+
+export function spanishJob(chunk: string, voice: KokoroVoiceId, strain: Strain): SpanishJob {
   const { pain, air } = strain;
-  const groups = air ? breathGroups(chunk, WORDS_PER_BREATH[air]) : pain >= 2 ? breathGroups(chunk, Infinity) : [chunk];
-  const phrases: Phrase[] = [];
-  for (const [i, g] of groups.entries()) {
-    // a phrase cut short by the breath keeps its melody up, like a comma
-    const ph = spanishPhonemes(/[.,;:!?…]$/.test(g) || i === groups.length - 1 ? g : `${g},`);
-    if (!/\p{L}/u.test(ph)) continue;
-    const breath = air && (phrases.length || air >= 2) ? [0, 0.34, 0.42, 0.5][air] : undefined;
-    phrases.push({ ph, ...(breath ? { breath } : {}), ...(phrases.length ? { pause: air ? 0.06 : 0.22 + 0.06 * pain } : {}) });
-  }
+  const said = spokenSpanish(chunk);
+  const groups = air ? breathGroups(said, WORDS_PER_BREATH[air]) : [said];
   return {
-    base, mix, pain, air, phrases,
-    pitch: Math.round(pitch * (1 + 0.025 * pain) * 1000) / 1000,
-    speed: clampSpeed(speed * (1 + 0.04 * air)),
-    ...(first && pain >= 2 ? { moan: 'mmm' } : {}),
+    speaker: SPANISH_SPEAKERS[voice],
+    pain, air,
+    // a phrase cut short by the breath keeps its melody up, like a comma
+    groups: groups.map((g, i) => (/[.,;:!?…]$/.test(g) || i === groups.length - 1 ? g : `${g},`)),
+    exaggeration: Math.max(EXAGGERATION[pain], air >= 2 ? 0.7 : 0),
+    ...(air ? { breath: [0, 0.34, 0.42, 0.5][air] } : {}),
+    ...(air >= 2 ? { gasp: true } : {}),
   };
 }
 

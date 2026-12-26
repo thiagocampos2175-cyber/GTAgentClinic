@@ -42,53 +42,41 @@ export const KOKORO_VOICES = {
 
 export type KokoroVoiceId = keyof typeof KOKORO_VOICES;
 
-/** Kokoro's three Spanish voices; every other Spanish voice is made from one of them. */
-export type SpanishBase = 'ef_dora' | 'em_alex' | 'em_santa';
-
-/** How a character's Spanish voice is made (server/tts/voicefx.mjs). */
-export interface SpanishVoice {
-  /** the Spanish speaker whose melody, rhythm and accent it keeps */
-  base: SpanishBase;
-  /** how far the timbre moves from the Spanish speaker toward this cast voice's own, 0..1 */
-  mix: number;
-  /** pitch and size: > 1 = higher and smaller */
-  pitch: number;
-}
-
 /**
- * The Spanish voice behind each cast voice. Characters keep their casting: whoever sounds
- * different in English sounds different in Spanish. The three originals are in the cast as they are
- * (mix 0). Pitches follow the English voices' own, so the men no longer share one tone.
+ * The native speaker behind each cast voice in Spanish: a person from Colombia (col) or Chile (chi)
+ * whose recording the Chatterbox voices imitate (voices/es/speakers.json). Characters keep their
+ * casting: whoever sounds different in English sounds different in Spanish. Speakers are paired by
+ * sex and by order of pitch, low to high.
  */
-export const SPANISH_VOICES: Record<KokoroVoiceId, SpanishVoice> = {
-  af_heart: { base: 'ef_dora', mix: 0, pitch: 1 },
-  af_bella: { base: 'ef_dora', mix: 0.75, pitch: 1.07 },
-  af_nicole: { base: 'ef_dora', mix: 0.5, pitch: 0.94 },
-  af_aoede: { base: 'ef_dora', mix: 0.75, pitch: 0.98 },
-  af_kore: { base: 'ef_dora', mix: 0.75, pitch: 0.91 },
-  af_sarah: { base: 'ef_dora', mix: 0.75, pitch: 1.03 },
-  af_alloy: { base: 'ef_dora', mix: 0.75, pitch: 0.87 },
-  af_nova: { base: 'ef_dora', mix: 0.75, pitch: 0.94 },
-  af_sky: { base: 'ef_dora', mix: 0.75, pitch: 1.12 },
-  af_jessica: { base: 'ef_dora', mix: 0.75, pitch: 1.14 },
-  af_river: { base: 'ef_dora', mix: 0.75, pitch: 0.96 },
-  am_fenrir: { base: 'em_santa', mix: 0.75, pitch: 1.06 },
-  am_michael: { base: 'em_alex', mix: 0.75, pitch: 0.94 },
-  am_puck: { base: 'em_santa', mix: 0.75, pitch: 1.01 },
-  am_echo: { base: 'em_alex', mix: 0.75, pitch: 0.9 },
-  am_eric: { base: 'em_alex', mix: 0.75, pitch: 1.1 },
-  am_liam: { base: 'em_santa', mix: 0.75, pitch: 1.04 },
-  am_onyx: { base: 'em_alex', mix: 0.75, pitch: 0.82 },
-  am_santa: { base: 'em_santa', mix: 0, pitch: 1 },
-  am_adam: { base: 'em_alex', mix: 0.75, pitch: 0.97 },
-  bf_emma: { base: 'ef_dora', mix: 0.75, pitch: 1 },
-  bf_isabella: { base: 'ef_dora', mix: 0.75, pitch: 1.05 },
-  bf_alice: { base: 'ef_dora', mix: 0.75, pitch: 1.1 },
-  bf_lily: { base: 'ef_dora', mix: 0.75, pitch: 1.16 },
-  bm_george: { base: 'em_alex', mix: 0, pitch: 1 },
-  bm_fable: { base: 'em_santa', mix: 0.75, pitch: 0.95 },
-  bm_lewis: { base: 'em_santa', mix: 0.75, pitch: 0.84 },
-  bm_daniel: { base: 'em_alex', mix: 0.75, pitch: 1.02 },
+export const SPANISH_SPEAKERS: Record<KokoroVoiceId, string> = {
+  af_heart: 'col_f_5223',
+  af_bella: 'col_f_2436',
+  af_nicole: 'col_f_2484', // not cast
+  af_aoede: 'col_f_2484',
+  af_kore: 'col_f_3349',
+  af_sarah: 'col_f_6136',
+  af_alloy: 'chi_f_7049',
+  af_nova: 'chi_f_6136',
+  af_sky: 'chi_f_8421',
+  af_jessica: 'col_f_1523',
+  af_river: 'col_f_3034',
+  am_fenrir: 'col_m_8421',
+  am_michael: 'chi_m_7508',
+  am_puck: 'col_m_5223',
+  am_echo: 'chi_m_610',
+  am_eric: 'col_m_2121',
+  am_liam: 'chi_m_3397',
+  am_onyx: 'chi_m_2484',
+  am_santa: 'col_m_8784',
+  am_adam: 'chi_m_7508', // not cast
+  bf_emma: 'chi_f_3397',
+  bf_isabella: 'col_f_3397',
+  bf_alice: 'chi_f_4310',
+  bf_lily: 'chi_f_1523',
+  bm_george: 'col_m_6136',
+  bm_fable: 'col_m_2484',
+  bm_lewis: 'col_m_3034',
+  bm_daniel: 'chi_m_3349',
 };
 
 /** Authored TTS casting for one character. speed: 1 = normal, elderly speakers ≈ 0.85–0.95. */

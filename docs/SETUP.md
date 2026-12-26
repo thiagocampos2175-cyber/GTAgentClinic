@@ -131,7 +131,7 @@ Then your browser opens the hospital at **http://127.0.0.1:5317**. The terminal 
   ✚ GTAgentClinic  — a 3D embodied hospital environment for AI and human agents
 
   ● Default NPC source: Claude Code — your claude.ai login (Max plan) · Claude Haiku (latest)
-  ◌ NPC voices: browser voices · Neural voices are optional and not installed: npm run voices:install (about 440 MB), then restart the game.
+  ◌ NPC voices: browser voices · Neural voices are optional and not installed: npm run voices:install (about 440 MB; for a game in Spanish, npm run voices:es), then restart the game.
   ● Hospital open at http://127.0.0.1:5317
 ```
 
@@ -289,7 +289,7 @@ npm run voices:remove       # removes it again
 `npm install` and `npm ci` in the game folder leave it alone. Without it, the startup line `NPC voices:` and the voice setting in the menu say how to add it.
 
 - **The first neural use downloads the model, about 326 MB,** into `~/.cache/GTAgentClinic/models` (Windows: `%LOCALAPPDATA%\GTAgentClinic\cache\models`; Linux honours `XDG_CACHE_HOME`), outside the game folder. The terminal shows the progress. Until it is ready, NPCs use your browser's built-in voices.
-- **In Spanish** the neural voices speak Latin American Spanish, and a patient's voice carries pain and breathlessness ([details, in Spanish](es/README.md#voces-neuronales)).
+- **In Spanish** these voices aren't used (they'd have an English accent). Macs with Apple Silicon have others, made for Latin American Spanish: `npm run voices:es`, about 2 GB ([details, in Spanish](es/README.md#voces-latinoamericanas)). Elsewhere the browser's Spanish voices speak.
 - With voices on, the game server needs about 1 GB more memory. On a small machine, `AGENTCLINIC_TTS_DTYPE=q8` loads a 92 MB version that needs roughly half as much.
 - `npm start -- --tts browser` uses browser voices even with the engine installed; `--tts off` keeps NPCs silent.
 

@@ -11,14 +11,16 @@
  *   or if it fails, events carry only the voice and clients use a matching browser voice.
  *   The engine (kokoro-js + transformers.js, ~440 MB) is optional: `npm run voices:install` puts it
  *   in voices/node_modules. Without it, kokoro falls back to browser voices with a hint (createTts).
- *   In a Spanish game the same engine speaks Latin American Spanish: phonemes from spanishPhonemes.ts,
- *   voices made from Kokoro's Spanish ones (shared/voices.ts SPANISH_VOICES), and pain and
- *   breathlessness from the patient's state (strain.ts, voicefx.mjs).
+ *   Kokoro speaks English. In a Spanish game, on a Mac with Apple Silicon and `npm run voices:es`,
+ *   a second service of the same kind (TtsService.spanish) speaks Latin American Spanish: Chatterbox
+ *   (spanishWorker.mjs → voices/es/engine.py) imitating native speakers (shared/voices.ts
+ *   SPANISH_SPEAKERS), with pain and breathlessness from the patient's state (strain.ts). It is much
+ *   slower than Kokoro, so its clips are also kept on disk.
  * browser: never loads the model; clients always use browser voices (still sex/accent-matched).
  * off: no voice info at all; clients stay silent.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, renameSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import type http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -62,8 +64,21 @@ export function findVoiceEngine(root = ROOT): VoiceEngine | null {
   return null;
 }
 
+/** The Spanish voices (scripts/voices-es.mjs), once installed. */
+export interface SpanishEngine {
+  /** the installation: model, speakers, venv, and the clips made so far */
+  dir: string;
+  python: string;
+  script: string;
+}
+
+export function findSpanishEngine(cacheDir = defaultCacheDir(), root = ROOT): SpanishEngine | null {
+  const dir = path.join(cacheDir, 'voices-es');
+  return existsSync(path.join(dir, 'installed.json')) ? { dir, python: path.join(dir, 'venv', 'bin', 'python'), script: path.join(root, 'voices', 'es', 'engine.py') } : null;
+}
+
 /** why the server speaks with browser voices although kokoro was asked for (npm start's output, the menu, /api/tts) */
-export const VOICES_NOT_INSTALLED = 'Neural voices are optional and not installed: npm run voices:install (about 440 MB), then restart the game.';
+export const VOICES_NOT_INSTALLED = 'Neural voices are optional and not installed: npm run voices:install (about 440 MB; for a game in Spanish, npm run voices:es), then restart the game.';
 
 /** messages from worker.mjs */
 export type TtsWorkerMsg =
@@ -81,13 +96,17 @@ const CACHE_MAX_CLIPS = 1500;
 const QUEUE_MAX = 200;
 const JOB_TIMEOUT_MS = 60_000;
 const MAX_CRASHES = 3;
+/** a Spanish line that would start later than this is spoken by the browser: a slow computer keeps the conversation */
+const SPANISH_WAIT_S = 10;
+/** Spanish clips on disk, about 48 kB per second of speech; the oldest unused go first */
+const DISK_MAX_BYTES = 500 * 1024 * 1024;
 
 interface Job {
   id: string;
   text: string;
   voice: string;
   speed: number;
-  /** a Spanish clip: phonemes, voice recipe and strain */
+  /** a Spanish clip: speaker, breath groups and strain */
   es?: SpanishJob;
   /** 0 = first sentence of a line (latency-critical), 1 = continuation / ad hoc */
   priority: number;
@@ -155,13 +174,19 @@ export class TtsService {
 
   /** where kokoro loads the engine from */
   readonly engine: VoiceEngine;
+  /** set on the service that speaks Spanish: what it runs */
+  readonly chatterbox?: SpanishEngine;
+  /** the service that speaks Spanish, when it is installed */
+  readonly spanish?: TtsService;
   /** why the mode is not what was asked for (e.g. browser voices because the engine isn't installed) */
   readonly note?: string;
 
-  constructor(mode: TtsMode, opts: { dtype?: string; threads?: number; cacheDir?: string; engine?: VoiceEngine; note?: string } = {}) {
+  constructor(mode: TtsMode, opts: { dtype?: string; threads?: number; cacheDir?: string; engine?: VoiceEngine; note?: string; chatterbox?: SpanishEngine; spanish?: TtsService } = {}) {
     this.mode = mode;
     this.engine = opts.engine ?? { where: 'game' };
     this.note = opts.note;
+    this.chatterbox = opts.chatterbox;
+    this.spanish = opts.spanish;
     const d = (opts.dtype ?? process.env.AGENTCLINIC_TTS_DTYPE ?? 'fp32').toLowerCase();
     this.dtype = (DTYPES as readonly string[]).includes(d) ? (d as (typeof DTYPES)[number]) : 'fp32';
     const cores = typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
@@ -169,6 +194,10 @@ export class TtsService {
     this.threads = Math.max(1, Math.min(16, opts.threads ?? (Number(process.env.AGENTCLINIC_TTS_THREADS) || Math.max(2, Math.min(6, cores - 4)))));
     this.cacheDir = opts.cacheDir ?? defaultCacheDir();
     this.modelDir = path.join(this.cacheDir, 'models');
+  }
+
+  private get name(): string {
+    return this.chatterbox ? 'Spanish voices' : 'Kokoro';
   }
 
   /** path of the ONNX weights transformers.js caches for this dtype */
@@ -179,6 +208,11 @@ export class TtsService {
 
   get label(): string {
     if (this.mode === 'off') return 'off (NPCs are silent)';
+    if (this.spanish) return `${this.ownLabel} · in Spanish: Chatterbox, installed in ${this.spanish.chatterbox!.dir}`;
+    return this.ownLabel;
+  }
+
+  private get ownLabel(): string {
     if (this.mode === 'browser') return this.note ? `browser voices · ${this.note}` : 'browser voices (--tts browser)';
     const mb = { fp32: 326, fp16: 163, q8: 92 }[this.dtype as 'fp32'];
     const where = existsSync(this.modelFile) ? `model cached in ${this.modelDir}` : `first use downloads ${mb ? `~${mb} MB` : 'the model'} to ${this.modelDir}`;
@@ -186,20 +220,26 @@ export class TtsService {
   }
 
   /** Start loading the model in the background (first use). Safe to call often. */
-  warm(): void {
+  warm(lang: 'en' | 'es' = 'en'): void {
+    // a Spanish game only needs the Spanish voices; Kokoro loads if a line turns out to be in English
+    if (lang === 'es') return this.spanish?.warm();
     if (this.mode !== 'kokoro' || this.worker || this.status === 'failed') return;
     this.status = 'loading';
     const t0 = Date.now();
+    const es = this.chatterbox;
     const init: TtsWorkerInit = { modelId: MODEL_ID, dtype: this.dtype, cacheDir: this.modelDir, threads: this.threads, ...(this.engine.entry ? { engine: this.engine.entry } : {}) };
     let w: Worker;
     try {
-      w = new Worker(new URL('./worker.mjs', import.meta.url), { workerData: init, name: 'kokoro-tts' });
+      w = es
+        ? new Worker(new URL('./spanishWorker.mjs', import.meta.url), { workerData: es, name: 'spanish-tts' })
+        : new Worker(new URL('./worker.mjs', import.meta.url), { workerData: init, name: 'kokoro-tts' });
     } catch (e) {
       this.fail(`could not start the TTS worker: ${(e as Error).message}`);
       return;
     }
     this.worker = w;
-    console.log(`[tts] loading Kokoro-82M (${this.dtype}, ${this.threads} threads) from ${this.modelDir} …`);
+    if (es) this.pruneDisk();
+    console.log(es ? `[tts] loading the Spanish voices from ${es.dir} …` : `[tts] loading Kokoro-82M (${this.dtype}, ${this.threads} threads) from ${this.modelDir} …`);
     w.on('message', (m: TtsWorkerMsg) => this.onMessage(w, m, t0));
     w.on('error', (e: unknown) => this.onCrash(w, e instanceof Error ? e.message : String(e)));
     w.on('exit', (code) => this.onCrash(w, `worker exited (code ${code})`));
@@ -220,7 +260,7 @@ export class TtsService {
         this.status = 'ready';
         this.crashes = 0;
         this.stats.loadMs = Date.now() - t0;
-        console.log(`[tts] Kokoro ready in ${(this.stats.loadMs / 1000).toFixed(1)} s (${this.dtype}, ${this.threads} threads)`);
+        console.log(`[tts] ${this.name} ready in ${(this.stats.loadMs / 1000).toFixed(1)} s${this.chatterbox ? '' : ` (${this.dtype}, ${this.threads} threads)`}`);
         for (const r of this.readyWaiters.splice(0)) r();
         this.pump();
         break;
@@ -245,6 +285,7 @@ export class TtsService {
           this.stats.audioS += m.pcm.length / m.sampleRate;
           this.stats.synthMs += m.ms;
           this.store(job.id, buf);
+          this.keep(job.id, buf);
           job.resolve(buf);
         } else {
           this.stats.failed++;
@@ -268,7 +309,7 @@ export class TtsService {
     }
     if (this.status !== 'ready') return this.fail(why);
     if (++this.crashes >= MAX_CRASHES) return this.fail(`${why} (${this.crashes} crashes)`);
-    console.warn(`[tts] ${why} — restarting Kokoro`);
+    console.warn(`[tts] ${why} — restarting ${this.name}`);
     this.status = 'idle';
     this.warm();
   }
@@ -280,7 +321,7 @@ export class TtsService {
     this.worker = undefined;
     clearTimeout(this.runTimer);
     void w?.terminate();
-    console.warn(`[tts] Kokoro unavailable (${why}) — NPCs will use browser voices`);
+    console.warn(`[tts] ${this.name} unavailable (${why}) — NPCs will use browser voices`);
     for (const job of this.jobs.values()) job.resolve(null);
     this.jobs.clear();
     this.running = undefined;
@@ -300,6 +341,60 @@ export class TtsService {
       this.cache.delete(k);
       this.cacheBytes -= v.length;
     }
+  }
+
+  private diskFile(id: string): string {
+    return path.join(this.chatterbox!.dir, 'clips', `${id}.wav`);
+  }
+
+  private keep(id: string, buf: Buffer) {
+    if (!this.chatterbox) return;
+    const file = this.diskFile(id);
+    try {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(`${file}.part`, buf);
+      renameSync(`${file}.part`, file);
+    } catch {
+      /* a full disk only means making the clip again next time */
+    }
+  }
+
+  /** a clip made in an earlier game, back in memory */
+  private fromDisk(id: string): boolean {
+    if (!this.chatterbox) return false;
+    const file = this.diskFile(id);
+    if (!existsSync(file)) return false;
+    try {
+      this.store(id, readFileSync(file));
+      const now = new Date();
+      utimesSync(file, now, now);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private pruneDisk() {
+    const dir = path.dirname(this.diskFile(''));
+    if (!existsSync(dir)) return;
+    const files = readdirSync(dir)
+      .filter((f) => /^[0-9a-f]{32}\.wav$/.test(f))
+      .map((f) => ({ f: path.join(dir, f), s: statSync(path.join(dir, f)) }))
+      .sort((a, b) => b.s.mtimeMs - a.s.mtimeMs);
+    let bytes = 0;
+    for (const { f, s } of files) if ((bytes += s.size) > DISK_MAX_BYTES) rmSync(f, { force: true });
+  }
+
+  /**
+   * Seconds until a new line would start to sound: the work queued before it and its own first
+   * sentence, at the pace measured so far (work per second of speech; a guess of 1 before the first clip).
+   */
+  waitFor(first: string): number {
+    const pace = this.stats.audioS ? this.stats.synthMs / 1000 / this.stats.audioS : 1;
+    // Spanish speech is about 14 letters a second
+    let letters = first.length;
+    for (const j of this.jobs.values()) if (j === this.running || j.priority === 0) letters += j.text.length;
+    return (letters / 14) * pace;
   }
 
   /** Send the next job to the worker: first sentences before continuations, then FIFO. */
@@ -329,10 +424,20 @@ export class TtsService {
     }
   }
 
+  private idOf(text: string, voice: string, speed: number, es?: SpanishJob): string {
+    return clipId(es ? `chatterbox1|${es.speaker}|${es.pain}${es.air}` : voice, es ? 1 : speed, text);
+  }
+
+  /** is this clip already made? */
+  private has(text: string, voice: string, speed: number, es?: SpanishJob): boolean {
+    const id = this.idOf(text, voice, speed, es);
+    return this.cache.has(id) || this.fromDisk(id);
+  }
+
   /** Queue one chunk (or reuse a cached / pending clip); returns the clip id, or null when the queue is full. */
   request(text: string, voice: string, speed: number, priority: number, wanted: () => boolean, es?: SpanishJob): string | null {
-    const id = clipId(es ? `es|${voice}|${es.pain}${es.air}${es.moan ? 'm' : ''}` : voice, speed, text);
-    if (this.cache.has(id)) return id;
+    const id = this.idOf(text, voice, speed, es);
+    if (this.cache.has(id) || this.fromDisk(id)) return id;
     const pending = this.jobs.get(id);
     if (pending) {
       pending.priority = Math.min(pending.priority, priority);
@@ -350,6 +455,7 @@ export class TtsService {
 
   /** A finished clip; waits for a pending one. undefined = unknown id (never requested or evicted). */
   async clip(id: string, timeoutMs = 45_000): Promise<Buffer | null | undefined> {
+    if (this.spanish && (this.spanish.cache.has(id) || this.spanish.jobs.has(id))) return this.spanish.clip(id, timeoutMs);
     const hit = this.cache.get(id);
     if (hit) {
       this.cache.delete(id);
@@ -394,27 +500,34 @@ export class TtsService {
     if (this.mode === 'off') return e;
     const cast = castVoice(s, e);
     const voice: SpeechVoice = { id: cast.id, speed: cast.speed, ...(cast.phone ? { phone: true } : {}) };
-    if (this.mode === 'kokoro' && wanted()) {
-      if (this.status === 'ready') {
-        // id '' = not queued (queue full): the client speaks that part with a browser voice
-        // waiting-room small talk (e.ambient) queues behind every NPC line, like the soundscape's background speech
-        const priority = (i: number) => (e.ambient ? 2 : i === 0 ? 0 : 1);
-        const line = s.settings.lang === 'es' ? lineInSpanish(e.text) : e.text;
-        if (s.settings.lang === 'es' && !isEnglish(line)) {
-          const strain = strainOf(s, e);
-          voice.clips = spanishChunks(line, strain).map((text, i) => ({ id: this.request(text, cast.id, cast.speed, priority(i), wanted, spanishJob(text, cast.id, cast.speed, strain, i === 0)) ?? '', text }));
-        } else voice.clips = speechChunks(line).map((text, i) => ({ id: this.request(text, cast.id, cast.speed, priority(i), wanted) ?? '', text }));
-      } else this.warm();
+    if (!wanted()) return { ...e, voice };
+    // id '' = not queued (queue full): the client speaks that part with a browser voice
+    // waiting-room small talk (e.ambient) queues behind every NPC line, like the soundscape's background speech
+    const priority = (i: number) => (e.ambient ? 2 : i === 0 ? 0 : 1);
+    const line = s.settings.lang === 'es' ? lineInSpanish(e.text) : e.text;
+    if (s.settings.lang === 'es' && !isEnglish(line)) {
+      // without the Spanish voices, the browser's: Kokoro would read it with an English accent
+      const strain = strainOf(s, e);
+      const es = this.spanish;
+      const chunks = spanishChunks(line, strain);
+      const jobs = chunks.map((text) => spanishJob(text, cast.id, strain));
+      if (es?.status !== 'ready') es?.warm();
+      else if (jobs.every((j, i) => es.has(chunks[i], cast.id, cast.speed, j)) || (chunks.length && es.waitFor(chunks[0]) <= SPANISH_WAIT_S))
+        voice.clips = chunks.map((text, i) => ({ id: es.request(text, cast.id, cast.speed, priority(i), wanted, jobs[i]) ?? '', text }));
+    } else if (this.mode === 'kokoro') {
+      if (this.status === 'ready') voice.clips = speechChunks(line).map((text, i) => ({ id: this.request(text, cast.id, cast.speed, priority(i), wanted) ?? '', text }));
+      else this.warm();
     }
     return { ...e, voice };
   }
 
   /** background = ambient speech (overhead pages, TV, radio host): queued behind every NPC line */
-  async synthesize(text: string, voice: string, speed: number, background = false, spanish?: Strain): Promise<Buffer | null> {
+  async synthesize(text: string, voice: string, speed: number, background = false, strain?: Strain): Promise<Buffer | null> {
+    if (strain && !this.chatterbox) return this.spanish?.synthesize(text, voice, speed, background, strain) ?? null;
     if (!(await this.whenReady(10 * 60_000))) return null;
     const ids: string[] = [];
-    for (const [i, chunk] of (spanish ? spanishChunks(text, spanish) : speechChunks(text)).entries()) {
-      const es = spanish && spanishJob(chunk, voice as KokoroVoiceId, speed, spanish, i === 0);
+    for (const [i, chunk] of (strain ? spanishChunks(text, strain) : speechChunks(text)).entries()) {
+      const es = strain && spanishJob(chunk, voice as KokoroVoiceId, strain);
       const id = this.request(chunk, voice, speed, background ? 2 : i === 0 ? 0 : 1, () => true, es);
       if (!id) return null;
       ids.push(id);
@@ -424,7 +537,7 @@ export class TtsService {
     return concatWav(bufs as Buffer[]);
   }
 
-  info() {
+  info(): Record<string, unknown> {
     const s = this.stats;
     return {
       mode: this.mode,
@@ -432,10 +545,7 @@ export class TtsService {
       detail: this.detail,
       note: this.note,
       engine: this.mode === 'kokoro' ? this.engine.where : undefined,
-      model: MODEL_ID,
-      dtype: this.dtype,
-      threads: this.threads,
-      modelCache: this.modelDir,
+      ...(this.chatterbox ? { model: 'ResembleAI/Chatterbox-Multilingual-es-mx-latam (8-bit MLX)', modelCache: this.chatterbox.dir } : { model: MODEL_ID, dtype: this.dtype, threads: this.threads, modelCache: this.modelDir }),
       loadMs: s.loadMs || undefined,
       queue: this.jobs.size,
       cache: { clips: this.cache.size, mb: +(this.cacheBytes / 1e6).toFixed(1) },
@@ -449,6 +559,7 @@ export class TtsService {
         failed: s.failed,
       },
       voices: Object.keys(KOKORO_VOICES),
+      ...(this.spanish ? { spanish: this.spanish.info() } : {}),
     };
   }
 
@@ -472,7 +583,7 @@ export class TtsService {
       return sendJson(503, { error: 'clip unavailable', status: this.status, detail: this.detail });
     }
     if (req.method === 'POST' && parts.length === 2) {
-      if (this.mode !== 'kokoro') return sendJson(503, { error: `server TTS is ${this.mode}` });
+      if (this.mode !== 'kokoro' && !this.spanish) return sendJson(503, { error: `server TTS is ${this.mode}` });
       const chunks: Buffer[] = [];
       let size = 0;
       for await (const c of req) {
@@ -501,6 +612,7 @@ export class TtsService {
   }
 
   dispose(): void {
+    this.spanish?.dispose();
     const w = this.worker;
     this.worker = undefined;
     void w?.terminate();
@@ -508,9 +620,11 @@ export class TtsService {
 }
 
 /** The server's voices: --tts / AGENTCLINIC_TTS, with kokoro falling back to browser voices (and saying so) when the optional engine is missing. */
-export function createTts(flag: string | undefined, root = ROOT): TtsService {
+export function createTts(flag: string | undefined, root = ROOT, cacheDir = defaultCacheDir()): TtsService {
   const mode = parseTtsMode(flag);
   if (mode !== 'kokoro') return new TtsService(mode);
+  const chatterbox = findSpanishEngine(cacheDir, root);
+  const spanish = chatterbox ? new TtsService('kokoro', { chatterbox, cacheDir }) : undefined;
   const engine = findVoiceEngine(root);
-  return engine ? new TtsService('kokoro', { engine }) : new TtsService('browser', { note: VOICES_NOT_INSTALLED });
+  return engine ? new TtsService('kokoro', { engine, spanish, cacheDir }) : new TtsService('browser', { note: VOICES_NOT_INSTALLED, spanish, cacheDir });
 }

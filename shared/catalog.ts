@@ -97,7 +97,7 @@ export const ANALYTES: Record<string, LabAnalyteDef> = Object.fromEntries(
     A({ code: 'hcg_q', name: 'hCG, quantitative (serum)', short: 'β-hCG', section: 'Endocrine', unit: 'mIU/mL', unitSI: 'IU/L', toSI: 1, ref: [0, 5], decimals: 0 }),
     A({ code: 'tsh', name: 'Thyroid-stimulating hormone', short: 'TSH', section: 'Endocrine', unit: 'mIU/L', unitSI: 'mIU/L', toSI: 1, ref: [0.4, 4.0], decimals: 2 }),
     A({ code: 'ft4', name: 'Free T4', short: 'fT4', section: 'Endocrine', unit: 'ng/dL', unitSI: 'pmol/L', toSI: 12.87, ref: [0.8, 1.8], decimals: 2, decimalsSI: 0 }),
-    A({ code: 'a1c', name: 'Hemoglobin A1c', short: 'HbA1c', section: 'Endocrine', unit: '%', unitSI: 'mmol/mol', toSI: 10.93, ref: [4.0, 5.6], decimals: 1, decimalsSI: 0 }),
+    A({ code: 'a1c', name: 'Hemoglobin A1c', short: 'HbA1c', section: 'Endocrine', unit: '%', unitSI: 'mmol/mol', toSI: 10.93, offsetSI: -23.5, ref: [4.0, 5.6], decimals: 1, decimalsSI: 0 }),
     A({ code: 'etoh', name: 'Ethanol, serum', short: 'EtOH', section: 'Toxicology', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.2171, ref: [0, 10], decimals: 0 }),
     A({ code: 'uds', name: 'Urine drug screen (immunoassay)', short: 'UDS', section: 'Toxicology', unit: '', text: true, normalText: 'Negative for all classes tested' }),
     A({ code: 'glu_poc', name: 'Glucose, point of care', short: 'POC Glu', section: 'Point of Care', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.0555, ref: [70, 140], critLow: 50, critHigh: 450, decimals: 0, decimalsSI: 1 }),

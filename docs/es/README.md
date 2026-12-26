@@ -62,7 +62,7 @@ En la pantalla de inicio, debajo del título: **Español** / **English**. El jue
 | Menús, tableta, expediente clínico, indicaciones, exploración, informe final, carteles 3D | En español |
 | Casos de Día de orientación y Turno de noche (tobillo, apendicitis, urosepsis, IAMCEST, FA) | En español |
 | Motivos de consulta y buscador de los 111 casos | En español |
-| Contenido de los otros 106 casos | En inglés |
+| Contenido de los otros 106 casos | En español |
 | Voces | Las del navegador en español. Las voces grabadas del original están en inglés |
 | Conversación con modelo de IA | Se le pide que hable en español; no está probado con un modelo real |
 
@@ -72,7 +72,10 @@ La simulación sigue en inglés por dentro y se traduce lo que se lee y se oye. 
 
 - `shared/i18n/es.json`: textos de la interfaz.
 - `content/i18n/es.json`: textos de los casos. Se quedan en el servidor para no revelar los diagnósticos en el navegador.
-- `shared/i18n/cues.ts`: palabras en español que entienden los personajes con guion.
+- `content/i18n/dx.es.json`: nombres y sinónimos en español de cada diagnóstico, para calificarlo.
+- `shared/i18n/cues.ts` y `shared/i18n/topics.ts`: palabras en español que entienden los personajes con guion.
+
+Los cambios clínicos y sus fuentes están en la [revisión clínica](revision-clinica.md).
 
 Las palabras elegidas están en el [glosario](glosario.md): español latinoamericano. Cada línea es `"inglés": "español"`. Cambie solo la parte española y conserve los huecos: `{}` (cualquier texto) y `{n}` (un número). Lo que no está en el diccionario aparece en inglés. Después ejecute:
 

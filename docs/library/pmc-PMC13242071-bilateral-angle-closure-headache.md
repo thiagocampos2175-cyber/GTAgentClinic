@@ -71,7 +71,7 @@ Intraocular pressure fell to 8 and 4 mm Hg after iridotomy and stayed normal at 
 - Acute angle closure can present as headache with nausea and vomiting: examine the eyes for redness, a hazy cornea, a fixed mid-dilated pupil and reduced vision.
 - Measure intraocular pressure at the bedside (normal 10–21 mm Hg); a normal CT head should prompt a rethink, not a lumbar puncture by default.
 - Lower the pressure immediately (topical beta-blocker, alpha-2 agonist and prostaglandin analogue, pilocarpine, systemic acetazolamide) and call ophthalmology urgently.
-- Topical timolol is absorbed systemically and is contraindicated in asthma; check respiratory history before giving it.
+- Topical timolol is absorbed systemically and is contraindicated in asthma and in severe COPD; this patient has asthma and COPD. Check respiratory history before giving it.
 - Definitive treatment is laser peripheral iridotomy, including the fellow eye; paracentesis can rescue refractory pressure and corneal oedema.
 
 ## Quiz questions
@@ -122,7 +122,7 @@ Which drug in her emergency regimen is contraindicated by her medical history?
 - C. Apraclonidine 1% eye drops
 - D. Latanoprost 0.005% eye drops
 
-*Why:* Timolol is a non-selective beta-blocker; drops are absorbed systemically through the nasolacrimal mucosa and can cause bronchospasm, so they are contraindicated in asthma and need caution in COPD, and she has both. The other agents are not contraindicated in asthma.
+*Why:* Timolol is a non-selective beta-blocker; drops are absorbed systemically through the nasolacrimal mucosa and can cause bronchospasm, so they are contraindicated in asthma and severe COPD and generally avoided in milder COPD, and she has asthma and COPD. The other agents are not contraindicated in asthma.
 
 ## Evidence (quoted from the source)
 

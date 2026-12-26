@@ -8,6 +8,7 @@ import { ORDERS } from '../../shared/catalog';
 import { DISPO_LABELS, dischargeStatus, type CaseDebrief, type Debrief, type Dispo, type ScoreItem } from '../../shared/types';
 import { escalationRecords } from './escalation';
 import { englishCues } from '../../shared/i18n/cues';
+import { saysInSpanish } from '../i18n';
 import type { Lang } from '../../shared/i18n/translate';
 import { infectionControl } from './hygiene';
 import { M, type GameSession, type LogEntry, type PatientState } from './session';
@@ -141,8 +142,9 @@ export function dxVerdict(p: PatientState, lang?: Lang): { verdict: CaseDebrief[
   if (!your.length) return { verdict: 'none', your };
   const text = norm(dxText(your, lang));
   const d = p.c.truth.diagnosis;
-  if (d.accept.some((a) => hasTerm(text, a))) return { verdict: 'correct', your };
-  if (d.partial.some((a) => hasTerm(text, a))) return { verdict: 'partial', your };
+  const says = (term: string) => hasTerm(text, term) || (lang === 'es' && your.some((dx) => saysInSpanish(dx, term)));
+  if (d.accept.some(says) || (lang === 'es' && says(d.label))) return { verdict: 'correct', your };
+  if (d.partial.some(says)) return { verdict: 'partial', your };
   return { verdict: 'incorrect', your };
 }
 

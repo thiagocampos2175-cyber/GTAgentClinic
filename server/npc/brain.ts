@@ -8,6 +8,7 @@ import { LlmError, offlineStatus, type LlmCallUsage, type LlmProvider } from '..
 import type { Conversation } from '../sim/session';
 import { usage as processLedger, type UsageLedger } from '../usage';
 import { englishCues } from '../../shared/i18n/cues';
+import { englishTopics } from '../../shared/i18n/topics';
 import { offlineReply, type OfflineCtx } from './offline';
 import { EMOTIONS, type NpcSpec } from './prompts';
 
@@ -97,6 +98,8 @@ export class NpcBrain {
       }
     }
     if (!reply) {
+      // staff act on orders: they hear the plain cues only
+      if (spanish && spec.kind !== 'staff' && !spec.actionIds.includes('accept')) offline = { ...offline, topics: englishTopics(text), advice: englishTopics(text.replace(/[^.!?¿]*\?/g, ' ')) };
       const heard = spanish ? englishCues(text) : text;
       reply = spec.offline ? spec.offline(heard, offline) : offlineReply(spec, heard, offline);
       reply.source = 'offline';

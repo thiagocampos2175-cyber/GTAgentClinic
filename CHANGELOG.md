@@ -7,7 +7,8 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 ### Added
 
 - **The game in Spanish.** Spanish is the default; the title screen switches between Español and English. Menus, tablet, AgentChart, orders, examination, 3D signs, the debrief and the five cases of Orientation Day and Night Shift are translated. Scripted characters understand questions, orders, diagnoses and ECG readings written in Spanish, and answer in Spanish. With a language model, characters are asked to speak Spanish. Dictation and the browser's voices are Spanish too.
-- Practice cases can be searched by presenting complaint in Spanish. The contents of the cases outside the two shifts above are still in English.
+- Practice cases can be searched by presenting complaint in Spanish.
+- All 111 cases are in Spanish: what patients, relatives and phone contacts say, results, findings, scoring and teaching. Diagnoses written in Spanish are recognized in every case, and scripted patients of the case library understand questions and explanations in Spanish.
 - Spanish guide: [docs/es/README.md](docs/es/README.md).
 - **Gemini API** as a connection for patients, families and staff: set `GEMINI_API_KEY`, then pick it on the title screen or start with `--llm gemini`. On a Mac, `npm run gemini` keeps the key in the Keychain. Shows tokens, not dollars.
 - An AI doctor started from the Spanish interface speaks, documents and thinks aloud in Spanish.
@@ -20,6 +21,12 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 - The debrief no longer mixes English into a Spanish report.
 - Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
 - In Spanish, characters use the browser's voices instead of the recorded English ones.
+- Urosepsis teaching follows the 2026 Surviving Sepsis Campaign (screening tools, MAP target from age 65), and the carbon monoxide case follows the 2025 ACEP policy.
+
+### Fixed
+
+- HbA1c in SI units: the NGSP–IFCC conversion was missing its offset (8.4% showed as 92 instead of 68 mmol/mol).
+- Clinical text: penicillin–cephalosporin cross-reactivity, timolol in severe COPD, and the ICD-10-CM codes for hypoglycemia in type 1 diabetes and swimmer's ear. Every change and its source: [docs/es/revision-clinica.md](docs/es/revision-clinica.md).
 
 ## 0.4.0 – 2026-12-19
 

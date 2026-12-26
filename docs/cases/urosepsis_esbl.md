@@ -384,7 +384,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | Thyroid-stimulating hormone<br>`tsh` | 2.40 | 0.40 – 4.00 mIU/L |   | `tsh` 45–90 min |
 | Free T4<br>`ft4` | 1.10 | 0.80 – 1.80 ng/dL | 14 pmol/L | `tsh` 45–90 min |
-| Hemoglobin A1c<br>`a1c` | **7.6** H | 4.0 – 5.6 % | 83 mmol/mol | `a1c` 60–120 min |
+| Hemoglobin A1c<br>`a1c` | **7.6** H | 4.0 – 5.6 % | 60 mmol/mol | `a1c` 60–120 min |
 
 ### Toxicology
 
@@ -507,7 +507,7 @@ Acquired automatically by triage protocol at **+20 min**; otherwise on order (`e
 |---|---|---|---|
 | Discharged a septic patient `discharge` | −40 | disposition “Discharge home” | Sepsis with organ dysfunction requires admission. |
 | Benzodiazepine for delirium in an older adult `benzo` | −6 | given `benzodiazepine` (lorazepam) | Benzodiazepines worsen delirium (except alcohol/benzodiazepine withdrawal). |
-| Penicillin-class antibiotic despite documented penicillin allergy `pcn` | −5 | given `abx_piptazo` (piperacillin-tazobactam) or `abx_ampsulb` (ampicillin-sulbactam) | Low-risk penicillin allergy histories rarely preclude cephalosporins or carbapenems (cross-reactivity < 1%) — those are safer choices than re-challenging a penicillin in the ED. |
+| Penicillin-class antibiotic despite documented penicillin allergy `pcn` | −5 | given `abx_piptazo` (piperacillin-tazobactam) or `abx_ampsulb` (ampicillin-sulbactam) | Low-risk penicillin allergy histories rarely preclude cephalosporins or carbapenems (cross-reactivity in proven penicillin allergy: about 2% for cephalosporins with a dissimilar side chain, such as ceftriaxone, and < 1% for carbapenems) — those are safer choices than re-challenging a penicillin in the ED. |
 
 ### Low-value orders
 
@@ -549,16 +549,16 @@ Penalties apply once per row if any listed order is placed by the player (protoc
 
 ## Teaching points
 
-1. Sepsis = infection + organ dysfunction (ΔSOFA ≥ 2). qSOFA (RR ≥ 22, altered mentation, SBP ≤ 100) flags risk — she scored 3/3 at triage.
-2. Hour-1 bundle: lactate (repeat if > 2), blood cultures BEFORE antibiotics, broad-spectrum antibiotics, 30 mL/kg crystalloid for hypotension or lactate ≥ 4, norepinephrine for MAP < 65 despite fluids.
+1. Sepsis = infection + organ dysfunction (ΔSOFA ≥ 2). qSOFA (RR ≥ 22, altered mentation, SBP ≤ 100) flags risk — she scored 3/3 at triage — but it misses cases: the 2026 Surviving Sepsis Campaign prefers NEWS, NEWS2, MEWS or SIRS as a single screening tool.
+2. Hour-1 bundle: lactate (repeat if > 2), blood cultures BEFORE antibiotics, broad-spectrum antibiotics, 30 mL/kg crystalloid for hypotension or lactate ≥ 4, norepinephrine for MAP < 65 despite fluids. From age 65, the 2026 guideline suggests an initial MAP target of 60–65 mm Hg rather than a higher one.
 3. Prior microbiology matters: with prior ESBL E. coli, ceftriaxone is likely inadequate; carbapenems are preferred (MERINO: pip-tazo inferior to meropenem for ceftriaxone-resistant E. coli/Klebsiella bacteremia).
 4. Check triage vitals for completeness — a missing temperature hides a SIRS criterion and a sepsis screen.
 5. Delirium is a medical emergency; establish baseline cognition with collateral history. Anticholinergics such as oxybutynin are Beers-list drugs that precipitate delirium.
-6. Low-risk penicillin allergy labels (remote childhood hives) rarely preclude cephalosporins or carbapenems (cross-reactivity < 1%).
+6. Low-risk penicillin allergy labels (remote childhood hives) rarely preclude cephalosporins or carbapenems. In proven penicillin allergy, cross-reactivity is about 16% with aminocephalosporins such as cephalexin, 2% with cephalosporins of dissimilar side chain and < 1% with carbapenems.
 
 ## References
 
-1. Evans L, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2021. Crit Care Med. 2021;49:e1063–e1143.
+1. Prescott HC, et al. Surviving Sepsis Campaign: international guidelines for management of sepsis and septic shock 2026. Crit Care Med. 2026;54:725–812.
 2. Singer M, et al. The Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3). JAMA. 2016;315:801–810.
 3. Harris PNA, et al. Effect of piperacillin-tazobactam vs meropenem on 30-day mortality in E. coli or K. pneumoniae bloodstream infection and ceftriaxone resistance (MERINO). JAMA. 2018;320:984–994.
 4. American Geriatrics Society 2023 Beers Criteria Update Expert Panel. J Am Geriatr Soc. 2023;71:2052–2081.

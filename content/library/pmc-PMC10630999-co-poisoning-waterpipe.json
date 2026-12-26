@@ -55,7 +55,7 @@
     "Pulse oximetry counts carboxyhemoglobin as oxyhemoglobin and the PaO2 stays normal; measure COHb by arterial or venous co-oximetry. The 2017 ACEP clinical policy advises against diagnosing CO toxicity with noninvasive pulse CO-oximetry.",
     "Give 100% oxygen as soon as CO poisoning is suspected: the COHb half-life falls from about 5 h on room air to roughly 1–1.5 h on 100% oxygen, and further under hyperbaric conditions.",
     "COHb correlates poorly with symptoms and outcome, especially after a delay or oxygen therapy; a falling level does not mean the patient was never at risk.",
-    "Hyperbaric oxygen is usually considered after loss of consciousness, with neurological deficits, cardiovascular involvement, severe acidosis, COHb above about 25% or pregnancy; ACEP recommends HBO2 or high-flow normobaric oxygen, since HBO2's long-term superiority is uncertain."
+    "Hyperbaric oxygen is usually considered after loss of consciousness, with neurological deficits, cardiovascular involvement, severe acidosis, COHb above about 25% or pregnancy; the 2025 ACEP policy says only that selected symptomatic patients may benefit, depending on severity and availability (Level C), since HBO2's long-term superiority is uncertain."
   ],
   "questions": [
     {
@@ -88,7 +88,7 @@
         "Observation on room air with a repeat ECG in 6 hours"
       ],
       "answer": 1,
-      "explanation": "Give 100% oxygen immediately to shorten the COHb half-life. Transient loss of consciousness and COHb above 25% are commonly used criteria for hyperbaric oxygen; the 2017 ACEP clinical policy recommends HBO2 or high-flow normobaric oxygen, noting uncertainty about HBO2's long-term benefit. He received three sessions, as the German guideline cited by the authors suggests."
+      "explanation": "Give 100% oxygen immediately to shorten the COHb half-life. Transient loss of consciousness and COHb above 25% are commonly used criteria for hyperbaric oxygen; the 2025 ACEP clinical policy says selected symptomatic patients may benefit from HBO2, depending on severity and availability (Level C), as its long-term benefit is uncertain. He received three sessions, as the German guideline cited by the authors suggests."
     },
     {
       "kind": "interpretation",

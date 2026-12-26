@@ -189,7 +189,7 @@ export function createTranslator(...dictionaries: Dictionary[]): Translator {
 }
 
 /** keys that hold ids, codes and other values the client compares or sends back */
-const VERBATIM = /^(id|kind|type|status|code|codes|tone|flag|flags|priority|decision|sex|state|location|bed|spriteId|npcId|pid|.*Id|.*Ids|.*Key|url|clip|clips|voice|model|provider|category|difficulty|driver|emotion|units)$/;
+const VERBATIM = /^(id|kind|type|status|code|codes|tone|flag|flags|priority|decision|sex|state|location|bed|spriteId|npcId|pid|.*Id|.*Ids|.*Key|url|clip|clips|voice|model|provider|category|difficulty|driver|emotion|units|.*[dD]ispositions)$/;
 
 /** A copy of a message with every readable string translated; ids and codes are left alone. */
 export function translateMessage<T>(value: T, tr: Translator, key = ''): T {

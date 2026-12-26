@@ -30,11 +30,23 @@ const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const lowerFirst = (s: string) => (s.length > 1 && s[1] === s[1].toUpperCase() && LETTER.test(s[1]) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 /** words that show a capture is running English text and not a name, a number or a label */
 const RUNNING = /\b(the|a|an|is|are|was|were|and|or|to|of|for|with|that|this|you|your|it|in|on|at|i|my)\b/i;
-const SEPARATORS = [' · ', ' — ', ' | ', '; ', ', ', ': '];
+const SEPARATORS = [' · ', ' / ', ' — ', ' | ', '; ', ', ', ': '];
+
+/** where the note at the end of "Acute appendicitis (K35.80)" starts, with its space (-1: there is none); a note may hold brackets */
+function noteStart(s: string): number {
+  if (!s.endsWith(')')) return -1;
+  let open = 0;
+  for (let i = s.length - 1; i > 0; i--) {
+    if (s[i] === ')') open++;
+    else if (s[i] === '(' && --open === 0) return s[i - 1] === ' ' ? i - 1 : -1;
+  }
+  return -1;
+}
 
 export function createTranslator(...dictionaries: Dictionary[]): Translator {
   const exact = new Map<string, string>();
   const folded = new Map<string, string>();
+  const fromCaps = new Set<string>();
   const templates: Template[] = [];
   for (const dict of dictionaries) {
     for (const [en, to] of Object.entries(dict)) {
@@ -52,11 +64,19 @@ export function createTranslator(...dictionaries: Dictionary[]): Translator {
         exact.set(en, to);
         // a word that is only known in capitals (LISINOPRIL on a drug label) is an ordinary word too
         const caps = en.length > 5 && en === en.toUpperCase() && to === to.toUpperCase();
-        if (!folded.has(en.toLowerCase())) folded.set(en.toLowerCase(), caps ? to.toLowerCase() : to);
+        const low = en.toLowerCase();
+        // "Patient" says more about "patient" than the heading "PATIENT" does
+        if (!folded.has(low) || (fromCaps.has(low) && !caps)) {
+          folded.set(low, caps ? to.toLowerCase() : to);
+          if (caps) fromCaps.add(low);
+          else fromCaps.delete(low);
+        }
       }
     }
   }
-  templates.sort((a, b) => b.weight - a.weight);
+  // the most specific first; between equals, the one that also knows the punctuation
+  const fixed = (t: Template) => t.parts.join('').length;
+  templates.sort((a, b) => b.weight - a.weight || fixed(b) - fixed(a));
   // most strings share no text with most templates: try only those whose first words could match
   const byStart = new Map<string, Template[]>();
   const open: Template[] = [];
@@ -80,7 +100,7 @@ export function createTranslator(...dictionaries: Dictionary[]): Translator {
   }
 
   function byTemplate(s: string, depth: number): string | undefined {
-    const candidates = [...(byStart.get(s.slice(0, 2)) ?? []), ...open].sort((a, b) => b.weight - a.weight);
+    const candidates = [...(byStart.get(s.slice(0, 2)) ?? []), ...open].sort((a, b) => b.weight - a.weight || fixed(b) - fixed(a));
     for (const t of candidates) {
       const m = t.re.exec(s);
       if (!m) continue;
@@ -91,19 +111,38 @@ export function createTranslator(...dictionaries: Dictionary[]): Translator {
     return undefined;
   }
 
+  /** put a label that holds the separator itself back together: "ECG", "XR ankle", "3 views" → "ECG", "XR ankle, 3 views" */
+  function join(pieces: string[], sep: string): string[] {
+    for (let i = 0; i < pieces.length - 1; i++) {
+      for (let n = Math.min(pieces.length, i + 4); n > i + 1; n--) {
+        const label = pieces.slice(i, n).join(sep);
+        if (n - i === pieces.length || lookup(label) === undefined) continue;
+        pieces.splice(i, n - i, label);
+        break;
+      }
+    }
+    return pieces;
+  }
+
   /** several known sentences or labels put together by the game */
   function byPieces(s: string, depth: number): string | undefined {
     // a label with a code or a note behind it: "Acute appendicitis (K35.80)"
-    const noted = /^(.*\S) (\((.+)\))$/.exec(s);
-    if (noted && !noted[3].includes('(')) {
-      const head = run(noted[1], depth + 1);
-      if (head !== noted[1]) return `${head} (${run(noted[3], depth + 1)})`;
+    const note = noteStart(s);
+    if (note > 0 && lookup(join(s.split(', '), ', ').at(-1)!) === undefined) {
+      const label = s.slice(0, note);
+      const head = run(label, depth + 1);
+      if (head !== label) return `${head} (${run(s.slice(note + 2, -1), depth + 1)})`;
     }
     const ends = [...s.matchAll(/[.!?…]["”)]?\s+/g)].map((m) => m.index + m[0].length);
     for (const at of ends.reverse()) {
       const head = s.slice(0, at).trimEnd();
       const first = lookup(head) ?? byTemplate(head, depth + 1);
       if (first !== undefined) return `${first} ${run(s.slice(at), depth + 1)}`;
+    }
+    // an unknown start (its words belong to the other dictionary) with a known end
+    for (const at of ends) {
+      const last = lookup(s.slice(at)) ?? byTemplate(s.slice(at), depth + 1);
+      if (last !== undefined) return `${s.slice(0, at).trimEnd()} ${last}`;
     }
     // "Blood pressure in both arms: <finding>": the label may be the other dictionary's
     const colon = s.indexOf(': ');
@@ -115,6 +154,7 @@ export function createTranslator(...dictionaries: Dictionary[]): Translator {
     for (const sep of SEPARATORS) {
       if (!s.includes(sep)) continue;
       const pieces = s.split(sep);
+      join(pieces, sep);
       const out = pieces.map((p) => run(p, depth + 1));
       if (out.some((p, i) => p !== pieces[i])) {
         // commas, colons and dashes are ordinary punctuation too: then every piece must be known
@@ -132,13 +172,14 @@ export function createTranslator(...dictionaries: Dictionary[]): Translator {
     const lead = /^\s*/.exec(text)![0];
     const tail = /\s*$/.exec(text)![0];
     const s = text.trim().replace(/\s+/g, ' ');
-    const to = lookup(s) ?? byTemplate(s, depth) ?? byPieces(s, depth);
-    let out = to === undefined ? text : lead + to + tail;
+    let to = lookup(s) ?? byTemplate(s, depth);
     if (to === undefined) {
       // an icon or a bullet before the words: "📍 Nurses' station", "— given at +5 min"
-      const mark = /^[^\p{L}\p{N}]+/u.exec(text)?.[0];
-      if (mark?.trim()) out = mark + run(text.slice(mark.length), depth + 1);
+      const mark = /^[^\p{L}\p{N}]+/u.exec(s)?.[0];
+      const rest = mark?.trim() ? run(s.slice(mark.length), depth + 1) : '';
+      to = mark?.trim() && rest !== s.slice(mark.length) ? mark + rest : byPieces(s, depth);
     }
+    const out = to === undefined ? text : lead + to + tail;
     if (cache.size >= CACHE_MAX) cache.clear();
     cache.set(text, out);
     return out;

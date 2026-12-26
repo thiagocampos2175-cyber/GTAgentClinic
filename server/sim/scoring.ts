@@ -5,7 +5,7 @@
 import type { Rule } from '../../content/types';
 import { authorLabel, reviewLabel } from '../../content/cases/provenance';
 import { ORDERS } from '../../shared/catalog';
-import { dischargeStatus, type CaseDebrief, type Debrief, type Dispo, type ScoreItem } from '../../shared/types';
+import { DISPO_LABELS, dischargeStatus, type CaseDebrief, type Debrief, type Dispo, type ScoreItem } from '../../shared/types';
 import { escalationRecords } from './escalation';
 import { englishCues } from '../../shared/i18n/cues';
 import type { Lang } from '../../shared/i18n/translate';
@@ -176,7 +176,7 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
       dispoCorrect = false;
     } else dispoCorrect = false;
   }
-  items.push({ kind: 'dispo', id: 'disposition', label: `Disposition (best: ${best.join(' / ')})`, points: dispoPts, max: sc.dispoPoints, ok: dispoCorrect === true, detail: dispo ? `You chose: ${dispo}` : 'No disposition — still in the ED at end of shift' });
+  items.push({ kind: 'dispo', id: 'disposition', label: `Disposition (best: ${best.map((d) => DISPO_LABELS[d]).join(' / ')})`, points: dispoPts, max: sc.dispoPoints, ok: dispoCorrect === true, detail: dispo ? `You chose: ${DISPO_LABELS[dispo]}` : 'No disposition — still in the ED at end of shift' });
 
   // history (key facts, deduplicated by label across patient/family/phone sources)
   const keyFacts = new Map<string, { elicited: boolean; source: string }>();
@@ -234,7 +234,7 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
   const timeline = log
     .filter((e) => e.pid === p.id && ['order', 'given', 'consult_accept', 'dispo', 'ecg_signed', 'safety', 'flag', 'escalate'].includes(e.kind))
     .slice(0, 40)
-    .map((e) => ({ t: e.t, text: describe(e) }));
+    .map((e) => ({ t: e.t, text: describe(e, s) }));
 
   const origin = c.provenance;
   return {
@@ -263,22 +263,39 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
   };
 }
 
-function describe(e: LogEntry): string {
+/** what the simulation's flags mean, for the debrief's timeline */
+const FLAG_LABELS: Record<string, string> = {
+  benzo_delirium: 'delirium worse after a benzodiazepine',
+  beta_blocker_brady: 'bradycardia after a beta-blocker',
+  ccb_brady: 'bradycardia after a calcium-channel blocker',
+  foley: 'urinary catheter placed',
+  gp_records: 'GP records received',
+  lwbs: 'left without being seen',
+  mri_denied: 'insurer denied the MRI',
+  nitrate_rv: 'blood pressure fell after a nitrate',
+  nsvt: 'non-sustained ventricular tachycardia',
+  pcn_reaction: 'reaction to a penicillin',
+  perforation: 'appendix perforated',
+  septic_shock: 'septic shock',
+  vf_arrest: 'ventricular fibrillation arrest',
+};
+
+function describe(e: LogEntry, s: GameSession): string {
   switch (e.kind) {
     case 'order':
       return `Ordered ${ORDERS[e.code!]?.name ?? e.code}${e.text && e.text !== 'You' ? ` (${e.text})` : ''}`;
     case 'given':
       return `${e.byError ? '⚠ ' : ''}Given: ${ORDERS[e.code!]?.name ?? e.code}${e.volumeMl ? ` ${e.volumeMl} mL` : ''}${e.byError ? ' (staff error)' : ''}`;
     case 'consult_accept':
-      return `Consult accepted (${e.contactId})`;
+      return `Consult accepted (${s.scenario.internalContacts.find((c) => c.contact.id === e.contactId)?.contact.name ?? e.contactId})`;
     case 'dispo':
-      return `Disposition: ${e.decision}`;
+      return `Disposition: ${DISPO_LABELS[e.decision as Dispo] ?? e.decision}`;
     case 'ecg_signed':
       return `ECG signed${e.correct ? ' — correct read' : ''}`;
     case 'safety':
       return e.caught ? 'Safety catch ✓' : 'Safety event reached patient ✗';
     case 'flag':
-      return `Event: ${e.flag}`;
+      return `Event: ${FLAG_LABELS[e.flag!] ?? e.flag!.replaceAll('_', ' ')}`;
     case 'escalate':
       return `Escalated to the attending (${e.decision === 'call' ? 'phone' : 'bedside'})${e.text ? `: ${e.text}` : ''}`;
     default:

@@ -81,6 +81,7 @@ export function Debrief() {
 
         {observed && (
           <section className="db-safety">
+            {view.driver?.endReason && <p><b>Shift ended at {clockAt(view.clockStart, view.t)}</b> · <span>{view.driver.endReason}</span></p>}
             <h2>The AI resident’s reflection</h2>
             {reflections.length ? reflections.map((r) => <p key={r.id} style={{ whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>{r.text}</p>) : <p className="dim">No reflection yet: it appears in the feed when the AI doctor sends it.</p>}
             <p className="dim">

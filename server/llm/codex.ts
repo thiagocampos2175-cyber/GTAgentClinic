@@ -19,6 +19,15 @@ export function codexCommand(env: NodeJS.ProcessEnv = process.env, platform: Nod
   return { cmd: process.execPath, pre: [override || createRequire(import.meta.url).resolve('@openai/codex/bin/codex.js')] };
 }
 
+/**
+ * A character only talks: leave out what Codex adds to every request for coding work (sub-agents,
+ * questions to the user, the player's skills, sandbox notes). About a third less prompt per line.
+ */
+const NPC_ONLY = {
+  include_permissions_instructions: false, include_collaboration_mode_instructions: false, include_environment_context: false,
+  skills: { include_instructions: false }, agents: { enabled: false }, tools: { experimental_request_user_input: { enabled: false } },
+};
+
 /** No personal configuration, shell, browsing, plugins, skills, or project instructions. */
 export function gameCodexOptions(instructions: string, mcpServers: Record<string, unknown> = {}, platform: NodeJS.Platform = process.platform): CodexOptions {
   const env: Record<string, string> = {};
@@ -29,12 +38,14 @@ export function gameCodexOptions(instructions: string, mcpServers: Record<string
   // which on Windows rules out a script: there it starts Node, and Node loads the launcher first (--import).
   const launcher = new URL('../../scripts/codex-game.mjs', import.meta.url);
   if (platform === 'win32') Object.assign(env, { NODE_OPTIONS: `--import=${launcher.href}`, AGENTCLINIC_CODEX_PRELOAD: '1' });
+  const tools = Object.keys(mcpServers).length > 0;
   return {
     codexPathOverride: platform === 'win32' ? process.execPath : fileURLToPath(launcher), env,
     config: {
       model_provider: 'openai', developer_instructions: instructions,
       project_doc_max_bytes: 0, web_search: 'disabled',
-      features: { shell_tool: false, unified_exec: false, apply_patch_freeform: false, js_repl: false, collab: false, multi_agent: false, skills: false, plugins: false, connectors: false, hooks: false, codex_hooks: false, plugin_hooks: false },
+      features: { shell_tool: false, unified_exec: false, apply_patch_freeform: false, js_repl: false, collab: false, multi_agent: false, skills: false, plugins: false, connectors: false, hooks: false, codex_hooks: false, plugin_hooks: false, ...(tools ? {} : { goals: false, sleep_tool: false, code_mode_host: false, view_image: false, image_generation: false, tool_suggest: false }) },
+      ...(tools ? {} : NPC_ONLY),
     },
     configOverrides: [`mcp_servers=${toml(mcpServers)}`],
   };

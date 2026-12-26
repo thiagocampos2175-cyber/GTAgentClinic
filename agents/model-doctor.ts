@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CODEX_DOCTOR_MODEL } from '../shared/llm';
+import { CODEX_DOCTOR_MODEL, DOCTOR_ERROR } from '../shared/llm';
 import { gameCodexOptions, codexUsage } from '../server/llm/codex';
 import { VllmClient, vllmUsage, type VllmMessage } from '../server/llm/vllm';
 import type { LlmCallUsage } from '../server/llm/provider';
@@ -53,27 +53,43 @@ async function report(u?: LlmCallUsage, final = false) {
 async function codexDoctor() {
   // Starting this physician authorizes actions in its prepared simulation only.
   const sdk = new Codex(gameCodexOptions(instructions, { agentclinic: { command: process.execPath, args: mcpArgs, cwd: root, env: mcpEnv, required: true, tool_timeout_sec: 120, default_tools_approval_mode: 'approve' } }));
-  const thread = sdk.startThread({ model, workingDirectory: cwd, skipGitRepoCheck: true, sandboxMode: 'read-only', approvalPolicy: 'never', webSearchMode: 'disabled', modelReasoningEffort: 'medium' });
-  const start = Date.now();
-  const run = await thread.runStreamed('Join the prepared shift with start_shift, play it to completion, then call end_shift.', { signal: abort.signal });
+  const options = { model, workingDirectory: cwd, skipGitRepoCheck: true, sandboxMode: 'read-only', approvalPolicy: 'never', webSearchMode: 'disabled', modelReasoningEffort: 'medium' } as const;
+  const said: string[] = [];
   let actions = 0;
-  for await (const event of run.events) {
-    if (event.type === 'item.completed') {
-      const item = event.item;
-      if (item.type === 'agent_message') { narrator.say(ended ? 'reflection' : 'thought', item.text); console.log(item.text); }
-      if (item.type === 'mcp_tool_call') {
-        if (item.server !== 'agentclinic') throw new Error('Unexpected MCP server.');
-        console.log(`→ ${item.tool}`);
-        if (item.tool === 'end_shift' && item.status === 'completed') ended = true;
-        if (++actions >= maxTurns && !ended) { abort.abort(); throw new Error('AI physician reached its action limit.'); }
+  let idle = 0;
+  let prompt = 'Join the prepared shift with start_shift, play it to completion, then call end_shift.';
+  // Codex may close its turn with a message while patients still wait. That is a pause, not the end of
+  // the shift: go on. Its threads aren't saved (--ephemeral), so each round is a new thread with a handover.
+  while (!ended) {
+    const before = actions;
+    const start = Date.now();
+    const run = await sdk.startThread(options).runStreamed(prompt, { signal: abort.signal });
+    let problem: string | undefined;
+    let completed = false;
+    for await (const event of run.events) {
+      if (event.type === 'item.completed') {
+        const item = event.item;
+        if (item.type === 'agent_message') { said.push(item.text); narrator.say(ended ? 'reflection' : 'thought', item.text); console.log(item.text); }
+        if (item.type === 'mcp_tool_call') {
+          if (item.server !== 'agentclinic') throw new Error('Unexpected MCP server.');
+          console.log(`→ ${item.tool}`);
+          if (item.tool === 'end_shift' && item.status === 'completed') ended = true;
+          if (++actions >= maxTurns && !ended) { abort.abort(); throw new Error('AI physician reached its action limit.'); }
+        }
+        if (item.type === 'command_execution' || item.type === 'file_change' || item.type === 'web_search') { abort.abort(); throw new Error('Unexpected non-hospital tool.'); }
       }
-      if (item.type === 'command_execution' || item.type === 'file_change' || item.type === 'web_search') { abort.abort(); throw new Error('Unexpected non-hospital tool.'); }
+      if (event.type === 'turn.completed') { completed = true; await report(codexUsage(model, event.usage, Date.now() - start)); }
+      if (event.type === 'turn.failed') throw new Error(event.error.message);
+      // (also sent while Codex reconnects by itself: only fatal if the turn never completes)
+      if (event.type === 'error') { problem = event.message; console.warn(event.message); }
     }
-    if (event.type === 'turn.completed') await report(codexUsage(model, event.usage, Date.now() - start));
-    if (event.type === 'turn.failed') throw new Error(event.error.message);
-    if (event.type === 'error') throw new Error(event.message);
+    if (ended) return;
+    if (!completed) throw new Error(problem ?? 'Codex closed without finishing its turn.');
+    idle = actions === before ? idle + 1 : 0;
+    if (idle >= 2) throw new Error('Codex stopped using the hospital tools before the shift was over.');
+    console.log('Codex paused before the end of the shift: continuing.');
+    prompt = `You are partway through this shift and patients may still be waiting. Call start_shift to rejoin it: it goes on from where it is. Check the board and the charts, continue the care, record a diagnosis and a disposition for every patient, and call end_shift only when all have both or the shift is over.\n\nYour own last notes:\n${said.slice(-8).join('\n').slice(-4000)}`;
   }
-  if (!ended) throw new Error('Codex returned before it completed the shift.');
 }
 
 async function localDoctor() {
@@ -120,7 +136,9 @@ try {
   console.log(`${source} physician (${model}) is joining ${session}.`);
   if (source === 'codex') await codexDoctor(); else await localDoctor();
 } catch (error) {
-  console.error(abort.signal.aborted ? 'AI physician stopped.' : (error as Error).message);
+  // (an abort of our own, such as the action limit, has a reason worth showing)
+  const message = (error as Error).message;
+  console.error(`${DOCTOR_ERROR}${abort.signal.aborted && /abort/i.test(message) ? 'AI physician stopped.' : message}`);
   process.exitCode = 1;
 } finally {
   clearTimeout(timeout);

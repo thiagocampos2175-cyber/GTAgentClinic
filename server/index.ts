@@ -30,7 +30,7 @@ import { caseTextInSpanish } from './i18n';
 import { type EmbodiedRun, ObserveManager, readJsonCapped, readRunFile } from './observe';
 import { createGuard, flagValues, splitList } from './security';
 import { catalogText, contactsText, observationText } from './sim/agentText';
-import { attachAiDoctor, feedFromEvent, isAgentSession, narrationEntries, narrationRequest, paced, recordAction, setPace, systemNote, takeFeedDirty, type AgentDriver } from './sim/aiDoctor';
+import { driverView, attachAiDoctor, feedFromEvent, isAgentSession, narrationEntries, narrationRequest, paced, recordAction, setPace, systemNote, takeFeedDirty, type AgentDriver } from './sim/aiDoctor';
 import { debrief } from './sim/scoring';
 import { SaveSlots, validOwner } from './saveSlots';
 import { ShiftJournal } from './sim/shiftJournal';
@@ -225,7 +225,7 @@ function finish(run: Run) {
     mkdirSync(DATA, { recursive: true });
     writeFileSync(
       path.join(DATA, `${s.id}.json`),
-      JSON.stringify({ version: VERSION, map: s.scenario.id, seed: s.seed, player: s.playerName, mode: s.mode, ...(run.embodied ? { controlMode: 'embodied', observations: run.embodied.observations, doctor: { source: run.embodied.source, model: run.embodied.model, maxTurns: run.embodied.maxTurns, initialCamera: run.embodied.camera } } : isAgentSession(s) ? { controlMode: 'clinical' } : {}), llm: s.brain.status.provider, createdAt: new Date(s.createdAt).toISOString(), actions: run.actions, log: s.log, debrief: d, usage: usage.sessionSnapshot(s.id, s.brain.status.provider), ...(isAgentSession(s) ? { narration: narrationEntries(s) } : {}) }, null, 1),
+      JSON.stringify({ version: VERSION, map: s.scenario.id, seed: s.seed, player: s.playerName, mode: s.mode, ...(run.embodied ? { controlMode: 'embodied', observations: run.embodied.observations, doctor: { source: run.embodied.source, model: run.embodied.model, maxTurns: run.embodied.maxTurns, initialCamera: run.embodied.camera } } : isAgentSession(s) ? { controlMode: 'clinical' } : {}), llm: s.brain.status.provider, createdAt: new Date(s.createdAt).toISOString(), actions: run.actions, log: s.log, ...(isAgentSession(s) ? { endReason: driverView(s).endReason } : {}), debrief: d, usage: usage.sessionSnapshot(s.id, s.brain.status.provider), ...(isAgentSession(s) ? { narration: narrationEntries(s) } : {}) }, null, 1),
     );
     takeFeedDirty(s);
   } catch (e) {

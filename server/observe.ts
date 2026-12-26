@@ -26,7 +26,7 @@ import type http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { childEnv } from './llm/provider';
-import { CODEX_DOCTOR_MODEL, modelName, parseNpcSelection, vllmUrl, type NpcSelection } from '../shared/llm';
+import { CODEX_DOCTOR_MODEL, DOCTOR_ERROR, modelName, parseNpcSelection, vllmUrl, type NpcSelection } from '../shared/llm';
 import { codexReady } from './llm/selection';
 import { VllmClient } from './llm/vllm';
 import type { HttpReply } from './sim/aiDoctor';
@@ -394,9 +394,9 @@ export class ObserveManager {
     if (!l.stopRequested) {
       l.status.state = code === 0 && !error ? 'finished' : 'failed';
       if (error) l.status.error = error;
-      else if (code !== 0) l.status.error = l.status.tail.slice(-3).join(' · ') || `exit code ${code}`;
+      else if (code !== 0) l.status.error = l.status.tail.findLast((x) => x.startsWith(DOCTOR_ERROR))?.slice(DOCTOR_ERROR.length) || l.status.tail.slice(-3).join(' · ') || `exit code ${code}`;
       if (l.status.state === 'failed') this.hooks.note(sid, `The AI doctor stopped unexpectedly (${l.status.error}).`, 'bad');
-      this.hooks.endSession(sid, 'The AI doctor went off shift');
+      this.hooks.endSession(sid, l.status.state === 'failed' ? `The AI doctor stopped early: ${l.status.error}` : 'The AI doctor went off shift');
     }
     // stragglers in the group (an MCP server whose parent is gone)
     if (l.child?.pid) killGroup(l.child, 'SIGTERM');

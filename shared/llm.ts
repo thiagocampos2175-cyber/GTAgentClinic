@@ -12,6 +12,8 @@ export const GEMINI_NPC_MODEL = 'gemini-3.8-flash';
 
 export const CODEX_NPC_MODEL = 'gpt-6-luna';
 export const CODEX_DOCTOR_MODEL = CODEX_NPC_MODEL;
+/** marks the line in an AI doctor's output that says why it stopped (agents/model-doctor.ts → server/observe.ts) */
+export const DOCTOR_ERROR = 'AI doctor error: ';
 export const CODEX_MODELS = [
   { id: CODEX_NPC_MODEL, label: 'Luna — fast' },
   { id: 'gpt-6.1-sol', label: 'Sol — balanced' },

@@ -1095,6 +1095,8 @@ export interface DriverView {
   model?: string;
   /** launched from the menu (POST /api/observe): the server owns the process and can stop it */
   observe?: boolean;
+  /** once the shift is over: what ended it */
+  endReason?: string;
   /** real-time pause between the agent's actions so watchers can follow (seconds, 0 = none) */
   paceSec?: number;
 }

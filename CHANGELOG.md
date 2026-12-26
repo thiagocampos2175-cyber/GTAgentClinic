@@ -13,6 +13,8 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 
 ### Changed
 
+- A Codex AI doctor no longer goes off shift when Codex pauses or reconnects: it goes on until the shift is over. The debrief says what ended an AI doctor's shift, such as a used-up plan limit.
+- Characters on Codex send about 40% less prompt text per line: Codex's coding extras (sub-agents, skills, sandbox notes) are left out.
 - Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
 - In Spanish, characters use the browser's voices instead of the recorded English ones.
 

@@ -294,6 +294,8 @@ export class GameSession {
   gloved = false;
   ended = false;
   endedAt?: number;
+  /** what ended it, in words (shown in the debrief of an AI doctor's shift) */
+  endReason?: string;
   private timers: { t: number; seq: number; fn: () => void }[] = [];
   /** Patients physically on their way out, with the game seconds per real second used for their ETA. */
   private homeExits = new Map<PatientState, number>();
@@ -1955,6 +1957,7 @@ export class GameSession {
     if (this.ended) return;
     this.ended = true;
     this.endedAt = this.t;
+    this.endReason = reason;
     for (const s of this.safety) if (s.status === 'pending' || s.status === 'active') s.status = s.status === 'active' ? 'missed' : 'na';
     this.emit({ kind: 'toast', text: `${reason} — preparing your debrief…`, tone: 'info' });
     this.emit({ kind: 'ended' });

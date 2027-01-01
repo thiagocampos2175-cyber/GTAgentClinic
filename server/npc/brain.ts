@@ -9,6 +9,7 @@ import type { Conversation } from '../sim/session';
 import { usage as processLedger, type UsageLedger } from '../usage';
 import { englishCues } from '../../shared/i18n/cues';
 import { englishTopics } from '../../shared/i18n/topics';
+import { leakedDiagnosis } from './leaks';
 import { offlineReply, type OfflineCtx } from './offline';
 import { EMOTIONS, type NpcSpec } from './prompts';
 
@@ -47,7 +48,8 @@ export class NpcBrain {
   degraded = 0;
 
   constructor(
-    readonly provider: LlmProvider | null,
+    /** (the practice page switches it while a shift runs: web/engine/host.ts) */
+    public provider: LlmProvider | null,
     /** where this brain's token usage is recorded (the process-wide ledger by default) */
     readonly ledger: UsageLedger = processLedger,
   ) {}
@@ -86,6 +88,11 @@ export class NpcBrain {
         this.record(spec, conv, res.usage);
         this.ledger.setPlan(res.plan);
         reply = this.validate(spec, res.json, res.text);
+        const leak = reply && spec.hidden && leakedDiagnosis(reply.say, spec.hidden, [...conv.history.map((h) => h.content), message].join('\n'));
+        if (leak) {
+          console.warn(`[npc] ${spec.name} named the diagnosis: using a scripted reply`);
+          reply = null;
+        }
         if (reply) {
           reply.source = 'llm';
           reply.latencyMs = res.latencyMs;

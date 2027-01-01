@@ -12,6 +12,7 @@ import type { Conversation, GameSession, PatientState } from '../sim/session';
 import type { NpcAction, NpcReply } from './brain';
 import type { Lang } from '../../shared/i18n/translate';
 import type { OfflineCtx } from './offline';
+import { hiddenDiagnoses } from './leaks';
 import { familySpec, patientSpec, phoneSpec, staffSpec, type NpcSpec } from './prompts';
 import { isSmallTalk, smallTalk } from './smalltalk';
 
@@ -182,6 +183,9 @@ function phoneSituation(s: GameSession, pc: PhoneContactDef, pid?: string): stri
 
 // ───────────────────────────── shared helpers ─────────────────────────────
 
+/** what the attending's brief tells her and she may not say first */
+const boardDiagnoses = (s: GameSession) => s.presentPatients().flatMap((p) => hiddenDiagnoses(p.c));
+
 function bedsCtx(s: GameSession) {
   return s.presentPatients().map((p) => ({ bed: p.bed, label: p.bedLabel, lastName: p.c.patient.lastName }));
 }
@@ -291,11 +295,11 @@ export async function talk(s: GameSession, npcId: string, text: string, topic?: 
         .presentPatients()
         .map((p) => `- ${p.c.patient.lastName} (${p.bedLabel}): ${p.c.truth.diagnosis.label}. Key pitfalls: ${p.c.teaching.slice(0, 2).join(' ')}`)
         .join('\n');
-      spec = cachedSpec(s, npcId, () => staffSpec(`${s.id}:${npcId}`, st.def, s.scenario, brief || '- (no patients yet)'));
+      spec = cachedSpec(s, npcId, () => staffSpec(`${s.id}:${npcId}`, st.def, s.scenario, brief || '- (no patients yet)', boardDiagnoses(s)));
       // attending brief must reflect patients present → refresh spec when the board changes
       if (st.def.role === 'attending' && !spec.system.includes(brief || '- (no patients yet)')) {
         specCache.get(s)!.delete(npcId);
-        spec = cachedSpec(s, npcId, () => staffSpec(`${s.id}:${npcId}:${s.presentPatients().length}`, st.def, s.scenario, brief || '- (no patients yet)'));
+        spec = cachedSpec(s, npcId, () => staffSpec(`${s.id}:${npcId}:${s.presentPatients().length}`, st.def, s.scenario, brief || '- (no patients yet)', boardDiagnoses(s)));
       }
       situation = staffSituation(s, npcId);
       fallbackPatient = s.presentPatients().find((p) => p.bed === s.playerLocation) ?? s.presentPatients().find((p) => p.bed === st.location);
@@ -492,10 +496,10 @@ async function attendingCall(s: GameSession, text: string): Promise<ActionResult
     return { ok: true, text: esc.opener };
   }
   const brief = s.presentPatients().map((p) => `- ${p.c.patient.lastName} (${p.bedLabel}): ${p.c.truth.diagnosis.label}. Key pitfalls: ${p.c.teaching.slice(0, 2).join(' ')}`).join('\n') || '- (no patients yet)';
-  let spec = cachedSpec(s, key, () => staffSpec(`${s.id}:${key}`, st.def, s.scenario, brief));
+  let spec = cachedSpec(s, key, () => staffSpec(`${s.id}:${key}`, st.def, s.scenario, brief, boardDiagnoses(s)));
   if (!spec.system.includes(brief)) {
     specCache.get(s)!.delete(key);
-    spec = cachedSpec(s, key, () => staffSpec(`${s.id}:${key}:${s.presentPatients().length}`, st.def, s.scenario, brief));
+    spec = cachedSpec(s, key, () => staffSpec(`${s.id}:${key}:${s.presentPatients().length}`, st.def, s.scenario, brief, boardDiagnoses(s)));
   }
   const situation = staffSituation(s, st.def.id).replace(/\]$/, ' You are on the PHONE with the resident: you cannot see or examine the patient yourself.]');
   conv.lines.push(line(s, 'player', 'You', text));

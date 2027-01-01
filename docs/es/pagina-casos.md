@@ -29,19 +29,32 @@ Abra `http://127.0.0.1:7320`. Para cerrarla, presione Control + C. Puede estar a
 - **Reflexión:** tres preguntas antes de la nota. No suma ni resta puntos.
 - **Su ruta y las acciones clave:** qué hizo, a qué minuto y cuál era la meta.
 
+## Personajes con IA (opcional)
+
+Sin IA, los personajes siguen un guion y todo es gratis. Con una IA puede preguntar con sus palabras:
+
+1. En la pantalla de inicio, abra **Personajes con IA**.
+2. Elija Gemini, OpenAI o Claude y pegue su clave de API. El uso se carga a su cuenta.
+3. Pulse **Conectar**. Si la IA falla durante un caso, responde el guion y el indicador de arriba lo avisa.
+
+- **La clave** está solo en la memoria de la pestaña: se borra al cerrarla o recargarla. No entra en las partidas guardadas. Pasa por el servidor de la página (en su Mac, su propia computadora) hacia el proveedor, sin guardarse ni registrarse.
+- **Privacidad:** lo que escribe llega al proveedor. No escriba datos de pacientes reales. En el nivel gratuito, Google puede usar la conversación para mejorar sus productos.
+- **Lo que la IA no debe hacer:** negar algo que el caso no dice, nombrar el diagnóstico antes que usted o usar términos que el paciente no conocería. Lo del diagnóstico, además, lo comprueba el programa. Aun así, una IA puede equivocarse.
+
+Para comparar las instrucciones anteriores y las actuales con preguntas fijas: `npm run gemini:prueba` (48 respuestas cortas). El resultado queda en `prueba-personajes.md`.
+
 ## Partidas guardadas
 
 Se guardan en este navegador, sin cuenta. Si cierra la página a mitad de un caso, al volver puede continuarlo. Borrar los datos del navegador borra las partidas.
 
 ## Límites actuales
 
-- Los personajes siguen un guion; todavía no usan un modelo de IA.
 - El visor de radiología muestra informes, no imágenes.
 - No están el mundo 3D, la ambulancia, la cafetería ni el médico de IA.
 - Las guías, los fármacos y las unidades son sobre todo de Estados Unidos.
 
 ## Para quien desarrolla
 
-- `web/engine/`: la simulación en un Web Worker. `web/src/`: la página. `web/shims/`: sustitutos de los módulos que solo existen en Node.
+- `web/engine/`: la simulación en un Web Worker. `web/src/`: la página. `web/shims/`: sustitutos de los módulos que solo existen en Node. `web/server/npc.ts`: el paso hacia la IA, lo único que corre en un servidor.
 - `npm run build:web` crea la página estática en `dist/web`; `npm run preview:web` la sirve en el puerto 7321.
 - `npx tsx tests/web-parity-e2e.ts` juega los cinco casos principales en la página y en el servidor del juego y compara la evaluación completa; con `--all`, los 111 en la página y en Node. `npx tsx tests/web-e2e.ts` juega un caso en tamaño de computadora y de celular.

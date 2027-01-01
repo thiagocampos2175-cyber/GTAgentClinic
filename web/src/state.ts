@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { SlotInfo } from '../../shared/saveGame';
 import type { CaseInfo } from '../engine/host';
+import type { AiState } from '../engine/ai';
 import { newStudy, recordDifferential, type CaseRoute, type Hypothesis, type Study, type StudyMode } from '../engine/study';
 import { store } from '../../client/src/store';
 import { toEngine } from './engine';
@@ -12,6 +13,7 @@ interface PageState {
   unfinished: SlotInfo | null;
   study: Study;
   routes: CaseRoute[];
+  ai: AiState;
 }
 
 /** small choices kept in this browser; without storage they last as long as the page */
@@ -32,7 +34,7 @@ export const remember = (key: string, value: string) => {
 
 const MODE = 'casos.modo';
 
-let state: PageState = { mode: remembered(MODE) === 'assess' ? 'assess' : 'learn', cases: new Map(), unfinished: null, study: newStudy('learn'), routes: [] };
+let state: PageState = { mode: remembered(MODE) === 'assess' ? 'assess' : 'learn', cases: new Map(), unfinished: null, study: newStudy('learn'), routes: [], ai: { on: false } };
 const listeners = new Set<() => void>();
 
 export const page = {

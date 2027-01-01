@@ -16,6 +16,8 @@ import { GameSession } from '../../server/sim/session';
 import { ShiftJournal, type ShiftHistory } from '../../server/sim/shiftJournal';
 import { findPracticeCases, mapIds, mapSummaries, practiceId } from '../../server/sim/shiftRoster';
 import { buildChart, buildView } from '../../server/sim/views';
+import { AiFailure, AiProvider, type AiState, type Relay } from './ai';
+import type { AiSource } from '../ai';
 import { caseRoute, hintFor } from './coach';
 import { newStudy, type CaseRoute, type Hint, type HintLevel, type Study, type StudyMode } from './study';
 
@@ -35,7 +37,9 @@ export type HostMsg =
   | { type: 'web_search'; query: string; reqId: string }
   | { type: 'web_autosave'; player: PlayerSave }
   | { type: 'web_continue' }
-  | { type: 'web_discard' };
+  | { type: 'web_discard' }
+  /** characters with AI from now on, or (null) back to the script. The key stays in this object: no save, no log. */
+  | { type: 'web_ai'; ai: { source: AiSource; key: string } | null };
 
 export type HostReply =
   | ServerMsg
@@ -44,6 +48,7 @@ export type HostReply =
   | { type: 'web_hint'; hint: Hint; reqId: string }
   | { type: 'web_hits'; hits: { mapId: string; diagnosis: string }[]; reqId: string }
   | { type: 'web_routes'; routes: CaseRoute[] }
+  | { type: 'web_ai'; state: AiState }
   | { type: 'web_unfinished'; info: SlotInfo | null };
 
 export interface Saved {
@@ -85,7 +90,24 @@ export class EngineHost {
   private spanish = true;
   private brain = new NpcBrain(null);
 
-  constructor(private emit: (msg: HostReply) => void, private saves: SaveStore) {}
+  constructor(private emit: (msg: HostReply) => void, private saves: SaveStore, private relay: Relay = async () => { throw new Error('No relay.'); }) {}
+
+  private aiAsked = 0;
+  private async useAi(ai: { source: AiSource; key: string } | null) {
+    const asked = ++this.aiAsked;
+    const tell = (state: AiState) => asked === this.aiAsked && this.send({ type: 'web_ai', state });
+    this.brain.provider?.dispose();
+    this.brain.provider = null;
+    if (!ai) return tell({ on: false });
+    tell({ on: false, checking: ai.source });
+    const provider = new AiProvider(ai.source, ai.key, this.relay, tell);
+    try {
+      await provider.check();
+      if (asked === this.aiAsked) this.brain.provider = provider;
+    } catch (e) {
+      tell({ on: false, problem: e instanceof AiFailure ? e.problem : 'busy' });
+    }
+  }
 
   /** the game's messages, with the case texts in Spanish as server/index.ts sends them */
   private send(msg: HostReply) {
@@ -233,6 +255,8 @@ export class EngineHost {
         await j.sequence(async () => this.saves.put(AUTOSAVE, this.pack(j, msg.player, 0, j.session.scenario.title)));
         return;
       }
+      case 'web_ai':
+        return void (await this.useAi(msg.ai));
       case 'web_discard':
         await this.saves.delete(AUTOSAVE);
         return this.tellUnfinished();

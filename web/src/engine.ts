@@ -41,6 +41,7 @@ export function connectEngine() {
         case 'web_unfinished': return page.set({ unfinished: msg.info });
         case 'web_study': return page.set({ study: msg.study, unfinished: null, ...(msg.study.reflected ? {} : { routes: [] }) });
         case 'web_routes': return page.set({ routes: msg.routes });
+        case 'web_ai': return page.set({ ai: msg.state });
         case 'web_hint': return answer(msg.reqId, msg.hint);
         case 'web_hits': return answer(msg.reqId, msg.hits);
         default: emit(msg satisfies ServerMsg);

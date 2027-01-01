@@ -8,6 +8,7 @@ import { BedsideTab, EscalatePanel, ExamTab, PlanTab, TalkTab } from '../../clie
 import { MonitorPanel } from '../../client/src/ui/MonitorPanel';
 import { Phone } from '../../client/src/ui/Phone';
 import { Ehr } from '../../client/src/ui/ehr/Ehr';
+import { AiChip } from './Ai';
 import { autosave } from './engine';
 import { Reasoning } from './Reasoning';
 import { usePage } from './state';
@@ -122,6 +123,7 @@ function TopBar({ view }: { view: PlayerView }) {
       <div className="top-clock">
         <span className="mono">{clockAt(view.clockStart, view.t)}</span>
         <span className={`mode-chip ${mode}`}>{mode === 'learn' ? 'Aprendizaje' : 'Evaluación'}</span>
+        <AiChip />
       </div>
       <div className="top-time">
         {mode === 'learn' && (

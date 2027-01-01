@@ -27,8 +27,9 @@ export class AnthropicApiProvider implements LlmProvider {
   private client: Anthropic;
   private model: string;
 
-  constructor(model?: string) {
-    this.client = new Anthropic();
+  /** apiKey: a visitor's own key (the practice page); otherwise the server's credentials */
+  constructor(model?: string, apiKey?: string) {
+    this.client = apiKey ? new Anthropic({ apiKey, baseURL: 'https://api.anthropic.com', maxRetries: 1 }) : new Anthropic();
     this.model = model ?? (process.env.AGENTCLINIC_MODEL && process.env.AGENTCLINIC_MODEL.startsWith('claude-') ? process.env.AGENTCLINIC_MODEL : HAIKU_MODEL);
     this.status = { provider: 'anthropic-api', label: 'Anthropic API (API key)', model: this.model, ok: true, detail: 'NPCs run on the Claude API.' };
   }
@@ -50,6 +51,11 @@ export class AnthropicApiProvider implements LlmProvider {
     let text = '';
     for (const block of res.content) if (block.type === 'text') text += block.text;
     return { json: extractJson(text), text, latencyMs, usage };
+  }
+
+  /** does the key work for this model? No tokens. */
+  async checkModel(): Promise<void> {
+    await this.client.models.retrieve(this.model);
   }
 
   forget() {}

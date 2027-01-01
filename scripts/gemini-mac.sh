@@ -10,6 +10,9 @@ if ! command -v security >/dev/null; then
   exit 1
 fi
 
+# --prueba: ask the AI patients a fixed set of questions instead of starting the game (tests/npc-battery.ts)
+probe=""
+if [ "${1:-}" = "--prueba" ]; then probe=1; shift; fi
 new=""
 if [ "${1:-}" = "--nueva-clave" ]; then new=1; shift; fi
 key="$(security find-generic-password -a "$USER" -s "$SERVICE" -w 2>/dev/null || true)"
@@ -26,4 +29,5 @@ if [ -n "$new" ] || [ -z "$key" ]; then
     echo "No se pudo guardar en el Llavero: se usará solo esta vez." >&2
   fi
 fi
+if [ -n "$probe" ]; then GEMINI_API_KEY="$key" exec npx tsx tests/npc-battery.ts --live gemini --out=prueba-personajes.md "$@"; fi
 GEMINI_API_KEY="$key" exec npm start -- --llm gemini "$@"

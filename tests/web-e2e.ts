@@ -44,10 +44,29 @@ async function play(name: string, viewport: { width: number; height: number }) {
   const tab = (text: string) => page.locator('.tabs button', { hasText: text }).click();
   const reason = async () => { if (await page.locator('.tab-reason').isVisible()) await tab('Razonar'); };
 
+  // characters with AI: the relay is a stand-in here (tests/web-ai.test.ts covers the real one)
+  let refuse = true;
+  const asked: { system: string; message: string }[] = [];
+  await context.route('**/api/npc', async (route) => {
+    const body = route.request().postDataJSON() as { op: string; system: string; message: string };
+    assert.equal(route.request().headers()['x-llm-key'], 'clave-de-prueba');
+    if (body.op === 'chat') asked.push(body);
+    const say = 'Anoche, como a las ocho, y ahora me duele abajo a la derecha.';
+    await route.fulfill({ json: refuse ? { ok: false, problem: 'key' } : { ok: true, model: 'modelo-de-prueba', ...(body.op === 'chat' ? { result: { json: { say, emotion: 'pain', revealed: [], counseled: [], actions: [] }, text: '', latencyMs: 5, usage: { inputTokens: 1000, outputTokens: 20, cacheReadTokens: 0, cacheWriteTokens: 0 } } } : {}) } });
+  });
+
   // choose appendicitis by its diagnosis (learning mode only)
   await page.goto(url);
   await page.locator('.case').first().waitFor();
   await shot('inicio');
+  await page.locator('.ai summary').click();
+  const connect = async () => { await page.locator('.ai input').fill('clave-de-prueba'); await button('Conectar').click(); };
+  await connect();
+  await page.locator('.ai-problem').waitFor();
+  refuse = false;
+  await shot('ia');
+  await connect();
+  await page.locator('.ai', { hasText: 'modelo-de-prueba' }).waitFor();
   await page.getByText('Buscar por diagnóstico').click();
   await page.getByLabel('Buscar un caso').fill('apendicitis');
   await page.locator('.case-dx').first().waitFor();
@@ -60,7 +79,10 @@ async function play(name: string, viewport: { width: number; height: number }) {
   await page.locator('.bubble.npc .bubble-name').first().waitFor();
   await page.getByPlaceholder(/Habla|Conversa|Di/).first().fill('¿Cuándo fue su última regla?');
   await page.keyboard.press('Enter');
+  await page.locator('.bubble.npc', { hasText: 'me duele abajo a la derecha' }).first().waitFor();
   await page.waitForTimeout(3500);
+  assert.ok(asked.some((a) => a.message.includes('última regla')), 'the question reaches the AI');
+  assert.equal(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]).includes('clave-de-prueba')), false, 'the key is not stored');
   await shot('conversar');
   await tab('Explorar');
   await page.locator('.exam-filter').fill('abdomen');

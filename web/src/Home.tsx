@@ -7,6 +7,7 @@ import { tr } from '../../client/src/i18n';
 import { client } from '../../client/src/net';
 import { useStore } from '../../client/src/store';
 import type { StudyMode } from '../engine/study';
+import { AiCharacters } from './Ai';
 import { searchDiagnosis, toEngine } from './engine';
 import { chooseMode, page, remember, remembered, usePage } from './state';
 
@@ -90,6 +91,8 @@ export function Home() {
           </label>
         </section>
 
+        <AiCharacters />
+
         <CaseList cases={practice} mode={mode} best={best} onStart={start} />
 
         <section>
@@ -110,7 +113,7 @@ export function Home() {
           <p>
             Adaptación en español de <a href="https://github.com/eth-medical-ai-lab/GTAgentClinic" target="_blank" rel="noreferrer">GTAgentClinic</a> (ETH Medical AI Lab y colaboradores), sin revisión de sus autores. Código con licencia <a href="./LICENSE.txt">Apache 2.0</a>; casos con licencia <a href="./LICENSE-CASES.txt">CC BY 4.0</a>. <a href="./NOTICE.txt">Avisos</a>.
           </p>
-          <p>Su progreso y sus partidas se guardan solo en este navegador. Los personajes responden con un guion, sin inteligencia artificial: entienden mejor las preguntas cortas y directas.</p>
+          <p>Su progreso y sus partidas se guardan solo en este navegador. Sin una IA conectada, los personajes responden con un guion: entienden mejor las preguntas cortas y directas.</p>
         </footer>
       </div>
     </div>

@@ -33,7 +33,14 @@ function translateTalk(msg: ServerMsg): ServerMsg {
   return msg;
 }
 
+/** something other than the WebSocket that answers this client: the engine inside the browser (web/src/engine.ts) */
+export interface LocalTransport {
+  connect(): void;
+  send(msg: ClientMsg): void;
+}
+
 class GameClient {
+  private local: LocalTransport | null = null;
   private demo = browserDemo ? new DemoTransport(msg => this.onMessage(msg)) : null;
   /** the shift these messages belong to: a loaded save names it before its first state arrives */
   private sessionId: string | null = null;
@@ -46,8 +53,18 @@ class GameClient {
   /** true between start/resume and the first state message — otherwise stray states are ignored on the menu */
   private awaiting = false;
 
+  /** play against an engine in this page instead of a server; call before connect() */
+  useLocal(make: (emit: (msg: ServerMsg) => void) => LocalTransport) {
+    this.local = make((msg) => this.onMessage(msg));
+  }
+
   connect() {
     if (store.get().mock) return;
+    if (this.local) {
+      this.local.connect();
+      store.set({ connected: true });
+      return;
+    }
     if (this.demo) {
       this.demo.connect();
       store.set({ connected: true });
@@ -76,7 +93,8 @@ class GameClient {
   }
 
   send(msg: ClientMsg) {
-    if (this.demo) this.demo.send(msg);
+    if (this.local) this.local.send(msg);
+    else if (this.demo) this.demo.send(msg);
     else if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
     else this.queue.push(msg);
   }

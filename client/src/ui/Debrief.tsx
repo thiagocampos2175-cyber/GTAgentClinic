@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { clockAt, DISPO_LABELS, type CaseDebrief, type InfectionControlDebrief, type Vitals } from '../../../shared/types';
 import { formatBP, map as mapOf } from '../../../shared/units';
 import { client } from '../net';
@@ -8,7 +8,8 @@ import { rememberRotation } from '../rotation';
 import { savedNpcSelection } from './LlmSources';
 import { DebriefUsage } from './Usage';
 
-export function Debrief() {
+/** `children`: what the case practice page (web/) adds between the score and the cases */
+export function Debrief({ children }: { children?: ReactNode }) {
   const solo = useStore(s => s.solo);
   const savedGame = useStore(s => s.lastSave);
   const rotation = useStore(s => s.rotation);
@@ -60,6 +61,8 @@ export function Debrief() {
             </button>
           </div>
         </header>
+
+        {children}
 
         {solo && !observed && <section className="db-safety rotation-card">
           <div className="slots-head"><h2>Rotation locker</h2><b>Level {level(rotation.xp)} · {rotation.xp} XP</b></div>

@@ -31,6 +31,10 @@ La primera vez instala unos 200 MB de dependencias y tarda unos minutos. Despué
 - **Sin modelo de IA:** `npm start -- --llm offline`. Los personajes siguen un guion y no tiene costo.
 - **Con modelo de IA:** la conversación es libre. Las opciones y su costo están en [docs/SETUP.md](../SETUP.md) (en inglés).
 
+## Practicar los casos sin 3D
+
+`npm run web` abre una página con los 111 casos, sin el mundo 3D. Vea la [guía de la página](pagina-casos.md).
+
 ## Conectar Gemini o ChatGPT
 
 Los personajes conversan libremente con el modelo que elija. No escriba datos de pacientes reales con ninguno.

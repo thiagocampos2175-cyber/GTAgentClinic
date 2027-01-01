@@ -25,6 +25,7 @@ This is a modified version of GTAgentClinic. It adds a Spanish edition: a
 translation layer (shared/i18n/, client/src/i18n/, server/i18n.ts), Spanish
 texts of the interface and of five cases (shared/i18n/es.json,
 content/i18n/es.json; the latter is adapted from content/cases/ and is
-CC BY 4.0), and changes to the client and server files that use them. The
+CC BY 4.0), and changes to the client and server files that use them. It
+also adds a case practice page without the 3D world (web/). The
 full list of changed files is in the Git history and in CHANGELOG.md. The
 translations have not been reviewed by the original authors.

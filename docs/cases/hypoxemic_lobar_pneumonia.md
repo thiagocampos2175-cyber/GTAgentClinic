@@ -159,10 +159,10 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Hemoglobin<br>`hgb` | 13.6 | 13.5 – 17.5 g/dL | 136 g/L | `cbc` 20–45 min |
 | Platelet count<br>`plt` | 248 | 150 – 400 x10³/µL | 248 x10⁹/L | `cbc` 20–45 min |
 | Neutrophils<br>`neut` | **83** H | 40 – 70 % |   | `cbc` 20–45 min |
-| Bands<br>`bands` | 3 | < 5 % |   | `cbc` 20–45 min |
+| Bands<br>`bands` | 3 | ≤ 5 % |   | `cbc` 20–45 min |
 | Lymphocytes<br>`lymph` | **9** L | 20 – 40 % |   | `cbc` 20–45 min |
 | Monocytes<br>`mono` | 4 | 2 – 8 % |   | `cbc` 20–45 min |
-| Eosinophils<br>`eos` | 1 | 1 – 4 % |   | `cbc` 20–45 min |
+| Eosinophils<br>`eos` | 1 | ≤ 4 % |   | `cbc` 20–45 min |
 
 ### Chemistry
 
@@ -175,7 +175,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | **22** H | 7 – 20 mg/dL | 7.9 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 1.00 | 0.74 – 1.35 mg/dL | 88 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 122 | 70 – 140 mg/dL | 6.8 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 1.9 | 1.7 – 2.2 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 1.9 | 1.7 – 2.4 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
 
 ### Blood Gas
 
@@ -187,7 +187,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **130** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **130** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

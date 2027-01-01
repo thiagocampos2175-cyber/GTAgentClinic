@@ -176,7 +176,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Creatinine<br>`creat` | 0.90 | 0.74 – 1.35 mg/dL | 80 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 97 | 70 – 140 mg/dL | 5.4 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Calcium<br>`ca` | 9.3 | 8.6 – 10.3 mg/dL | 2.32 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 1.9 | 1.7 – 2.2 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 1.9 | 1.7 – 2.4 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
 
 ### Point of Care
 

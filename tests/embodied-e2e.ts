@@ -52,7 +52,7 @@ await new Promise<void>(resolve => mock.listen(0, '127.0.0.1', resolve));
 const h = await startHarness({ portBase: 7600, llm: 'api', dev: false, env: { ANTHROPIC_BASE_URL: 'http://127.0.0.1:' + (mock.address() as AddressInfo).port, ANTHROPIC_API_KEY: 'offline-test' } });
 try {
   const page = await h.browser.newPage();
-  await page.goto(h.url);
+  await page.goto(`${h.url}/?lang=en`);
   const card = page.locator('.watch-ai');
   assert.equal(await card.getByRole('button', { name: 'Embodied', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.equal(await card.getByRole('button', { name: 'Over-the-shoulder' }).getAttribute('aria-pressed'), 'true');

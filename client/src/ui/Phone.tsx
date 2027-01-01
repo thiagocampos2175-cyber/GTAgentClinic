@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Contact } from '../../../shared/types';
+import { plain } from '../../../shared/i18n/cues';
+import { tr } from '../i18n';
 import { client } from '../net';
 import { store, useStore } from '../store';
 import { ChatInput, Transcript } from './Chat';
@@ -10,7 +12,7 @@ export function Phone(props: { initialContact?: string }) {
   const [q, setQ] = useState('');
   const contacts = view?.contacts ?? [];
   const groups = useMemo(() => {
-    const f = (c: Contact) => !q || `${c.name} ${c.role} ${c.org}`.toLowerCase().includes(q.toLowerCase());
+    const f = (c: Contact) => !q || plain(`${c.name} ${c.role} ${c.org} ${tr(c.role)} ${tr(c.org)}`).includes(plain(q));
     // the attending's line (server/sim/escalation.ts ATTENDING_LINE) heads the list once a patient was escalated by phone
     const attending = contacts.filter((c) => c.id === 'attending').filter(f);
     return [

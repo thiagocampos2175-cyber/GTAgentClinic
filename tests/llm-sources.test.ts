@@ -320,3 +320,45 @@ describe('separate OpenAI and custom API connections', () => {
     await expect(selectedProvider({ source: 'openai-api' })).rejects.toThrow('HTTP 401');
   });
 });
+
+describe('Gemini provider', () => {
+  const calls: { url: string; auth?: string; body?: Record<string, any> }[] = [];
+  let answer: (url: string) => Response;
+  const ok = (value: unknown) => new Response(JSON.stringify(value), { status: 200 });
+  beforeAll(() => {
+    vi.stubGlobal('fetch', async (url: string, init: { headers: Record<string, string>; body?: string }) => {
+      calls.push({ url, auth: init.headers.authorization, body: init.body ? JSON.parse(init.body) : undefined });
+      return answer(url);
+    });
+  });
+  afterAll(() => { vi.unstubAllGlobals(); });
+  it('uses its own key and endpoint, thinks little, and counts reasoning as output', async () => {
+    vi.stubEnv('GEMINI_API_KEY', 'gemini-fixture');
+    vi.stubEnv('LOCAL_API_KEY', 'other-fixture');
+    answer = (url) => url.endsWith('/chat/completions')
+      ? ok({ choices: [{ message: { role: 'assistant', content: '{"say":"Me duele el tobillo."}' } }], usage: { prompt_tokens: 100, completion_tokens: 20, total_tokens: 180 } })
+      : ok({ id: 'models/gemini-3.8-flash' });
+    const provider = await selectedProvider({ source: 'gemini', model: 'models/gemini-3.8-flash' });
+    const reply = await provider!.chat(request('s_g:pt_1', '¿Qué le pasa?'));
+    expect(calls.map((c) => c.url)).toEqual(['https://generativelanguage.googleapis.com/v1beta/openai/models/gemini-3.8-flash', 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions']);
+    expect(new Set(calls.map((c) => c.auth))).toEqual(new Set(['Bearer gemini-fixture']));
+    expect(calls[1].body).toMatchObject({ model: 'gemini-3.8-flash', reasoning_effort: 'low', response_format: { type: 'json_schema' } });
+    expect(calls[1].body).not.toHaveProperty('service_tier');
+    expect(reply.json).toEqual({ say: 'Me duele el tobillo.' });
+    expect(reply.usage).toMatchObject({ inputTokens: 100, outputTokens: 80, costSource: 'unpriced' });
+    expect(provider!.status).toMatchObject({ provider: 'gemini', model: 'gemini-3.8-flash' });
+  });
+  it('says what is wrong: no key, a rejected key, an unknown model, a used-up limit', async () => {
+    vi.stubEnv('GEMINI_API_KEY', '');
+    await expect(selectedProvider({ source: 'gemini' })).rejects.toThrow('Set GEMINI_API_KEY');
+    vi.stubEnv('GEMINI_API_KEY', 'gemini-fixture');
+    answer = () => new Response('{}', { status: 400 });
+    await expect(selectedProvider({ source: 'gemini' })).rejects.toThrow('Google rejected GEMINI_API_KEY');
+    answer = () => new Response('{}', { status: 404 });
+    await expect(selectedProvider({ source: 'gemini', model: 'nope' })).rejects.toThrow('does not serve model "nope"');
+    answer = () => ok({ id: 'gemini-3.8-flash' });
+    const provider = await selectedProvider({ source: 'gemini' });
+    answer = () => new Response('{}', { status: 429 });
+    await expect(provider!.chat(request('s_g:pt_1', 'hola'))).rejects.toThrow('usage limit');
+  });
+});

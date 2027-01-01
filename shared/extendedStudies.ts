@@ -3,7 +3,7 @@
 import type { LabAnalyteDef, OrderDef } from './types';
 
 export const additionalAnalytes: LabAnalyteDef[] = [
-  { code: 'ferritin', short: 'Ferritin', name: 'Ferritin', section: 'Hematology', unit: 'ng/mL', ref: { F: [15,150], M: [30,400] }, decimals: 0 },
+  { code: 'ferritin', short: 'Ferritin', name: 'Ferritin', section: 'Hematology', unit: 'ng/mL', unitSI: 'µg/L', toSI: 1, ref: { F: [15,150], M: [30,400] }, decimals: 0 },
   { code: 'smear', short: 'Smear', name: 'Peripheral blood film', section: 'Hematology', unit: '', text: true, normalText: 'Unremarkable morphology' },
   { code: 'cohb', short: 'COHb', name: 'Carboxyhemoglobin', section: 'Blood Gas', unit: '%', ref: [0, 2], decimals: 1 },
   { code: 'methb', short: 'MetHb', name: 'Methemoglobin', section: 'Blood Gas', unit: '%', ref: [0, 1.5], decimals: 1 },

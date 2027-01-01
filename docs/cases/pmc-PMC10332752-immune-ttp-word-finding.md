@@ -143,7 +143,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | **21** L | 22 – 29 mEq/L | 21 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Blood urea nitrogen<br>`bun` | **27** H | 7 – 20 mg/dL | 9.6 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | **1.40** H | 0.74 – 1.35 mg/dL | 124 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Anion gap<br>`agap` | 14 | 8 – 16 mEq/L | 14 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
+| Anion gap<br>`agap` | 14 | 7 – 15 mEq/L | 14 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 
 ### Coagulation
 

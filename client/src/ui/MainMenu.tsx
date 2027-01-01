@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CameraMode, UnitSystem } from '../../../shared/types';
+import type { Lang } from '../../../shared/i18n/translate';
+import { lang, setLang, tr } from '../i18n';
 import { client } from '../net';
 import { store, useStore } from '../store';
 import { autoFullscreen, enterGameFullscreen, leaveGameFullscreen, setAutoFullscreen } from './fullscreen';
@@ -31,6 +33,19 @@ function save(k: string, v: unknown) {
   }
 }
 
+/** each language by its own name: readable whichever one is on */
+function LanguageSwitch() {
+  return (
+    <div className="seg menu-lang" role="group" aria-label="Language">
+      {([['es', 'Español'], ['en', 'English']] as [Lang, string][]).map(([l, own]) => (
+        <button key={l} lang={l} className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => l !== lang && setLang(l)}>
+          {own}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function MainMenu() {
   const continuing = useStore(s => s.continuing);
   const maps = useStore((s) => s.maps);
@@ -38,11 +53,11 @@ export function MainMenu() {
   const ttsMode = useStore((s) => s.tts);
   const ttsNote = useStore((s) => s.ttsNote);
   const [fullscreen, setFullscreen] = useState(autoFullscreen);
-  const [name, setName] = useState(() => load('ac.name', 'Dr. Resident'));
+  const [name, setName] = useState(() => load('ac.name', tr('Dr. Resident')));
   const [mapId, setMapId] = useState(() => load('ac.map', 'orientation'));
   const [camera, setCamera] = useState<CameraMode>(() => load('ac.camera', 'first'));
   const [quality, setQuality] = useState(preferredQuality);
-  const [units, setUnits] = useState<UnitSystem>(() => load('ac.units', 'US'));
+  const [units, setUnits] = useState<UnitSystem>(() => load('ac.units', lang === 'es' ? 'SI' : 'US'));
   const [tts, setTts] = useState(() => load('ac.tts', false));
   const [seed, setSeed] = useState('');
   const [savedNpc, setNpc] = useState(savedNpcSelection);
@@ -95,6 +110,7 @@ export function MainMenu() {
               <h1 className="menu-title">
                 <Wordmark className="menu-wordmark" pulse={false} />
               </h1>
+              <LanguageSwitch />
               <p>A 3D embodied hospital environment for AI and human agents</p>
               <p className="menu-disclaimer"><strong>Experimental version:</strong> Clinical cases have not yet been validated by clinical experts. Case content and scoring may contain errors.</p>
             </div>

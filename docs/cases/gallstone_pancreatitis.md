@@ -161,9 +161,9 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Creatinine<br>`creat` | **1.05** H | 0.59 – 1.04 mg/dL | 93 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Calcium<br>`ca` | 9.1 | 8.6 – 10.3 mg/dL | 2.27 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Bilirubin, total<br>`tbili` | 0.9 | 0.1 – 1.2 mg/dL | 15 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alkaline phosphatase<br>`alp` | 119 | 44 – 147 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alkaline phosphatase<br>`alp` | 119 | 30 – 130 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | **139** H | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | **184** H | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | **184** H | 5 – 35 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Lipase<br>`lipase` | **1140** H | 10 – 60 U/L |   | `lipase` 30–60 min |
 
 ### Point of Care

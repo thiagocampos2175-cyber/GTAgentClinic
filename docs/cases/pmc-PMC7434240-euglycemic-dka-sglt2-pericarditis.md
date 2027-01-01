@@ -138,14 +138,14 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | **12** L | 22 – 29 mEq/L | 12 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.90 | 0.74 – 1.35 mg/dL | 80 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | **158** H | 70 – 140 mg/dL | 8.8 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Anion gap<br>`agap` | **22** H | 8 – 16 mEq/L | 22 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Beta-hydroxybutyrate<br>`bhb` | **11.2** H | < 0.6 mmol/L |   | `ketones` 15–30 min |
+| Anion gap<br>`agap` | **22** H | 7 – 15 mEq/L | 22 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
+| Beta-hydroxybutyrate<br>`bhb` | **11.2** H | ≤ 0.6 mmol/L |   | `ketones` 15–30 min |
 
 ### Blood Gas
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| pH, venous<br>`ph_v` | **7.20** L | 7.31 – 7.41 |   | `vbg` 4–8 min |
+| pH, venous<br>`ph_v` | **7.20** LL | 7.31 – 7.41 |   | `vbg` 4–8 min |
 | Bicarbonate, venous (calc)<br>`hco3_v` | **9** L | 22 – 29 mEq/L | 9 mmol/L | `vbg` 4–8 min |
 | Lactate<br>`lactate` | 1.3 | 0.5 – 2.0 mmol/L |   | `lactate` 15–30 min · `vbg` 4–8 min |
 
@@ -153,7 +153,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **304** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **304** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

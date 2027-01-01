@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ANALYTES, refRange } from '../../../../../shared/catalog';
 import type { LabResultView, LabSection } from '../../../../../shared/types';
-import { convertLab, formatLabValue, labUnit, refRangeText } from '../../../../../shared/units';
+import { convertLab, formatLabChange, formatLabValue, labUnit, refRangeText } from '../../../../../shared/units';
 import { TrendChart, type TrendPoint } from '../TrendChart';
 import { classNames, flagClass, flagText, isActiveOrder } from '../util';
 import type { SectionProps } from './common';
@@ -145,9 +145,8 @@ function Trend(p: SectionProps & { analyte: string; setAnalyte: (a?: string) => 
   let delta: string | null = null;
   if (numeric.length >= 2) {
     const [a, b] = [numeric[0].value as number, numeric[1].value as number];
-    const d = convertLab(analyte, a - b, units);
     const pct = b !== 0 ? ((a - b) / Math.abs(b)) * 100 : 0;
-    delta = `${d >= 0 ? '+' : ''}${d.toFixed(def?.decimals ?? 1)} (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%) vs previous`;
+    delta = `${formatLabChange(analyte, a - b, units)} (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%) vs previous`;
   }
 
   return (
@@ -177,10 +176,11 @@ function Trend(p: SectionProps & { analyte: string; setAnalyte: (a?: string) => 
             points={points}
             timeLabel={(t) => fmt(t)}
             refLow={cv(rr?.[0])}
-            refHigh={cv(rr?.[1])}
+            refHigh={def?.openHigh ? undefined : cv(rr?.[1])}
             critLow={cv(def?.critLow)}
             critHigh={cv(def?.critHigh)}
             baseline={baseline}
+            format={(v) => v.toFixed(units === 'SI' ? def?.decimalsSI ?? def?.decimals ?? 1 : def?.decimals ?? 1)}
             unit={labUnit(analyte, units)}
             width={1000}
             height={310}

@@ -4,6 +4,7 @@
  * the scripted demo is free.
  */
 import { useEffect, useState } from 'react';
+import { lang } from '../i18n';
 import { client } from '../net';
 import { store, useStore } from '../store';
 import { enterGameFullscreen, leaveGameFullscreen } from './fullscreen';
@@ -123,7 +124,7 @@ export function WatchAiCard({ defaultMap, npc }: { defaultMap?: string; npc?: Np
     save('ac.watch.localModel', localModel);
     save('ac.watch.baseUrl', baseUrl);
     try {
-      const r = await fetch('/api/observe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mapId: selectedMap, agent, controlMode: shownMode, ...(embodied ? { seed, maxTurns: turns, camera } : {}), model: agent === 'claude' ? model : agent === 'codex' ? codexModel : agent === 'vllm' ? localModel : undefined, baseUrl: agent === 'vllm' ? baseUrl : undefined, npc: agent === 'demo' && npc?.source === 'default' ? undefined : npc, claudeConsent: consent }) });
+      const r = await fetch('/api/observe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, mapId: selectedMap, agent, controlMode: shownMode, ...(embodied ? { seed, maxTurns: turns, camera } : {}), model: agent === 'claude' ? model : agent === 'codex' ? codexModel : agent === 'vllm' ? localModel : undefined, baseUrl: agent === 'vllm' ? baseUrl : undefined, npc: agent === 'demo' && npc?.source === 'default' ? undefined : npc, claudeConsent: consent }) });
       const j = (await r.json()) as { sessionId?: string; error?: string };
       if (r.ok && j.sessionId) watch(j.sessionId, shownMode);
       else {

@@ -30,6 +30,7 @@
  * corridor dispenser with the sign (and masks for droplet/airborne). Going into one on droplet or
  * airborne precautions without a mask, the nearest nurse reminds you.
  */
+import { tr } from '../i18n';
 import * as THREE from 'three';
 import { upperLevels } from '../../../shared/floors';
 import { hygienePlan, type HygieneEntrance } from '../../../shared/hygiene';
@@ -2531,7 +2532,7 @@ export class HandHygiene {
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 26px ui-sans-serif, system-ui, Arial, sans-serif';
     ctx.textAlign = 'center';
-    for (const [i, w] of title.split(' ').entries()) ctx.fillText(w, 150, 38 + i * 32);
+    for (const [i, w] of tr(title).split(' ').entries()) ctx.fillText(w, 150, 38 + i * 32);
     ctx.fillStyle = '#1f2a33';
     ctx.font = '700 23px ui-sans-serif, system-ui, Arial, sans-serif';
     lines.forEach((l, i) => ctx.fillText(l, 150, 150 + i * 46));

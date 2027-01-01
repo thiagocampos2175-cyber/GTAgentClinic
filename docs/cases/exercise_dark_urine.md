@@ -150,13 +150,13 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Calcium<br>`ca` | **8.1** L | 8.6 – 10.3 mg/dL | 2.02 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Phosphorus<br>`phos` | **4.8** H | 2.5 – 4.5 mg/dL | 1.55 mmol/L | `phos` 30–60 min |
 | Aspartate aminotransferase<br>`ast` | **284** H | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | **86** H | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | **86** H | 5 – 35 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Cardiac
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Creatine kinase<br>`ck` | **31900** H<br>then **35000** H (2 h) → **36000** H (4 h) (linear between points) | 30 – 200 U/L |   | `ck` 35–60 min |
+| Creatine kinase<br>`ck` | **31900** H<br>then **35000** H (2 h) → **36000** H (4 h) (linear between points) | 30 – 150 U/L |   | `ck` 35–60 min |
 
 ### Urinalysis
 
@@ -166,7 +166,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Color<br>`ua_color` | **Dark brown** | Yellow |   | `ua` 20–45 min |
 | Specific gravity<br>`ua_sg` | 1.025 | 1.005 – 1.030 |   | `ua` 20–45 min |
 | Blood, urine<br>`ua_blood` | **3+** | Negative |   | `ua` 20–45 min |
-| RBC, urine<br>`ua_rbc` | 0–2 | < 2 /hpf |   | `ua` 20–45 min |
+| RBC, urine<br>`ua_rbc` | 0–2 | ≤ 2 /hpf |   | `ua` 20–45 min |
 
 ## Imaging
 

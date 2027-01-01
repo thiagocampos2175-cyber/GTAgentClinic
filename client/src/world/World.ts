@@ -55,6 +55,7 @@ import { createFloors } from './floors';
 import { createVisualAudit } from './visualAudit';
 import { BedsideMonitor, TrackingBoardScreen, computerScreen, smallScreen, tvScreen, whiteboardScreen } from './screens';
 import { transportStretcher } from './props';
+import { tr } from '../i18n';
 import { gripHandles } from './contact';
 import { ImagingLife } from './imagingLife';
 
@@ -209,7 +210,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     mode: () => mode,
     container,
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
   });
@@ -384,7 +385,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     onCursorModeChange: (cursorMode) => {
       crosshair.classList.toggle('cursor-mode', cursorMode);
       if (cursorMode) {
-        hint.textContent = 'Mouse free for panels · right-click or walk (WASD) to look around again';
+        hint.textContent = tr('Mouse free for panels · right-click or walk (WASD) to look around again');
         hintUntil = performance.now() + 4500;
       } else if (hint.textContent?.startsWith('Mouse free for panels')) {
         hintUntil = 0;
@@ -407,7 +408,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     cameraMode: () => mode,
     onInspect: (info) => cb.onInspect?.(info),
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
   });
@@ -459,7 +460,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     avatar: () => (avatar instanceof AvatarCharacter ? avatar : null),
     cameraMode: () => mode,
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
     // someone there, or on the way to sit there (steering.ts seats them at the seat nearest their spot);
@@ -500,7 +501,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     avatar: () => (avatar instanceof AvatarCharacter ? avatar : null),
     cameraMode: () => mode,
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
     room: () => lastRoom,
@@ -562,7 +563,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     avatar: () => (avatar instanceof AvatarCharacter ? avatar : null),
     cameraMode: () => mode,
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
     groundAt: groundHeight,
@@ -578,7 +579,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     items,
     cameraMode: () => mode,
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
     groundAt: groundHeight,
@@ -602,7 +603,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     items,
     mode: () => mode,
     hint: (text, ms = 4000) => {
-      hint.textContent = text;
+      hint.textContent = tr(text);
       hintUntil = performance.now() + ms;
     },
     level: () => floors.viewLevel,
@@ -1466,9 +1467,9 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     crosshair.style.display = top ? 'none' : 'block';
     crosshair.classList.toggle('cursor-mode', controller.cursorMode);
     if (browserDemo && touchTour()) hint.textContent = top ? 'Tap the floor to walk · tap someone to talk' : 'Drag to look · tap the floor to walk · tap someone to talk';
-    else hint.textContent = top
+    else hint.textContent = tr(top
       ? 'WASD or click the floor to walk · click people/objects to interact · scroll to zoom · V to switch camera'
-      : 'Click to look around · right-click for panels · WASD to move (Shift/double-tap W = run, Space = jump) · E to interact · V camera';
+      : 'Click to look around · right-click for panels · WASD to move (Shift/double-tap W = run, Space = jump) · E to interact · V camera');
     hintUntil = performance.now() + 8000;
   }
   applyMode();
@@ -2034,11 +2035,11 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
     driveBar.update(joyride.atWheel && inputEnabled, joyride.sirens);
     const needsCapture = mode !== 'top' && !controller.walkOnly && !controller.isLocked();
     // while looking around the game holds the mouse: say how to get it back (Tab: the tablet frees it, App.tsx)
-    const controls = browserDemo && touchTour() ? '' : needsCapture
+    const controls = tr(browserDemo && touchTour() ? '' : needsCapture
       ? 'Click empty scenery to look around · or drag to look · Esc: settings and controls'
       : controller.isLocked()
         ? 'Tab to use the mouse and open the tablet · Esc: settings and controls'
-        : 'Esc: settings and controls';
+        : 'Esc: settings and controls');
     if (controlHint.textContent !== controls) controlHint.textContent = controls;
     controlHint.hidden = !inputEnabled || !controls;
   }
@@ -2436,7 +2437,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
       followAt = 0;
       controller.pathRun = false;
       if (id) {
-        hint.textContent = 'Tagging along · WASD to walk off on your own (Shift or double-tap W to run, Space to jump)';
+        hint.textContent = tr('Tagging along · WASD to walk off on your own (Shift or double-tap W to run, Space to jump)');
         hintUntil = performance.now() + 6000;
       } else controller.path = null;
     },
@@ -2455,7 +2456,7 @@ export function createWorld(container: HTMLElement, layout: LayoutDef, cb: World
       if (!enabled) pendingInteract = null;
       crosshair.style.visibility = enabled ? 'visible' : 'hidden';
       if (m === 'walk') {
-        hint.textContent = browserDemo && touchTour() ? 'Close the tablet to keep exploring' : 'Tablet open: click the scene, then WASD to walk · drag to look · click someone (or E) to talk to them';
+        hint.textContent = tr(browserDemo && touchTour() ? 'Close the tablet to keep exploring' : 'Tablet open: click the scene, then WASD to walk · drag to look · click someone (or E) to talk to them');
         hintUntil = performance.now() + 7000;
       } else applyMode();
     },

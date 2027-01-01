@@ -190,7 +190,7 @@ No ECG tracing is available for this encounter.
 1. Acute angle closure can present as headache with nausea and vomiting: examine the eyes for redness, a hazy cornea, a fixed mid-dilated pupil and reduced vision.
 2. Measure intraocular pressure at the bedside (normal 10–21 mm Hg); a normal CT head should prompt a rethink, not a lumbar puncture by default.
 3. Lower the pressure immediately (topical beta-blocker, alpha-2 agonist and prostaglandin analogue, pilocarpine, systemic acetazolamide) and call ophthalmology urgently.
-4. Topical timolol is absorbed systemically and is contraindicated in asthma; check respiratory history before giving it.
+4. Topical timolol is absorbed systemically and is contraindicated in asthma and in severe COPD; this patient has asthma and COPD. Check respiratory history before giving it.
 5. Definitive treatment is laser peripheral iridotomy, including the fellow eye; paracentesis can rescue refractory pressure and corneal oedema.
 
 ## References

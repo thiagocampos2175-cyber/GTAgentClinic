@@ -26,10 +26,11 @@ import type http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { childEnv } from './llm/provider';
-import { CODEX_DOCTOR_MODEL, modelName, parseNpcSelection, vllmUrl, type NpcSelection } from '../shared/llm';
+import { CODEX_DOCTOR_MODEL, DOCTOR_ERROR, DOCTOR_LIMIT, modelName, parseNpcSelection, vllmUrl, type NpcSelection } from '../shared/llm';
 import { codexReady } from './llm/selection';
 import { VllmClient } from './llm/vllm';
 import type { HttpReply } from './sim/aiDoctor';
+import type { Lang } from '../shared/i18n/translate';
 
 export type ControlMode = 'clinical' | 'embodied';
 export type ObserveAgent = 'claude' | 'demo' | 'codex' | 'vllm';
@@ -75,7 +76,7 @@ export interface ObserveHooks {
   runsDir: string;
   maps: () => string[];
   /** Create a clinical step-mode session or an embodied realtime session. */
-  createSession(o: { mapId: string; seed: number; label: string; model?: string; paceSec: number; offlineNpcs: boolean; npc?: NpcSelection; embodied?: EmbodiedRun }): string | Promise<string>;
+  createSession(o: { mapId: string; seed: number; label: string; model?: string; paceSec: number; offlineNpcs: boolean; npc?: NpcSelection; embodied?: EmbodiedRun; lang?: Lang }): string | Promise<string>;
   /** end the session if it is still running (debrief + run log) */
   endSession(sessionId: string, reason: string): void;
   /** a line in the session's think-aloud feed */
@@ -157,7 +158,7 @@ function killGroup(child: ChildProcess | null, sig: NodeJS.Signals) {
   }
 }
 
-export function validateObserve(body: Record<string, unknown>, maps: string[]): { ok: true; controlMode: ControlMode; camera: 'first' | 'third'; mapId: string; agent: ObserveAgent; model?: string; seed: number; paceSec: number; maxTurns: number; npc?: NpcSelection; baseUrl?: string } | { ok: false; error: string } {
+export function validateObserve(body: Record<string, unknown>, maps: string[]): { ok: true; controlMode: ControlMode; camera: 'first' | 'third'; mapId: string; agent: ObserveAgent; model?: string; seed: number; paceSec: number; maxTurns: number; npc?: NpcSelection; baseUrl?: string; lang?: Lang } | { ok: false; error: string } {
   const mapId = typeof body.mapId === 'string' ? body.mapId : 'night_shift';
   if (!maps.includes(mapId)) return { ok: false, error: `Unknown map "${mapId}". Maps: ${maps.join(', ')}` };
   const controlMode = body.controlMode ?? 'clinical';
@@ -193,10 +194,11 @@ export function validateObserve(body: Record<string, unknown>, maps: string[]): 
   }
   const pace = body.pace === undefined ? 1.5 : Number(body.pace);
   if (!Number.isFinite(pace) || pace < 0 || pace > 10) return { ok: false, error: 'pace must be 0–10 seconds' };
-  // Claude's turn budget (cost control): 250 covers a full shift
-  const maxTurns = Number(body.maxTurns ?? (controlMode === 'embodied' ? 60 : 250));
+  // the turn budget (cost control): 250 covers a full shift for Claude, which can use several tools in a turn;
+  // Codex and vLLM count every tool call, and a Night Shift can take more than 250
+  const maxTurns = Number(body.maxTurns ?? (controlMode === 'embodied' ? 60 : agent === 'codex' || agent === 'vllm' ? 400 : 250));
   if (!Number.isInteger(maxTurns) || maxTurns < 5 || maxTurns > 400) return { ok: false, error: 'maxTurns must be an integer 5–400' };
-  return { ok: true, controlMode, camera, mapId, agent, model, seed, paceSec: pace, maxTurns, npc, baseUrl };
+  return { ok: true, controlMode, camera, mapId, agent, model, seed, paceSec: pace, maxTurns, npc, baseUrl, ...(body.lang === 'es' ? { lang: 'es' as const } : {}) };
 }
 
 export class ObserveManager {
@@ -280,7 +282,7 @@ export class ObserveManager {
     const driver: EmbodiedRun | undefined = embodied ? {
       token: randomUUID(), observations: { startedAt, count: 0, events: [] }, source: api ? 'api' : 'claude-code', model: v.model as ObserveModel, maxTurns: v.maxTurns, camera: v.camera,
     } : undefined;
-    const sessionId = await this.hooks.createSession({ mapId: v.mapId, seed: v.seed, label, model: v.model, paceSec: v.paceSec, offlineNpcs: v.agent === 'demo' && !v.npc, npc: v.npc, embodied: driver });
+    const sessionId = await this.hooks.createSession({ mapId: v.mapId, seed: v.seed, label, model: v.model, paceSec: v.paceSec, offlineNpcs: v.agent === 'demo' && !v.npc, npc: v.npc, embodied: driver, lang: v.lang });
     const script = path.join(this.hooks.root, 'agents', embodied ? 'embodied-doctor.ts' : v.agent === 'claude' ? 'claude-doctor.ts' : v.agent === 'demo' ? 'demo-agent.ts' : 'model-doctor.ts');
     const args = ['--import', this.loader, script, '--session', sessionId, '--map', v.mapId, '--seed', String(v.seed)];
     if (v.agent !== 'demo') args.push('--model', v.model!, '--max-turns', String(v.maxTurns));
@@ -313,7 +315,7 @@ export class ObserveManager {
     try {
       child = spawn(process.execPath, args, {
         cwd: this.hooks.root,
-        env: { ...childEnv(), AGENTCLINIC_URL: this.hooks.baseUrl, AGENTCLINIC_OBSERVE: '1', ...(driver ? { AGENTCLINIC_RUNS_DIR: this.hooks.runsDir, AGENTCLINIC_DRIVER_TOKEN: driver.token, AGENTCLINIC_VISION_SOURCE: driver.source, AGENTCLINIC_DRIVER_CAMERA: driver.camera } : {}), NO_COLOR: '1' },
+        env: { ...childEnv(), AGENTCLINIC_URL: this.hooks.baseUrl, AGENTCLINIC_OBSERVE: '1', ...(v.lang ? { AGENTCLINIC_LANG: v.lang } : {}), ...(driver ? { AGENTCLINIC_RUNS_DIR: this.hooks.runsDir, AGENTCLINIC_DRIVER_TOKEN: driver.token, AGENTCLINIC_VISION_SOURCE: driver.source, AGENTCLINIC_DRIVER_CAMERA: driver.camera } : {}), NO_COLOR: '1' },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
         // (its own process group, for killGroup. Not on Windows: a detached process has no console, so every
         // console program below it that is started without windowsHide, as the Codex SDK starts Codex, opens a
@@ -394,9 +396,14 @@ export class ObserveManager {
     if (!l.stopRequested) {
       l.status.state = code === 0 && !error ? 'finished' : 'failed';
       if (error) l.status.error = error;
-      else if (code !== 0) l.status.error = l.status.tail.slice(-3).join(' · ') || `exit code ${code}`;
+      else if (code !== 0) l.status.error = l.status.tail.findLast((x) => x.startsWith(DOCTOR_ERROR))?.slice(DOCTOR_ERROR.length) || l.status.tail.slice(-3).join(' · ') || `exit code ${code}`;
+      const limit = l.status.error === DOCTOR_LIMIT;
+      if (limit) {
+        l.status.state = 'finished';
+        l.status.error = undefined;
+      }
       if (l.status.state === 'failed') this.hooks.note(sid, `The AI doctor stopped unexpectedly (${l.status.error}).`, 'bad');
-      this.hooks.endSession(sid, 'The AI doctor went off shift');
+      this.hooks.endSession(sid, l.status.state === 'failed' ? `The AI doctor stopped early: ${l.status.error}` : limit ? 'The AI doctor used up its actions for this shift' : 'The AI doctor went off shift');
     }
     // stragglers in the group (an MCP server whose parent is gone)
     if (l.child?.pid) killGroup(l.child, 'SIGTERM');

@@ -164,7 +164,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| hCG, quantitative (serum)<br>`hcg_q` | **65200** H | < 5 mIU/mL | 65200 IU/L | `hcg_q` 40–70 min |
+| hCG, quantitative (serum)<br>`hcg_q` | **65200** H | ≤ 5 mIU/mL | 65200 IU/L | `hcg_q` 40–70 min |
 
 ### Blood Bank
 

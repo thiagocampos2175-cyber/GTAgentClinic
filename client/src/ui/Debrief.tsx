@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { clockAt, DISPO_LABELS, type CaseDebrief, type InfectionControlDebrief, type Vitals } from '../../../shared/types';
 import { formatBP, map as mapOf } from '../../../shared/units';
 import { client } from '../net';
@@ -8,7 +8,8 @@ import { rememberRotation } from '../rotation';
 import { savedNpcSelection } from './LlmSources';
 import { DebriefUsage } from './Usage';
 
-export function Debrief() {
+/** `children`: what the case practice page (web/) adds between the score and the cases */
+export function Debrief({ children }: { children?: ReactNode }) {
   const solo = useStore(s => s.solo);
   const savedGame = useStore(s => s.lastSave);
   const rotation = useStore(s => s.rotation);
@@ -61,6 +62,8 @@ export function Debrief() {
           </div>
         </header>
 
+        {children}
+
         {solo && !observed && <section className="db-safety rotation-card">
           <div className="slots-head"><h2>Rotation locker</h2><b>Level {level(rotation.xp)} · {rotation.xp} XP</b></div>
           <p>First disposition on each case earns 50 XP. Each percentage point in your personal best earns 1 XP.</p>
@@ -81,6 +84,7 @@ export function Debrief() {
 
         {observed && (
           <section className="db-safety">
+            {view.driver?.endReason && <p><b>Shift ended at {clockAt(view.clockStart, view.t)}</b> · <span>{view.driver.endReason}</span></p>}
             <h2>The AI resident’s reflection</h2>
             {reflections.length ? reflections.map((r) => <p key={r.id} style={{ whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>{r.text}</p>) : <p className="dim">No reflection yet: it appears in the feed when the AI doctor sends it.</p>}
             <p className="dim">

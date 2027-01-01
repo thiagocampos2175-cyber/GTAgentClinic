@@ -255,10 +255,10 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Mean corpuscular volume<br>`mcv` | 89 | 80 – 100 fL |   | `cbc` 20–45 min |
 | Platelet count<br>`plt` | 228 | 150 – 400 x10³/µL | 228 x10⁹/L | `cbc` 20–45 min |
 | Neutrophils<br>`neut` | **74** H | 40 – 70 % |   | `cbc` 20–45 min |
-| Bands<br>`bands` | 1 | < 5 % |   | `cbc` 20–45 min |
+| Bands<br>`bands` | 1 | ≤ 5 % |   | `cbc` 20–45 min |
 | Lymphocytes<br>`lymph` | **18** L | 20 – 40 % |   | `cbc` 20–45 min |
 | Monocytes<br>`mono` | 6 | 2 – 8 % |   | `cbc` 20–45 min |
-| Eosinophils<br>`eos` | 1 | 1 – 4 % |   | `cbc` 20–45 min |
+| Eosinophils<br>`eos` | 1 | ≤ 4 % |   | `cbc` 20–45 min |
 
 ### Chemistry
 
@@ -272,35 +272,35 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Creatinine<br>`creat` | 1.02<br>tracks `creat` (stable untreated) | 0.74 – 1.35 mg/dL | 90 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | **182** H<br>tracks `glucose` (stable untreated) | 70 – 140 mg/dL | 10.1 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Calcium<br>`ca` | 9.2 | 8.6 – 10.3 mg/dL | 2.30 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Anion gap<br>`agap` | 14 | 8 – 16 mEq/L | 14 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 1.9 | 1.7 – 2.2 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
+| Anion gap<br>`agap` | 14 | 7 – 15 mEq/L | 14 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
+| Magnesium<br>`mg` | 1.9 | 1.7 – 2.4 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
 | Phosphorus<br>`phos` | 3.4 | 2.5 – 4.5 mg/dL | 1.10 mmol/L | `phos` 30–60 min |
 | Total protein<br>`tprot` | 7.1 | 6.0 – 8.3 g/dL | 71 g/L | `cmp` 35–65 min · `lfts` 35–65 min |
 | Albumin<br>`alb` | 4.1 | 3.5 – 5.0 g/dL | 41 g/L | `cmp` 35–65 min · `lfts` 35–65 min |
 | Bilirubin, total<br>`tbili` | 0.7 | 0.1 – 1.2 mg/dL | 12 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
-| Bilirubin, direct<br>`dbili` | 0.2 | < 0.3 mg/dL | 3 µmol/L | `lfts` 35–65 min |
-| Alkaline phosphatase<br>`alp` | 82 | 44 – 147 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Bilirubin, direct<br>`dbili` | 0.2 | ≤ 0.3 mg/dL | 3 µmol/L | `lfts` 35–65 min |
+| Alkaline phosphatase<br>`alp` | 82 | 30 – 130 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | **48** H | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 31 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 31 | 5 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Lipase<br>`lipase` | 34 | 10 – 60 U/L |   | `lipase` 30–60 min |
-| Cholesterol, total<br>`chol` | **251** H | < 200 mg/dL | 6.5 mmol/L | `lipids` 60–120 min |
-| LDL cholesterol (calc)<br>`ldl` | **168** H | < 100 mg/dL | 4.3 mmol/L | `lipids` 60–120 min |
-| HDL cholesterol<br>`hdl` | **34** L | 40 – 200 mg/dL | 0.9 mmol/L | `lipids` 60–120 min |
-| Triglycerides<br>`tg` | **245** H | < 150 mg/dL | 2.8 mmol/L | `lipids` 60–120 min |
+| Cholesterol, total<br>`chol` | **251** H | ≤ 200 mg/dL | 6.5 mmol/L | `lipids` 60–120 min |
+| LDL cholesterol (calc)<br>`ldl` | **168** H | ≤ 100 mg/dL | 4.3 mmol/L | `lipids` 60–120 min |
+| HDL cholesterol<br>`hdl` | **34** L | ≥ 40 mg/dL | 0.9 mmol/L | `lipids` 60–120 min |
+| Triglycerides<br>`tg` | **245** H | ≤ 150 mg/dL | 2.8 mmol/L | `lipids` 60–120 min |
 
 ### Cardiac
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Troponin T, high-sensitivity<br>`trop` | **76** HH<br>rises: **148** HH (1 h) → **292** HH (2 h) → **566** HH (3 h) → **1036** HH (4 h) → **2493** HH (6 h) → **4168** HH (12 h)<br>*logistic 9 → 4200, 50% at 330 min, width 80 min* | < 14 ng/L |   | `trop` 35–60 min |
-| Creatine kinase<br>`ck` | 147<br>rises: 176 (1 h) → **228** H (2 h) → **317** H (3 h) → **463** H (4 h) → **992** H (6 h) → **2482** H (12 h)<br>*logistic 110 → 2600, 50% at 420 min, width 100 min* | 30 – 200 U/L |   | `ck` 35–60 min |
-| NT-proBNP<br>`ntprobnp` | **410** H | < 125 pg/mL | 410 ng/L | `ntprobnp` 40–70 min |
+| Troponin T, high-sensitivity<br>`trop` | **76** HH<br>rises: **148** HH (1 h) → **292** HH (2 h) → **566** HH (3 h) → **1036** HH (4 h) → **2493** HH (6 h) → **4168** HH (12 h)<br>*logistic 9 → 4200, 50% at 330 min, width 80 min* | ≤ 14 ng/L |   | `trop` 35–60 min |
+| Creatine kinase<br>`ck` | 147<br>rises: 176 (1 h) → 228 (2 h) → **317** H (3 h) → **463** H (4 h) → **992** H (6 h) → **2482** H (12 h)<br>*logistic 110 → 2600, 50% at 420 min, width 100 min* | 45 – 250 U/L |   | `ck` 35–60 min |
+| NT-proBNP<br>`ntprobnp` | **410** H | ≤ 125 pg/mL | 410 ng/L | `ntprobnp` 40–70 min |
 
 ### Coagulation
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| D-dimer<br>`ddimer` | 0.42 | < 0.50 µg/mL FEU | 0.42 mg/L FEU | `ddimer` 35–60 min |
+| D-dimer<br>`ddimer` | 0.42 | ≤ 0.50 µg/mL FEU | 0.42 mg/L FEU | `ddimer` 35–60 min |
 | Prothrombin time<br>`pt` | 12.4 | 11.0 – 13.5 s |   | `coags` 30–55 min |
 | INR<br>`inr` | 1.0 | 0.8 – 1.1 |   | `coags` 30–55 min |
 | aPTT<br>`ptt` | 29 | 25 – 35 s |   | `coags` 30–55 min |
@@ -319,22 +319,22 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | 6 | < 10 mg/L |   | `crp` 35–60 min |
-| Procalcitonin<br>`pct` | 0.05 | < 0.10 ng/mL | 0.05 µg/L | `pct` 45–80 min |
+| C-reactive protein<br>`crp` | 6 | ≤ 10 mg/L |   | `crp` 35–60 min |
+| Procalcitonin<br>`pct` | 0.05 | ≤ 0.10 ng/mL | 0.05 µg/L | `pct` 45–80 min |
 
 ### Endocrine
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
 | Thyroid-stimulating hormone<br>`tsh` | 1.90 | 0.40 – 4.00 mIU/L |   | `tsh` 45–90 min |
-| Free T4<br>`ft4` | 1.20 | 0.80 – 1.80 ng/dL | 15 pmol/L | `tsh` 45–90 min |
-| Hemoglobin A1c<br>`a1c` | **8.4** H | 4.0 – 5.6 % | 92 mmol/mol | `a1c` 60–120 min |
+| Free T4<br>`ft4` | 1.20 | 0.80 – 1.80 ng/dL | 15.4 pmol/L | `tsh` 45–90 min |
+| Hemoglobin A1c<br>`a1c` | **8.4** H | 4.0 – 5.6 % | 68 mmol/mol | `a1c` 60–120 min |
 
 ### Toxicology
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Ethanol, serum<br>`etoh` | 0 | < 10 mg/dL | 0 mmol/L | `etoh` 30–60 min |
+| Ethanol, serum<br>`etoh` | 0 | ≤ 10 mg/dL | 0 mmol/L | `etoh` 30–60 min |
 | Urine drug screen (immunoassay)<br>`uds` | Negative for all classes tested | Negative for all classes tested |   | `uds` 40–70 min |
 
 ### Point of Care

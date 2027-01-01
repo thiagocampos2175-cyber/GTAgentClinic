@@ -23,6 +23,7 @@
  * people); the server only names where they should be. His lines go out as an aside (server/index.ts
  * only voices them, for this player; nothing in the session changes).
  */
+import { tr } from '../i18n';
 import * as THREE from 'three';
 import type { LayoutDef, PropDef } from '../../../shared/layout';
 import type { CameraMode } from '../../../shared/types';
@@ -969,7 +970,7 @@ export class Payment {
   private updateChip() {
     if (!this.chip) return;
     const text = this.dueText();
-    this.chip.textContent = text ?? '';
+    this.chip.textContent = tr(text ?? '');
     this.chip.classList.toggle('on', !!text);
   }
 

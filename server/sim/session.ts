@@ -36,6 +36,7 @@ import type {
   Priority,
   VitalsEntry,
 } from '../../shared/types';
+import { englishCues } from '../../shared/i18n/cues';
 import { UNAVAILABLE_RESULT, computeFlag, formatLabValue, formatVitalsLine, labUnit, map as mapOf, spokenVitals } from '../../shared/units';
 import type { NpcBrain } from '../npc/brain';
 import { route, routeLength, Walker, WALK_SPEED } from './walker';
@@ -293,6 +294,8 @@ export class GameSession {
   gloved = false;
   ended = false;
   endedAt?: number;
+  /** what ended it, in words (shown in the debrief of an AI doctor's shift) */
+  endReason?: string;
   private timers: { t: number; seq: number; fn: () => void }[] = [];
   /** Patients physically on their way out, with the game seconds per real second used for their ETA. */
   private homeExits = new Map<PatientState, number>();
@@ -1236,7 +1239,7 @@ export class GameSession {
       const value = this.labValue(p, an, o.collectedAt, prior);
       const flag = computeFlag(an, value, p.c.patient.sex);
       p.labs.push({ id: `r${++this.seq}`, orderId: o.id, patientId: p.id, analyte: an, value, collectedAt: o.collectedAt, resultedAt: this.t, flag });
-      if (flag === 'HH' || flag === 'LL') crits.push(`${ANALYTES[an]?.short ?? an} ${formatLabValue(an, value, 'US')} ${labUnit(an, 'US')}`);
+      if (flag === 'HH' || flag === 'LL') crits.push(`${ANALYTES[an]?.short ?? an} ${formatLabValue(an, value, this.settings.units)} ${labUnit(an, this.settings.units)}`.trim());
     }
     o.status = 'Resulted';
     o.resultedAt = this.t;
@@ -1749,8 +1752,8 @@ export class GameSession {
       if (e.signedAt !== undefined) return { ok: false, message: 'ECG already signed.' };
       e.signedAt = this.t;
       e.physicianRead = interpretation;
-      const read = ` ${interpretation.toLowerCase()} `;
-      this.logEvent({ kind: 'ecg_signed', pid: p.id, id: ecgId, correct: ecgReadCorrect(read, p.c.ecg.readKeywords) });
+      const reads = this.settings.lang === 'es' ? [interpretation, englishCues(interpretation)] : [interpretation];
+      this.logEvent({ kind: 'ecg_signed', pid: p.id, id: ecgId, correct: reads.some((r) => ecgReadCorrect(r, p.c.ecg.readKeywords)) });
       if (p.firstContactT === undefined) p.firstContactT = this.t;
       this.touch(p);
       return { ok: true, message: `ECG signed at ${this.clock()}.` };
@@ -1954,6 +1957,7 @@ export class GameSession {
     if (this.ended) return;
     this.ended = true;
     this.endedAt = this.t;
+    this.endReason = reason;
     for (const s of this.safety) if (s.status === 'pending' || s.status === 'active') s.status = s.status === 'active' ? 'missed' : 'na';
     this.emit({ kind: 'toast', text: `${reason} — preparing your debrief…`, tone: 'info' });
     this.emit({ kind: 'ended' });

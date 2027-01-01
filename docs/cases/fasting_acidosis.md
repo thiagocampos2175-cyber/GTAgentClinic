@@ -146,11 +146,11 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | **24** H | 7 – 20 mg/dL | 8.6 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.90 | 0.59 – 1.04 mg/dL | 80 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 72 | 70 – 140 mg/dL | 4.0 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Anion gap<br>`agap` | **25** H | 8 – 16 mEq/L | 25 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | **1.4** L | 1.7 – 2.2 mg/dL | 0.58 mmol/L | `mg` 30–60 min |
+| Anion gap<br>`agap` | **25** H | 7 – 15 mEq/L | 25 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
+| Magnesium<br>`mg` | **1.4** L | 1.7 – 2.4 mg/dL | 0.58 mmol/L | `mg` 30–60 min |
 | Phosphorus<br>`phos` | **2.0** L | 2.5 – 4.5 mg/dL | 0.65 mmol/L | `phos` 30–60 min |
 | Lipase<br>`lipase` | 36 | 10 – 60 U/L |   | `lipase` 30–60 min |
-| Beta-hydroxybutyrate<br>`bhb` | **6.4** H | < 0.6 mmol/L |   | `ketones` 15–30 min |
+| Beta-hydroxybutyrate<br>`bhb` | **6.4** H | ≤ 0.6 mmol/L |   | `ketones` 15–30 min |
 
 ### Blood Gas
 

@@ -1,6 +1,7 @@
 /**
  * WebSocket client. One connection per tab; actions are request/response via reqId.
  */
+import { lang, tr } from './i18n';
 import { cancelStartupLook } from './startupLook';
 import type { NpcSelection } from '../../shared/llm';
 import type { Action, ActionResult, ClientMsg, GameSettings, ServerMsg } from '../../shared/types';
@@ -19,7 +20,27 @@ import { recoverRadioClues } from '../../shared/nightRadio';
 import { finishRotation, type SlotInfo } from '../../shared/saveGame';
 import { restoredPanel, soloRadioClue, recordBedsideAction, finishHandAction, lostAndFound, returnedBelonging, newCareer, nightSouvenir, playerSave, reconnectRotation, rememberRotation, saveOwner } from './rotation';
 
+/**
+ * What people say is translated as it arrives, not when it is drawn: the bubble, the transcript and
+ * the voice share one text and reveal it letter by letter (ui/captions.ts).
+ */
+function translateTalk(msg: ServerMsg): ServerMsg {
+  if (lang === 'en') return msg;
+  const lines = <T extends { speaker: string; text: string }>(all: T[]) => all.map((l) => (l.speaker === 'player' ? l : { ...l, text: tr(l.text) }));
+  if (msg.type === 'state') return { ...msg, view: { ...msg.view, conversations: msg.view.conversations.map((c) => ({ ...c, lines: lines(c.lines) })) } };
+  if (msg.type === 'watcher_chat') return { ...msg, thread: { ...msg.thread, lines: lines(msg.thread.lines) } };
+  if (msg.type === 'event' && msg.event.kind === 'speech') return { ...msg, event: { ...msg.event, text: tr(msg.event.text) } };
+  return msg;
+}
+
+/** something other than the WebSocket that answers this client: the engine inside the browser (web/src/engine.ts) */
+export interface LocalTransport {
+  connect(): void;
+  send(msg: ClientMsg): void;
+}
+
 class GameClient {
+  private local: LocalTransport | null = null;
   private demo = browserDemo ? new DemoTransport(msg => this.onMessage(msg)) : null;
   /** the shift these messages belong to: a loaded save names it before its first state arrives */
   private sessionId: string | null = null;
@@ -32,15 +53,25 @@ class GameClient {
   /** true between start/resume and the first state message — otherwise stray states are ignored on the menu */
   private awaiting = false;
 
+  /** play against an engine in this page instead of a server; call before connect() */
+  useLocal(make: (emit: (msg: ServerMsg) => void) => LocalTransport) {
+    this.local = make((msg) => this.onMessage(msg));
+  }
+
   connect() {
     if (store.get().mock) return;
+    if (this.local) {
+      this.local.connect();
+      store.set({ connected: true });
+      return;
+    }
     if (this.demo) {
       this.demo.connect();
       store.set({ connected: true });
       return;
     }
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    const ws = new WebSocket(`${proto}://${location.host}/ws?lang=${lang}`);
     this.ws = ws;
     ws.onopen = () => {
       this.retry = 0;
@@ -62,7 +93,8 @@ class GameClient {
   }
 
   send(msg: ClientMsg) {
-    if (this.demo) this.demo.send(msg);
+    if (this.local) this.local.send(msg);
+    else if (this.demo) this.demo.send(msg);
     else if (this.ws && this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg));
     else this.queue.push(msg);
   }
@@ -101,6 +133,7 @@ class GameClient {
   }
 
   start(mapId: string, playerName: string, settings?: Partial<GameSettings>, seed?: number, npc?: NpcSelection, continueRotation = false) {
+    if (lang !== 'en') settings = { ...settings, lang };
     if (this.demo) {
       stopSpeaking();
       store.set({ solo: false, loadedWorld: null, speech: {}, distances: {}, inspect: null, prompt: null, toasts: [], tabletMin: false });
@@ -182,7 +215,8 @@ class GameClient {
     this.send({ type: 'chart', patientId });
   }
 
-  private onMessage(msg: ServerMsg) {
+  private onMessage(incoming: ServerMsg) {
+    const msg = translateTalk(incoming);
     switch (msg.type) {
       case 'slots':
         store.set({ slots: msg.slots, slotBusy: false });
@@ -223,6 +257,8 @@ class GameClient {
         const wasAwaiting = this.awaiting;
         this.awaiting = false;
         store.set((s) => ({ view: msg.view, screen: wasAwaiting && s.screen !== 'debrief' ? 'game' : s.screen === 'menu' ? 'game' : s.screen }));
+        // resumed or loaded in another language: the characters follow the interface
+        if (wasAwaiting && !this.demo && !msg.view.driver && (msg.view.settings.lang ?? 'en') !== lang) this.settings({ lang });
         // refresh any chart we already hold when its version moved
         const charts = store.get().charts;
         for (const [pid, v] of Object.entries(msg.view.chartVersions)) {

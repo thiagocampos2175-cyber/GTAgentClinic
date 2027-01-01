@@ -137,13 +137,13 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | Creatinine<br>`creat` | 1.02 | 0.74 – 1.35 mg/dL | 90 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | 12 | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 18 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 18 | 5 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Cardiac
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Creatine kinase<br>`ck` | 114 | 30 – 200 U/L |   | `ck` 35–60 min |
+| Creatine kinase<br>`ck` | 114 | 45 – 250 U/L |   | `ck` 35–60 min |
 
 ### Coagulation
 
@@ -157,7 +157,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **61** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **61** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ## Imaging
 

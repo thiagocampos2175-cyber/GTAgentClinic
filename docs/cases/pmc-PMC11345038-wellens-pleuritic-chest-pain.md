@@ -131,7 +131,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Troponin T, high-sensitivity<br>`trop` | **220** HH<br>then **182** HH (2 h) (linear between points) | < 14 ng/L |   | `trop` 35–60 min |
+| Troponin T, high-sensitivity<br>`trop` | **220** HH<br>then **182** HH (2 h) (linear between points) | ≤ 14 ng/L |   | `trop` 35–60 min |
 
 ## Imaging
 

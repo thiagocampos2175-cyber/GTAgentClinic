@@ -2,6 +2,42 @@
 
 All notable changes to GTAgentClinic, newest first, in the style of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased (Spanish edition)
+
+### Added
+
+- **Case practice page (`web/`), without the 3D world.** `npm run web` opens all 111 cases and the multi-patient shifts in Spanish, on a computer or a phone. It runs the game's own simulation inside the browser, with no server, so the same actions and seed give the same debrief. Talk, examine, order, call, diagnose and decide as in the game; unfinished cases and saves stay in the browser. New: a learning mode (graded hints, pause) and an assessment mode (neither, and no search by diagnosis), a live differential, a reflection before the score, and your route next to the case's key actions. Characters follow the script, or Gemini, OpenAI or Claude with the visitor's own API key: it stays in the tab's memory, and a small relay passes it on without storing or logging it. For practice, not for exams: the answers travel to the browser. Guide: [docs/es/pagina-casos.md](docs/es/pagina-casos.md).
+- **The game in Spanish.** Spanish is the default; the title screen switches between Español and English. Menus, tablet, AgentChart, orders, examination, 3D signs, the debrief and the five cases of Orientation Day and Night Shift are translated. Scripted characters understand questions, orders, diagnoses and ECG readings written in Spanish, and answer in Spanish. With a language model, characters are asked to speak Spanish. Dictation and the browser's voices are Spanish too.
+- Practice cases can be searched by presenting complaint in Spanish.
+- All 111 cases are in Spanish: what patients, relatives and phone contacts say, results, findings, scoring and teaching. Diagnoses written in Spanish are recognized in every case, and scripted patients of the case library understand questions and explanations in Spanish.
+- Spanish guide: [docs/es/README.md](docs/es/README.md).
+- **Gemini API** as a connection for patients, families and staff: set `GEMINI_API_KEY`, then pick it on the title screen or start with `--llm gemini`. On a Mac, `npm run gemini` keeps the key in the Keychain. Shows tokens, not dollars.
+- An AI doctor started from the Spanish interface speaks, documents and thinks aloud in Spanish.
+
+### Changed
+
+- **SI units by default in Spanish**, on the practice page and in the game (a choice you made before is kept). Laboratory values inside case texts and critical calls follow the chosen units too.
+- Reference ranges checked against published lists. Corrected: anion gap, magnesium, ALP, ALT, CK (by sex), HDL (by sex, no upper limit), ESR (by sex) and eosinophils. A result equal to a critical limit is now critical. Respiratory rate above 20 or below 12 and SpO₂ below 94% are highlighted. Sources: [docs/es/intervalos.md](docs/es/intervalos.md). Cases saved before this may not open.
+- **AI characters tell "I don't have that" from "I don't know".** Asked about something the case doesn't say, a patient used to deny it, which could teach a false negative. Now they deny only what they would feel themselves, and otherwise say they don't know. Allergies and medicines missing from a patient's facts come from the chart. Patients ask about words they wouldn't know.
+- An AI patient, relative or attending who names the diagnosis before you do is replaced by the scripted reply.
+- `npm run gemini:prueba` asks AI patients a fixed set of questions under the old and the new instructions, and writes the answers side by side.
+- A Codex AI doctor no longer goes off shift when Codex pauses or reconnects: it goes on until the shift is over. The debrief says what ended an AI doctor's shift, such as a used-up plan limit.
+- Codex and vLLM doctors get 400 actions per shift (was 250) and are told when few are left, so they close the shift themselves. Reaching the limit no longer counts as a failure.
+- Characters on Codex send about 40% less prompt text per line: Codex's coding extras (sub-agents, skills, sandbox notes) are left out.
+- Spanish is now Latin American, in everyday and medical language. Word choices: [docs/es/glosario.md](docs/es/glosario.md).
+- The debrief no longer mixes English into a Spanish report.
+- Speech bubbles, name tags and hints in the 3D world go through the same translation as the rest of the interface.
+- In Spanish, characters use the browser's voices instead of the recorded English ones.
+- Urosepsis teaching follows the 2026 Surviving Sepsis Campaign (screening tools, MAP target from age 65), and the carbon monoxide case follows the 2025 ACEP policy.
+
+### Fixed
+
+- Order entry: long category labels (INTERCONSULTA) no longer run over the order's name.
+- Trend charts: an HbA1c change in SI units no longer includes the conversion's offset, and axis and critical values are rounded like the results.
+- Practice page on a phone: the chart summary's cards keep their full width.
+- HbA1c in SI units: the NGSP–IFCC conversion was missing its offset (8.4% showed as 92 instead of 68 mmol/mol).
+- Clinical text: penicillin–cephalosporin cross-reactivity, timolol in severe COPD, and the ICD-10-CM codes for hypoglycemia in type 1 diabetes and swimmer's ear. Every change and its source: [docs/es/revision-clinica.md](docs/es/revision-clinica.md).
+
 ## 0.4.0 – 2026-12-19
 
 ### Added

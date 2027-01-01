@@ -8,6 +8,7 @@ import type { PlayerSave, SlotInfo } from './saveGame';
  * same views and send the same Action union — that parity is what makes the game
  * usable as an agent-training environment.
  */
+import type { Lang } from './i18n/translate';
 import type { NpcSelection } from './llm';
 
 // ───────────────────────────── basics ─────────────────────────────
@@ -65,7 +66,11 @@ export interface LabAnalyteDef {
   unitSI?: string;
   /** multiply conventional value by this to get SI */
   toSI?: number;
+  /** then add this (HbA1c: IFCC = 10.93 × NGSP − 23.5) */
+  offsetSI?: number;
   ref?: [number, number] | { M: [number, number]; F: [number, number] };
+  /** a high value is not abnormal (HDL): the upper limit only bounds the healthy values that the lab makes up */
+  openHigh?: boolean;
   critLow?: number;
   critHigh?: number;
   decimals?: number;
@@ -915,10 +920,12 @@ export interface GameSettings {
   units: UnitSystem;
   tts: boolean;
   hints: boolean;
+  /** language the characters speak and understand (default English) */
+  lang?: Lang;
 }
 
 export interface LlmStatus {
-  provider: 'claude-code' | 'anthropic-api' | 'codex' | 'openai-api' | 'vllm' | 'offline';
+  provider: 'claude-code' | 'anthropic-api' | 'codex' | 'openai-api' | 'gemini' | 'vllm' | 'offline';
   label: string;
   model?: string;
   ok: boolean;
@@ -1092,6 +1099,8 @@ export interface DriverView {
   model?: string;
   /** launched from the menu (POST /api/observe): the server owns the process and can stop it */
   observe?: boolean;
+  /** once the shift is over: what ended it */
+  endReason?: string;
   /** real-time pause between the agent's actions so watchers can follow (seconds, 0 = none) */
   paceSec?: number;
 }

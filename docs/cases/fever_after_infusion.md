@@ -147,10 +147,10 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Mean corpuscular volume<br>`mcv` | 90 | 80 – 100 fL |   | `cbc` 20–45 min |
 | Platelet count<br>`plt` | **88** L | 150 – 400 x10³/µL | 88 x10⁹/L | `cbc` 20–45 min |
 | Neutrophils<br>`neut` | **18** L | 40 – 70 % |   | `cbc` 20–45 min |
-| Bands<br>`bands` | 0 | < 5 % |   | `cbc` 20–45 min |
+| Bands<br>`bands` | 0 | ≤ 5 % |   | `cbc` 20–45 min |
 | Lymphocytes<br>`lymph` | **72** H | 20 – 40 % |   | `cbc` 20–45 min |
 | Monocytes<br>`mono` | 8 | 2 – 8 % |   | `cbc` 20–45 min |
-| Eosinophils<br>`eos` | 2 | 1 – 4 % |   | `cbc` 20–45 min |
+| Eosinophils<br>`eos` | 2 | ≤ 4 % |   | `cbc` 20–45 min |
 
 ### Chemistry
 

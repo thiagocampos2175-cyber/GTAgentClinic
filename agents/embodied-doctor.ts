@@ -7,6 +7,7 @@ import { chromium, type Browser } from 'playwright';
 import { z } from 'zod';
 import { CLAUDE_MODELS, detectProvider, LlmError, type LlmProvider, type LlmCallUsage } from '../server/llm/provider';
 import { addTotals, callTotals, emptyTotals } from '../server/usage';
+import { spanish } from './language';
 import { playInputs, decision, systemPrompt, viewport } from './embodiedControls';
 
 const argument = (key: string) => process.argv[process.argv.indexOf(key) + 1];
@@ -45,6 +46,7 @@ const schema = z.toJSONSchema(decision, { override: ({ jsonSchema: s }) => {
 delete schema.$schema;
 
 async function run() {
+  url.searchParams.set('lang', spanish ? 'es' : 'en');
   url.searchParams.set('doctorCamera', process.env.AGENTCLINIC_DRIVER_CAMERA === 'first' ? 'first' : 'third');
   if (!token || !process.send) throw Error('Start the embodied doctor from Watch an AI doctor.');
   provider = await detectProvider(source, {});

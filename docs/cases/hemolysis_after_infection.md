@@ -156,9 +156,9 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | **25** H | 7 – 20 mg/dL | 8.9 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 1.20 | 0.74 – 1.35 mg/dL | 106 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Bilirubin, total<br>`tbili` | **5.8** H | 0.1 – 1.2 mg/dL | 99 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
-| Bilirubin, direct<br>`dbili` | **0.5** H | < 0.3 mg/dL | 9 µmol/L | `lfts` 35–65 min |
+| Bilirubin, direct<br>`dbili` | **0.5** H | ≤ 0.3 mg/dL | 9 µmol/L | `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | **52** H | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 25 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 25 | 5 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Urinalysis
 
@@ -168,7 +168,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Color<br>`ua_color` | **Tea-colored** | Yellow |   | `ua` 20–45 min |
 | Specific gravity<br>`ua_sg` | 1.025 | 1.005 – 1.030 |   | `ua` 20–45 min |
 | Blood, urine<br>`ua_blood` | **3+** | Negative |   | `ua` 20–45 min |
-| RBC, urine<br>`ua_rbc` | 0–2 | < 2 /hpf |   | `ua` 20–45 min |
+| RBC, urine<br>`ua_rbc` | 0–2 | ≤ 2 /hpf |   | `ua` 20–45 min |
 
 ## Imaging
 

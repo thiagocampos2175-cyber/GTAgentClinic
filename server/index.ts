@@ -26,10 +26,11 @@ import { isLocalAddress, requireLocalSelection, selectedProvider } from './llm/s
 import type { LlmProvider } from './llm/provider';
 import { NpcBrain } from './npc/brain';
 import { watcherMessage } from './npc/watcher';
+import { caseTextInSpanish } from './i18n';
 import { type EmbodiedRun, ObserveManager, readJsonCapped, readRunFile } from './observe';
 import { createGuard, flagValues, splitList } from './security';
 import { catalogText, contactsText, observationText } from './sim/agentText';
-import { attachAiDoctor, feedFromEvent, isAgentSession, narrationEntries, narrationRequest, paced, recordAction, setPace, systemNote, takeFeedDirty, type AgentDriver } from './sim/aiDoctor';
+import { driverView, attachAiDoctor, feedFromEvent, isAgentSession, narrationEntries, narrationRequest, paced, recordAction, setPace, systemNote, takeFeedDirty, type AgentDriver } from './sim/aiDoctor';
 import { debrief } from './sim/scoring';
 import { SaveSlots, validOwner } from './saveSlots';
 import { ShiftJournal } from './sim/shiftJournal';
@@ -224,7 +225,7 @@ function finish(run: Run) {
     mkdirSync(DATA, { recursive: true });
     writeFileSync(
       path.join(DATA, `${s.id}.json`),
-      JSON.stringify({ version: VERSION, map: s.scenario.id, seed: s.seed, player: s.playerName, mode: s.mode, ...(run.embodied ? { controlMode: 'embodied', observations: run.embodied.observations, doctor: { source: run.embodied.source, model: run.embodied.model, maxTurns: run.embodied.maxTurns, initialCamera: run.embodied.camera } } : isAgentSession(s) ? { controlMode: 'clinical' } : {}), llm: s.brain.status.provider, createdAt: new Date(s.createdAt).toISOString(), actions: run.actions, log: s.log, debrief: d, usage: usage.sessionSnapshot(s.id, s.brain.status.provider), ...(isAgentSession(s) ? { narration: narrationEntries(s) } : {}) }, null, 1),
+      JSON.stringify({ version: VERSION, map: s.scenario.id, seed: s.seed, player: s.playerName, mode: s.mode, ...(run.embodied ? { controlMode: 'embodied', observations: run.embodied.observations, doctor: { source: run.embodied.source, model: run.embodied.model, maxTurns: run.embodied.maxTurns, initialCamera: run.embodied.camera } } : isAgentSession(s) ? { controlMode: 'clinical' } : {}), llm: s.brain.status.provider, createdAt: new Date(s.createdAt).toISOString(), actions: run.actions, log: s.log, ...(isAgentSession(s) ? { endReason: driverView(s).endReason } : {}), debrief: d, usage: usage.sessionSnapshot(s.id, s.brain.status.provider), ...(isAgentSession(s) ? { narration: narrationEntries(s) } : {}) }, null, 1),
     );
     takeFeedDirty(s);
   } catch (e) {
@@ -264,7 +265,7 @@ const observe = new ObserveManager({
   baseUrl: `http://${['0.0.0.0', '::', ''].includes(HOST) ? '127.0.0.1' : HOST.includes(':') ? `[${HOST}]` : HOST}:${PORT}`,
   runsDir: DATA,
   maps: () => mapIds,
-  createSession: async (o) => createRun({ mapId: o.mapId, seed: o.seed, playerName: o.label, mode: o.embodied ? 'realtime' : 'step', embodied: o.embodied, llm: o.offlineNpcs ? 'offline' : undefined, npcBrain: await selectBrain(o.npc, '127.0.0.1'), driver: o.embodied ? undefined : { label: o.label, model: o.model, observe: true }, paceSec: o.paceSec }).session.id,
+  createSession: async (o) => createRun({ mapId: o.mapId, seed: o.seed, playerName: o.label, mode: o.embodied ? 'realtime' : 'step', embodied: o.embodied, llm: o.offlineNpcs ? 'offline' : undefined, npcBrain: await selectBrain(o.npc, '127.0.0.1'), driver: o.embodied ? undefined : { label: o.label, model: o.model, observe: true }, paceSec: o.paceSec, settings: o.lang ? { lang: o.lang } : undefined }).session.id,
   endSession: (id, reason) => {
     const r = runs.get(id);
     if (!r || r.saved) return;
@@ -479,8 +480,11 @@ setInterval(() => {
 
 // ───────────────────────────── WebSocket ─────────────────────────────
 
+/** sockets of players who read the game in Spanish (/ws?lang=es): case texts are translated here, so they stay out of the client's bundle */
+const spanish = new WeakSet<WebSocket>();
+
 function send(ws: WebSocket, msg: ServerMsg) {
-  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(spanish.has(ws) ? caseTextInSpanish(msg, boundRun.get(ws)?.session.settings.units) : msg));
 }
 
 /** the run each socket is bound to */
@@ -501,6 +505,7 @@ function bind(ws: WebSocket, run: Run) {
 }
 
 function onSocket(ws: WebSocket, req: http.IncomingMessage) {
+  if (new URL(req.url ?? '/', 'http://localhost').searchParams.get('lang') === 'es') spanish.add(ws);
   send(ws, { type: 'welcome', version: VERSION, llm: llmStatus(), online, maps: mapSummaries, tts: tts.mode, ...(tts.note ? { ttsNote: tts.note } : {}) });
   let run: Run | null = null;
   async function createSoloRun(opts: Pick<Parameters<typeof createRun>[0], 'owner' | 'mapId' | 'seed' | 'playerName' | 'settings' | 'npc' | 'roster'>) {
@@ -708,7 +713,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, url: URL
       if (!local) return json(res, 403, { error: 'Only the computer running the game can switch between online and offline.' }), true;
       const b = await body(req);
       if (typeof b.online !== 'boolean') return json(res, 400, { error: 'online must be true or false' }), true;
-      if (b.use !== undefined && !(['api', 'claude-code', 'codex', 'openai-api', 'vllm', 'none'] as unknown[]).includes(b.use)) return json(res, 400, { error: 'use must be api, claude-code, codex, openai-api, vllm or none' }), true;
+      if (b.use !== undefined && !(['api', 'claude-code', 'codex', 'openai-api', 'gemini', 'vllm', 'none'] as unknown[]).includes(b.use)) return json(res, 400, { error: 'use must be api, claude-code, codex, openai-api, gemini, vllm or none' }), true;
       if (b.consent !== undefined && b.consent !== 'claude-code' && b.consent !== 'codex') return json(res, 400, { error: 'consent must be claude-code or codex' }), true;
       let model: string | undefined;
       let custom: CustomApiConfig | undefined;

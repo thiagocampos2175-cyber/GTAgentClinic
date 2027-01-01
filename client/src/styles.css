@@ -327,6 +327,7 @@ kbd { font-family: var(--mono); font-size: 11px; background: rgba(255,255,255,0.
 .menu-title { line-height: 0; }
 .menu-wordmark { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55)); }
 .menu-logo p { margin: 4px 0 0; color: var(--ac-text-dim); }
+.menu-lang { width: 190px; margin: 10px 0 4px; }
 .menu-logo .menu-disclaimer { margin-top: 28px; max-width: 34em; color: var(--ac-text); line-height: 1.5; }
 .menu-disclaimer strong { display: block; margin-bottom: 4px; }
 @media (max-width: 1099px) {

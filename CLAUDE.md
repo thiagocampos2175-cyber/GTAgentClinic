@@ -9,6 +9,7 @@ npm run typecheck
 npx vitest run                     # unit tests (tests/*.test.ts)
 npm run build                      # client bundle + secret scan
 node scripts/notices.mjs --check   # THIRD_PARTY_NOTICES.md is current
+npm run build:web && npx tsx tests/web-parity-e2e.ts   # practice page scores like the game (also web-e2e)
 npx tsx tests/movement-e2e.ts      # GPU e2e in headless Chromium (also tablet-e2e, fullscreen-e2e, …)
 ```
 
@@ -25,6 +26,7 @@ npx tsx tests/movement-e2e.ts      # GPU e2e in headless Chromium (also tablet-e
 - `client/src/ui/`: React UI: HUD, main menu, the tablet (`NpcPanel`, `Chat`), AgentChart EHR (`ui/ehr/`), debrief, usage chip, full screen. `client/src/net.ts` (WebSocket), `client/src/store.ts` (state).
 - `shared/`: types (the `Action` union, views, protocol), clinical catalog, units, layout, usage helpers; used by both sides.
 - `content/cases/`: each case's hidden truth (persona, physiology, labs, imaging, scoring); `content/scenarios.ts` (maps); `content/library/` (case library).
+- `web/`: the practice page without 3D (Spanish). `web/engine/` runs `server/sim` and `content/` in a Web Worker and speaks the server's messages; `web/src/` is the page, reusing `client/src/ui/`; `web/shims/` replaces the few Node-only modules; `web/server/npc.ts` relays an AI turn with the visitor's own key and must never store or log it. Built by `vite.web.config.ts` (`npm run web`, `npm run build:web`).
 - `tests/`: vitest (`*.test.ts`) and GPU e2e scripts (`*-e2e.ts`, built on `tests/harness.ts`).
 - `agents/` (REST client, demo agent, MCP server, Claude-as-doctor), `scripts/` (install.sh, Mac launcher, voices, assets, secret scan, notices), `docs/`.
 
@@ -33,7 +35,7 @@ npx tsx tests/movement-e2e.ts      # GPU e2e in headless Chromium (also tablet-e
 - Strict TypeScript, ES modules; `tsx` runs the server without a build step. Follow the style around you: small functions, comments that say why.
 - A new player capability is an `Action` variant (`shared/types.ts`) handled in `server/sim/session.ts`, so the 3D UI, REST and MCP all get it.
 - Randomness only through the session's seeded generator; LLM replies change the simulation only through validated structured actions.
-- Never import `content/` from `client/`.
+- Never import `content/` from `client/`. The one exception is `web/engine/`, the practice page's worker: its diagnoses reach the browser, so it is for practice, never for exams. `web/src/` must not import `content/` either.
 - Prose in docs and UI: clear and short.
 
 ## Visual QA

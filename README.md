@@ -1,3 +1,5 @@
+> 🇪🇸 **Versión en español.** Esta copia modifica [GTAgentClinic](https://github.com/eth-medical-ai-lab/GTAgentClinic) para jugar en español. Guía de instalación y uso: [docs/es/README.md](docs/es/README.md).
+
 <p align="center"><img src="site/img/wordmark.png" alt="GTAgentClinic" width="560"></p>
 
 <p align="center">
@@ -70,6 +72,7 @@ Use **AI dialogue → Change…** on the title screen to choose a default connec
 | **Anthropic API** | Set `ANTHROPIC_API_KEY` before starting the server | Billed to your API account. |
 | **Codex login** | After package installation, run `npx codex login` in the game folder | ChatGPT login uses plan allowance; API key login uses API billing. |
 | **OpenAI API** | Set `OPENAI_API_KEY` before starting the server | Billed separately from a ChatGPT subscription. |
+| **Gemini API** | Set `GEMINI_API_KEY` before starting the server | Free tier or billed to your Google project. The free tier lets Google use the conversation. |
 | **Custom API (OpenAI-compatible)** | Enter a server URL and model; set `LOCAL_API_KEY` if required | Depends on your server or hosting provider. |
 
 **No default** keeps NPCs scripted unless a shift selects a connection. Login use requires your consent. Setup steps and model requirements: [model sources](docs/LLM_SOURCES.md).

@@ -31,14 +31,14 @@ const BLOCKED = new Set([...NOVELTY_VOICES, ...ELOQUENCE_VOICES].map((n) => n.to
 
 /** Known system voices by sex (a fact about the voice catalog, not about any NPC). */
 const FEMALE = new Set(
-  'samantha karen moira tessa tara veena sangeeta lekha isha allison ava susan zoe noelle joelle serena kate fiona martha catherine nicky zira hazel aria jenny sonia libby michelle emma ana natasha clara jane sara nancy heera neerja molly maisie hayley elizabeth cora monica amber ashley salli joanna kendra kimberly ivy kajal ruth olivia aditi raveena'.split(' '),
+  'samantha karen moira tessa tara veena sangeeta lekha isha allison ava susan zoe noelle joelle serena kate fiona martha catherine nicky zira hazel aria jenny sonia libby michelle emma ana natasha clara jane sara nancy heera neerja molly maisie hayley elizabeth cora monica amber ashley salli joanna kendra kimberly ivy kajal ruth olivia aditi raveena monica mónica paulina marisol angelica angélica soledad francisca isabela jimena helena laura sabina elvira dalia'.split(' '),
 );
 const MALE = new Set(
-  'daniel rishi aman alex tom evan nathan oliver arthur lee gordon aaron david mark george guy ryan christopher eric roger steffan andrew brian thomas william liam mitchell prabhat connor brandon jacob tony davis jason matthew joey justin kevin russell geraint'.split(' '),
+  'daniel rishi aman alex tom evan nathan oliver arthur lee gordon aaron david mark george guy ryan christopher eric roger steffan andrew brian thomas william liam mitchell prabhat connor brandon jacob tony davis jason matthew joey justin kevin russell geraint jorge juan diego carlos pablo raul raúl alvaro álvaro'.split(' '),
 );
 /** normal-quality voices people know (Apple's built-ins, Windows desktop voices) */
 const KNOWN_NORMAL = new Set(
-  'samantha daniel karen moira tessa rishi aman tara alex allison ava susan tom zoe evan nathan noelle joelle serena kate oliver fiona arthur martha catherine gordon lee veena sangeeta david zira mark hazel george'.split(' '),
+  'samantha daniel karen moira tessa rishi aman tara alex allison ava susan tom zoe evan nathan noelle joelle serena kate oliver fiona arthur martha catherine gordon lee veena sangeeta david zira mark hazel george monica mónica paulina jorge juan diego soledad carlos angelica angélica marisol helena laura pablo sabina raul raúl'.split(' '),
 );
 
 /** "Eddy (English (UK))" → "Eddy", "Microsoft Aria Online (Natural) - English (United States)" → "Microsoft Aria Online" */
@@ -83,8 +83,14 @@ export function langRegion(lang: string): { lang: string; region: string } {
 }
 
 /** 3 exact accent, 2 close (GB ↔ IE/AU/NZ/ZA/Scotland, US ↔ CA), 1 other English */
-export function accentScore(want: VoiceLang, lang: string): number {
+export function accentScore(want: VoiceLang | string, lang: string): number {
   const { region } = langRegion(lang);
+  if (langRegion(want).lang === 'es') {
+    const own = langRegion(want).region;
+    if (region === own) return 3;
+    // Latin American accents are closer to each other than to Spain's
+    return own !== 'ES' && region !== 'ES' ? 2 : 1;
+  }
   const w = want === 'en-GB' ? 'GB' : 'US';
   if (region === w) return 3;
   if (w === 'GB' && ['IE', 'AU', 'NZ', 'ZA', 'SC'].includes(region)) return 2;
@@ -99,15 +105,15 @@ export function hash32(s: string): number {
 }
 
 /**
- * Best English, non-blocked voice for a speaker: sex match first, then quality class
+ * Best non-blocked voice in the wanted language for a speaker: sex match first, then quality class
  * (high-quality > known normal > other), then accent, then Premium/Natural over Enhanced/Google;
  * exact ties are spread across speakers by a stable hash of the speaker key.
  */
-export function pickBrowserVoice<V extends VoiceLike>(voices: readonly V[], want: { sex?: Sex; lang: VoiceLang }, key: string): V | null {
+export function pickBrowserVoice<V extends VoiceLike>(voices: readonly V[], want: { sex?: Sex; lang: VoiceLang | string }, key: string): V | null {
   let best: V | null = null;
   let bestScore: number[] = [];
   for (const v of voices) {
-    if (langRegion(v.lang).lang !== 'en' || isBlockedVoice(v)) continue;
+    if (langRegion(v.lang).lang !== langRegion(want.lang).lang || isBlockedVoice(v)) continue;
     const sex = voiceSex(v);
     const sexScore = !want.sex || !sex ? 1 : sex === want.sex ? 2 : 0;
     const q = voiceQuality(v);

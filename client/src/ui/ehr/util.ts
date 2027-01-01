@@ -76,6 +76,7 @@ export function weightDoseHint(dose: string | undefined, weightKg: number): stri
   return `= ${rounded} ${unit} for ${weightKg} kg`;
 }
 
+/** adult limits; their sources are in docs/es/intervalos.md */
 export function vitalAbnormal(key: string, v: number | undefined): boolean {
   if (v === undefined || Number.isNaN(v)) return false;
   switch (key) {
@@ -88,9 +89,9 @@ export function vitalAbnormal(key: string, v: number | undefined): boolean {
     case 'map':
       return v < 65;
     case 'rr':
-      return v > 22 || v < 10;
+      return v > 20 || v < 12;
     case 'spo2':
-      return v < 92;
+      return v < 94;
     case 'temp':
       return v >= 38 || v < 36;
     case 'pain':

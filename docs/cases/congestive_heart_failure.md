@@ -177,14 +177,14 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | 24 | 22 – 29 mEq/L | 24 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Blood urea nitrogen<br>`bun` | **29** H | 7 – 20 mg/dL | 10.4 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | **1.30** H | 0.59 – 1.04 mg/dL | 115 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 2.0 | 1.7 – 2.2 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 2.0 | 1.7 – 2.4 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
 
 ### Cardiac
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Troponin T, high-sensitivity<br>`trop` | 13<br>then 14 (1 h) → 13 (3 h) (linear between points) | < 14 ng/L |   | `trop` 35–60 min |
-| NT-proBNP<br>`ntprobnp` | **5460** H | < 125 pg/mL | 5460 ng/L | `ntprobnp` 40–70 min |
+| Troponin T, high-sensitivity<br>`trop` | 13<br>then 14 (1 h) → 13 (3 h) (linear between points) | ≤ 14 ng/L |   | `trop` 35–60 min |
+| NT-proBNP<br>`ntprobnp` | **5460** H | ≤ 125 pg/mL | 5460 ng/L | `ntprobnp` 40–70 min |
 
 ### Blood Gas
 

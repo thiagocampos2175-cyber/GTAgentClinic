@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { UsageTotals } from '../shared/types';
 import { childEnv, claudeCommand } from '../server/llm/provider';
 import { emptyTotals, fmtTokens, fmtUSD } from '../server/usage';
+import { LANGUAGE_RULE } from './language';
 import { describeToolCall, Narrator, parseDirectory, summarizeToolResult } from './narration';
 import { StreamUsageMeter } from './usageMeter';
 
@@ -55,7 +56,7 @@ const system = `You are an emergency-medicine resident playing a realistic ED si
 
 Medical learners watch you work in 3D and read your words live as a teaching transcript. So think aloud: before each action (or batch of actions) write one or two short sentences of explicit clinical reasoning — finding → interpretation → action, with the bed or patient named — e.g. "Bed 4: lactate 4.1 + SBP 84 → septic shock; 30 mL/kg crystalloid now, then norepinephrine if MAP stays < 65." Use real numbers and named criteria/scores when they drive the decision. No headings, no bullet lists, no long plans, never more than two sentences before an action.
 
-Finish with end_shift, then a 5-line reflection on the debrief: what went well, what you missed and why, and one lesson for next time.`;
+Finish with end_shift, then a 5-line reflection on the debrief: what went well, what you missed and why, and one lesson for next time.${LANGUAGE_RULE}`;
 
 const prompt = attachTo
   ? `Your shift is ready: call start_shift() to join it (map and seed are already set), then play it to the end.`

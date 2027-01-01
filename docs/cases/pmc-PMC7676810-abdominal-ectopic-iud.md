@@ -156,7 +156,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| hCG, quantitative (serum)<br>`hcg_q` | **1800** H | < 5 mIU/mL | 1800 IU/L | `hcg_q` 40–70 min |
+| hCG, quantitative (serum)<br>`hcg_q` | **1800** H | ≤ 5 mIU/mL | 1800 IU/L | `hcg_q` 40–70 min |
 
 ## Imaging
 

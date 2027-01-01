@@ -4,6 +4,8 @@ import { clockAt, dischargeStatus, DISPO_LABELS, type ConversationView, type Esc
 import { formatBP, formatVitalsLine } from '../../../shared/units';
 import { wardPerson } from '../../../shared/floors';
 import { nextRadioClue, RADIO_PIN } from '../../../shared/nightRadio';
+import { plain } from '../../../shared/i18n/cues';
+import { tr } from '../i18n';
 import { client } from '../net';
 import { store, useStore } from '../store';
 import { ChatInput, Transcript } from './Chat';
@@ -171,7 +173,7 @@ function emotionLabel(e: string) {
   return { pain: '😣 in pain', anxious: '😟 anxious', angry: '😠 frustrated', confused: '😵 confused', relieved: '😌 relieved', sad: '😢 upset', happy: '🙂 reassured', drowsy: '😴 drowsy' }[e] ?? e;
 }
 
-function TalkTab({ npc, conv, far, wait }: { npc: NpcView; conv?: ConversationView; far?: boolean; wait?: string }) {
+export function TalkTab({ npc, conv, far, wait }: { npc: NpcView; conv?: ConversationView; far?: boolean; wait?: string }) {
   const rotation = useStore(s => s.rotation);
   const solo = useStore(s => s.solo && s.view?.driver?.kind !== 'agent');
   const next = solo ? nextRadioClue(rotation) : undefined;
@@ -213,7 +215,7 @@ const drShort = (name: string) => (name.startsWith('Dr.') ? `Dr. ${name.split(' 
  * shows her on her way) or on the phone to talk it through (the phone opens with her on the line).
  * An optional one-line reason goes into her context and the debrief.
  */
-function EscalatePanel({ view, pid, onDone }: { view: PlayerView; pid: string; onDone: () => void }) {
+export function EscalatePanel({ view, pid, onDone }: { view: PlayerView; pid: string; onDone: () => void }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState<EscalationMode | null>(null);
   const att = view.npcs.find((n) => n.role === 'attending');
@@ -250,7 +252,7 @@ function EscalatePanel({ view, pid, onDone }: { view: PlayerView; pid: string; o
   );
 }
 
-function ExamTab({ view, pid, far }: { view: PlayerView; pid: string; far?: boolean }) {
+export function ExamTab({ view, pid, far }: { view: PlayerView; pid: string; far?: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
   const findings = view.examFindings[pid] ?? [];
@@ -258,7 +260,7 @@ function ExamTab({ view, pid, far }: { view: PlayerView; pid: string; far?: bool
   const groups = useMemo(() => {
     const g = new Map<string, typeof EXAM_MANEUVERS>();
     for (const m of EXAM_MANEUVERS) {
-      if (filter && !`${m.system} ${m.label}`.toLowerCase().includes(filter.toLowerCase())) continue;
+      if (filter && !plain(`${m.system} ${m.label} ${tr(m.system)} ${tr(m.label)}`).includes(plain(filter))) continue;
       g.set(m.system, [...(g.get(m.system) ?? []), m]);
     }
     return [...g.entries()];
@@ -313,7 +315,7 @@ const BEDSIDE_REQUESTS: [string, string][] = [
 ];
 const ORDER_DONE = new Set(['Completed', 'Final', 'Resulted', 'Given', 'Preliminary']);
 
-function BedsideTab({ view, npc }: { view: PlayerView; npc: NpcView }) {
+export function BedsideTab({ view, npc }: { view: PlayerView; npc: NpcView }) {
   const mon = Object.entries(view.monitors).find(([, m]) => m.patientId === npc.patientId)?.[1];
   const pid = npc.patientId!;
   const chart = useStore((s) => s.charts[pid]);
@@ -396,7 +398,7 @@ function BedsideTab({ view, npc }: { view: PlayerView; npc: NpcView }) {
   );
 }
 
-function PlanTab({ view, pid }: { view: PlayerView; pid: string }) {
+export function PlanTab({ view, pid }: { view: PlayerView; pid: string }) {
   const chart = useStore((s) => s.charts[pid]);
   const [text, setText] = useState('');
   useEffect(() => {

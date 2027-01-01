@@ -1,7 +1,8 @@
 /**
  * Clinical catalog: lab analytes, orderables (labs, imaging, meds, nursing,
  * consults), order sets and exam maneuvers. Values are adult reference ranges in
- * conventional (US) units with SI conversion factors. Costs are rough US
+ * conventional (US) units with SI conversion factors; the sources of each range are in
+ * docs/es/intervalos.md. Costs are rough US
  * charge-master–style figures used for stewardship scoring only.
  */
 import type { ExamManeuverDef, LabAnalyteDef, MedDef, OrderDef, OrderSetDef } from './types';
@@ -26,7 +27,7 @@ export const ANALYTES: Record<string, LabAnalyteDef> = Object.fromEntries(
     A({ code: 'bands', name: 'Bands', short: 'Bands %', section: 'Hematology', unit: '%', toSI: 1, unitSI: '%', ref: [0, 5], decimals: 0 }),
     A({ code: 'lymph', name: 'Lymphocytes', short: 'Lymph %', section: 'Hematology', unit: '%', toSI: 1, unitSI: '%', ref: [20, 40], decimals: 0 }),
     A({ code: 'mono', name: 'Monocytes', short: 'Mono %', section: 'Hematology', unit: '%', toSI: 1, unitSI: '%', ref: [2, 8], decimals: 0 }),
-    A({ code: 'eos', name: 'Eosinophils', short: 'Eos %', section: 'Hematology', unit: '%', toSI: 1, unitSI: '%', ref: [1, 4], decimals: 0 }),
+    A({ code: 'eos', name: 'Eosinophils', short: 'Eos %', section: 'Hematology', unit: '%', toSI: 1, unitSI: '%', ref: [0, 4], decimals: 0 }),
 
     // Chemistry
     A({ code: 'na', name: 'Sodium', short: 'Na', section: 'Chemistry', unit: 'mEq/L', unitSI: 'mmol/L', toSI: 1, ref: [135, 145], critLow: 120, critHigh: 160, decimals: 0 }),
@@ -37,25 +38,25 @@ export const ANALYTES: Record<string, LabAnalyteDef> = Object.fromEntries(
     A({ code: 'creat', name: 'Creatinine', short: 'Creat', section: 'Chemistry', unit: 'mg/dL', unitSI: 'µmol/L', toSI: 88.4, ref: { M: [0.74, 1.35], F: [0.59, 1.04] }, decimals: 2, decimalsSI: 0 }),
     A({ code: 'glu', name: 'Glucose', short: 'Glu', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.0555, ref: [70, 140], critLow: 50, critHigh: 450, decimals: 0, decimalsSI: 1 }),
     A({ code: 'ca', name: 'Calcium', short: 'Ca', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.2495, ref: [8.6, 10.3], critLow: 6.5, critHigh: 13, decimals: 1, decimalsSI: 2 }),
-    A({ code: 'agap', name: 'Anion gap', short: 'AG', section: 'Chemistry', unit: 'mEq/L', unitSI: 'mmol/L', toSI: 1, ref: [8, 16], decimals: 0 }),
-    A({ code: 'mg', name: 'Magnesium', short: 'Mg', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.4114, ref: [1.7, 2.2], critLow: 1.0, decimals: 1, decimalsSI: 2 }),
+    A({ code: 'agap', name: 'Anion gap', short: 'AG', section: 'Chemistry', unit: 'mEq/L', unitSI: 'mmol/L', toSI: 1, ref: [7, 15], decimals: 0 }),
+    A({ code: 'mg', name: 'Magnesium', short: 'Mg', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.4114, ref: [1.7, 2.4], critLow: 1.0, decimals: 1, decimalsSI: 2 }),
     A({ code: 'phos', name: 'Phosphorus', short: 'Phos', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.3229, ref: [2.5, 4.5], decimals: 1, decimalsSI: 2 }),
     A({ code: 'tprot', name: 'Total protein', short: 'T Prot', section: 'Chemistry', unit: 'g/dL', unitSI: 'g/L', toSI: 10, ref: [6.0, 8.3], decimals: 1, decimalsSI: 0 }),
     A({ code: 'alb', name: 'Albumin', short: 'Alb', section: 'Chemistry', unit: 'g/dL', unitSI: 'g/L', toSI: 10, ref: [3.5, 5.0], decimals: 1, decimalsSI: 0 }),
     A({ code: 'tbili', name: 'Bilirubin, total', short: 'T Bili', section: 'Chemistry', unit: 'mg/dL', unitSI: 'µmol/L', toSI: 17.1, ref: [0.1, 1.2], decimals: 1, decimalsSI: 0 }),
     A({ code: 'dbili', name: 'Bilirubin, direct', short: 'D Bili', section: 'Chemistry', unit: 'mg/dL', unitSI: 'µmol/L', toSI: 17.1, ref: [0.0, 0.3], decimals: 1, decimalsSI: 0 }),
-    A({ code: 'alp', name: 'Alkaline phosphatase', short: 'ALP', section: 'Chemistry', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: [44, 147], decimals: 0 }),
+    A({ code: 'alp', name: 'Alkaline phosphatase', short: 'ALP', section: 'Chemistry', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: [30, 130], decimals: 0 }),
     A({ code: 'ast', name: 'Aspartate aminotransferase', short: 'AST', section: 'Chemistry', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: [10, 40], decimals: 0 }),
-    A({ code: 'alt', name: 'Alanine aminotransferase', short: 'ALT', section: 'Chemistry', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: [7, 56], decimals: 0 }),
+    A({ code: 'alt', name: 'Alanine aminotransferase', short: 'ALT', section: 'Chemistry', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: { M: [5, 40], F: [5, 35] }, decimals: 0 }),
     A({ code: 'lipase', name: 'Lipase', short: 'Lipase', section: 'Chemistry', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: [10, 60], decimals: 0 }),
     A({ code: 'chol', name: 'Cholesterol, total', short: 'Chol', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.02586, ref: [0, 200], decimals: 0, decimalsSI: 1 }),
     A({ code: 'ldl', name: 'LDL cholesterol (calc)', short: 'LDL', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.02586, ref: [0, 100], decimals: 0, decimalsSI: 1 }),
-    A({ code: 'hdl', name: 'HDL cholesterol', short: 'HDL', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.02586, ref: [40, 200], decimals: 0, decimalsSI: 1 }),
+    A({ code: 'hdl', name: 'HDL cholesterol', short: 'HDL', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.02586, ref: { M: [40, 70], F: [50, 80] }, openHigh: true, decimals: 0, decimalsSI: 1 }),
     A({ code: 'tg', name: 'Triglycerides', short: 'TG', section: 'Chemistry', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.01129, ref: [0, 150], decimals: 0, decimalsSI: 1 }),
 
     // Cardiac
     A({ code: 'trop', name: 'Troponin T, high-sensitivity', short: 'hs-TnT', section: 'Cardiac', unit: 'ng/L', unitSI: 'ng/L', toSI: 1, ref: [0, 14], critHigh: 52, decimals: 0 }),
-    A({ code: 'ck', name: 'Creatine kinase', short: 'CK', section: 'Cardiac', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: [30, 200], decimals: 0 }),
+    A({ code: 'ck', name: 'Creatine kinase', short: 'CK', section: 'Cardiac', unit: 'U/L', unitSI: 'U/L', toSI: 1, ref: { M: [45, 250], F: [30, 150] }, decimals: 0 }),
     A({ code: 'ntprobnp', name: 'NT-proBNP', short: 'NT-proBNP', section: 'Cardiac', unit: 'pg/mL', unitSI: 'ng/L', toSI: 1, ref: [0, 125], decimals: 0 }),
     A({ code: 'ddimer', name: 'D-dimer', short: 'D-dimer', section: 'Coagulation', unit: 'µg/mL FEU', unitSI: 'mg/L FEU', toSI: 1, ref: [0, 0.5], decimals: 2 }),
 
@@ -74,7 +75,7 @@ export const ANALYTES: Record<string, LabAnalyteDef> = Object.fromEntries(
     // Inflammatory
     A({ code: 'crp', name: 'C-reactive protein', short: 'CRP', section: 'Inflammatory', unit: 'mg/L', unitSI: 'mg/L', toSI: 1, ref: [0, 10], decimals: 0 }),
     A({ code: 'pct', name: 'Procalcitonin', short: 'PCT', section: 'Inflammatory', unit: 'ng/mL', unitSI: 'µg/L', toSI: 1, ref: [0, 0.1], decimals: 2 }),
-    A({ code: 'esr', name: 'Erythrocyte sedimentation rate', short: 'ESR', section: 'Inflammatory', unit: 'mm/h', unitSI: 'mm/h', toSI: 1, ref: [0, 20], decimals: 0 }),
+    A({ code: 'esr', name: 'Erythrocyte sedimentation rate', short: 'ESR', section: 'Inflammatory', unit: 'mm/h', unitSI: 'mm/h', toSI: 1, ref: { M: [0, 15], F: [0, 20] }, decimals: 0 }),
 
     // Urinalysis
     A({ code: 'ua_appear', name: 'Appearance', short: 'UA Appear', section: 'Urinalysis', unit: '', text: true, normalText: 'Clear' }),
@@ -96,8 +97,8 @@ export const ANALYTES: Record<string, LabAnalyteDef> = Object.fromEntries(
     A({ code: 'hcg_u', name: 'hCG, urine (qualitative)', short: 'UPT', section: 'Point of Care', unit: '', text: true, normalText: 'Negative' }),
     A({ code: 'hcg_q', name: 'hCG, quantitative (serum)', short: 'β-hCG', section: 'Endocrine', unit: 'mIU/mL', unitSI: 'IU/L', toSI: 1, ref: [0, 5], decimals: 0 }),
     A({ code: 'tsh', name: 'Thyroid-stimulating hormone', short: 'TSH', section: 'Endocrine', unit: 'mIU/L', unitSI: 'mIU/L', toSI: 1, ref: [0.4, 4.0], decimals: 2 }),
-    A({ code: 'ft4', name: 'Free T4', short: 'fT4', section: 'Endocrine', unit: 'ng/dL', unitSI: 'pmol/L', toSI: 12.87, ref: [0.8, 1.8], decimals: 2, decimalsSI: 0 }),
-    A({ code: 'a1c', name: 'Hemoglobin A1c', short: 'HbA1c', section: 'Endocrine', unit: '%', unitSI: 'mmol/mol', toSI: 10.93, ref: [4.0, 5.6], decimals: 1, decimalsSI: 0 }),
+    A({ code: 'ft4', name: 'Free T4', short: 'fT4', section: 'Endocrine', unit: 'ng/dL', unitSI: 'pmol/L', toSI: 12.87, ref: [0.8, 1.8], decimals: 2, decimalsSI: 1 }),
+    A({ code: 'a1c', name: 'Hemoglobin A1c', short: 'HbA1c', section: 'Endocrine', unit: '%', unitSI: 'mmol/mol', toSI: 10.93, offsetSI: -23.5, ref: [4.0, 5.6], decimals: 1, decimalsSI: 0 }),
     A({ code: 'etoh', name: 'Ethanol, serum', short: 'EtOH', section: 'Toxicology', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.2171, ref: [0, 10], decimals: 0 }),
     A({ code: 'uds', name: 'Urine drug screen (immunoassay)', short: 'UDS', section: 'Toxicology', unit: '', text: true, normalText: 'Negative for all classes tested' }),
     A({ code: 'glu_poc', name: 'Glucose, point of care', short: 'POC Glu', section: 'Point of Care', unit: 'mg/dL', unitSI: 'mmol/L', toSI: 0.0555, ref: [70, 140], critLow: 50, critHigh: 450, decimals: 0, decimalsSI: 1 }),
@@ -137,7 +138,7 @@ const med = (code: string, name: string, m: MedDef, costUSD: number, extra: Part
   ...extra,
 });
 
-const ORDER_LIST: OrderDef[] = [
+export const ORDER_LIST: OrderDef[] = [
   // ── Labs ──
   lab('cbc', 'CBC with differential', ['wbc', 'rbc', 'hgb', 'hct', 'mcv', 'plt', 'neut', 'bands', 'lymph', 'mono', 'eos'], [20, 45], 25, { synonyms: ['blood count', 'full blood count', 'fbc', 'hemogram'] }),
   lab('bmp', 'Basic metabolic panel', ['na', 'k', 'cl', 'hco3', 'bun', 'creat', 'glu', 'ca', 'agap'], [30, 60], 30, { synonyms: ['chem 7', 'chem7', 'electrolytes', 'lytes', 'renal panel', 'u&e'] }),

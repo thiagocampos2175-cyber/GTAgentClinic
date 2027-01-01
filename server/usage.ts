@@ -379,7 +379,7 @@ export class UsageLedger {
       provider,
       models: r ? [...r.models] : [],
       apiEquivalent: provider === 'codex' || (provider === 'claude-code' && (r?.apiEquivalent ?? !!this.opts.apiEquivalent)),
-      ...(provider === 'vllm' || (provider === 'openai-api' && (!r?.npc.openaiPricedCalls || r.npc.openaiPricedCalls < r.npc.calls)) || (provider === 'codex' && (!r?.npc.codexPricedCalls || r.npc.codexPricedCalls < r.npc.calls)) ? { costAvailable: false } : {}),
+      ...(provider === 'vllm' || provider === 'gemini' || (provider === 'openai-api' && (!r?.npc.openaiPricedCalls || r.npc.openaiPricedCalls < r.npc.calls)) || (provider === 'codex' && (!r?.npc.codexPricedCalls || r.npc.codexPricedCalls < r.npc.calls)) ? { costAvailable: false } : {}),
       session: r ? { ...r.npc } : emptyTotals(),
       byNpc: this.byNpc(r),
       agent: r?.agent,

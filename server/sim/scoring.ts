@@ -5,8 +5,11 @@
 import type { Rule } from '../../content/types';
 import { authorLabel, reviewLabel } from '../../content/cases/provenance';
 import { ORDERS } from '../../shared/catalog';
-import { dischargeStatus, type CaseDebrief, type Debrief, type Dispo, type ScoreItem } from '../../shared/types';
+import { DISPO_LABELS, dischargeStatus, type CaseDebrief, type Debrief, type Dispo, type ScoreItem } from '../../shared/types';
 import { escalationRecords } from './escalation';
+import { englishCues } from '../../shared/i18n/cues';
+import { saysInSpanish } from '../i18n';
+import type { Lang } from '../../shared/i18n/translate';
 import { infectionControl } from './hygiene';
 import { M, type GameSession, type LogEntry, type PatientState } from './session';
 
@@ -14,6 +17,11 @@ type Verdict = { ok: boolean; na?: boolean; detail?: string };
 
 function norm(s: string): string {
   return ` ${s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ')} `;
+}
+
+/** diagnoses as the case's English keywords can read them (a Spanish one is followed by its English cues) */
+function dxText(dx: string[], lang?: Lang): string {
+  return (lang === 'es' ? dx.flatMap((d) => [d, englishCues(d)]) : dx).join(' | ');
 }
 
 function relMin(p: PatientState, t: number): number {
@@ -83,7 +91,7 @@ export function evalRule(s: GameSession, p: PatientState, rule: Rule, log: LogEn
     case 'dispo':
       return { ok: !!p.dispo && rule.decisions.includes(p.dispo.decision) };
     case 'dx': {
-      const all = norm([...p.diagnoses, ...(p.dispo?.diagnoses ?? [])].join(' | '));
+      const all = norm(dxText([...p.diagnoses, ...(p.dispo?.diagnoses ?? [])], s.settings.lang));
       return { ok: rule.keywords.some((k) => all.includes(k.toLowerCase())) };
     }
     case 'flag':
@@ -129,13 +137,14 @@ export function hasTerm(text: string, term: string): boolean {
 }
 
 /** the diagnosis verdict of the debrief */
-export function dxVerdict(p: PatientState): { verdict: CaseDebrief['dxVerdict']; your: string[] } {
+export function dxVerdict(p: PatientState, lang?: Lang): { verdict: CaseDebrief['dxVerdict']; your: string[] } {
   const your = [...new Set([...p.diagnoses, ...(p.dispo?.diagnoses ?? [])])];
   if (!your.length) return { verdict: 'none', your };
-  const text = norm(your.join(' | '));
+  const text = norm(dxText(your, lang));
   const d = p.c.truth.diagnosis;
-  if (d.accept.some((a) => hasTerm(text, a))) return { verdict: 'correct', your };
-  if (d.partial.some((a) => hasTerm(text, a))) return { verdict: 'partial', your };
+  const says = (term: string) => hasTerm(text, term) || (lang === 'es' && your.some((dx) => saysInSpanish(dx, term)));
+  if (d.accept.some(says) || (lang === 'es' && says(d.label))) return { verdict: 'correct', your };
+  if (d.partial.some(says)) return { verdict: 'partial', your };
   return { verdict: 'incorrect', your };
 }
 
@@ -146,11 +155,11 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
   const log = s.log;
 
   // diagnosis
-  const dx = dxVerdict(p);
+  const dx = dxVerdict(p, s.settings.lang);
   const dxPts = dx.verdict === 'correct' ? sc.dxPoints : dx.verdict === 'partial' ? Math.round(sc.dxPoints / 2) : 0;
   items.push({ kind: 'dx', id: 'diagnosis', label: `Diagnosis: ${c.truth.diagnosis.label}`, points: dxPts, max: sc.dxPoints, ok: dx.verdict === 'correct', detail: dx.your.length ? `You wrote: ${dx.your.join('; ')}` : 'No diagnosis recorded' });
   for (const sd of sc.secondaryDx ?? []) {
-    const ok = sd.keywords.some((k) => norm(dx.your.join(' | ')).includes(k.toLowerCase()));
+    const ok = sd.keywords.some((k) => norm(dxText(dx.your, s.settings.lang)).includes(k.toLowerCase()));
     items.push({ kind: 'dx', label: sd.label, points: ok ? sd.points : 0, max: sd.points, ok });
   }
 
@@ -169,7 +178,7 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
       dispoCorrect = false;
     } else dispoCorrect = false;
   }
-  items.push({ kind: 'dispo', id: 'disposition', label: `Disposition (best: ${best.join(' / ')})`, points: dispoPts, max: sc.dispoPoints, ok: dispoCorrect === true, detail: dispo ? `You chose: ${dispo}` : 'No disposition — still in the ED at end of shift' });
+  items.push({ kind: 'dispo', id: 'disposition', label: `Disposition (best: ${best.map((d) => DISPO_LABELS[d]).join(' / ')})`, points: dispoPts, max: sc.dispoPoints, ok: dispoCorrect === true, detail: dispo ? `You chose: ${DISPO_LABELS[dispo]}` : 'No disposition — still in the ED at end of shift' });
 
   // history (key facts, deduplicated by label across patient/family/phone sources)
   const keyFacts = new Map<string, { elicited: boolean; source: string }>();
@@ -227,7 +236,7 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
   const timeline = log
     .filter((e) => e.pid === p.id && ['order', 'given', 'consult_accept', 'dispo', 'ecg_signed', 'safety', 'flag', 'escalate'].includes(e.kind))
     .slice(0, 40)
-    .map((e) => ({ t: e.t, text: describe(e) }));
+    .map((e) => ({ t: e.t, text: describe(e, s) }));
 
   const origin = c.provenance;
   return {
@@ -256,22 +265,39 @@ export function caseDebrief(s: GameSession, p: PatientState): CaseDebrief {
   };
 }
 
-function describe(e: LogEntry): string {
+/** what the simulation's flags mean, for the debrief's timeline */
+const FLAG_LABELS: Record<string, string> = {
+  benzo_delirium: 'delirium worse after a benzodiazepine',
+  beta_blocker_brady: 'bradycardia after a beta-blocker',
+  ccb_brady: 'bradycardia after a calcium-channel blocker',
+  foley: 'urinary catheter placed',
+  gp_records: 'GP records received',
+  lwbs: 'left without being seen',
+  mri_denied: 'insurer denied the MRI',
+  nitrate_rv: 'blood pressure fell after a nitrate',
+  nsvt: 'non-sustained ventricular tachycardia',
+  pcn_reaction: 'reaction to a penicillin',
+  perforation: 'appendix perforated',
+  septic_shock: 'septic shock',
+  vf_arrest: 'ventricular fibrillation arrest',
+};
+
+function describe(e: LogEntry, s: GameSession): string {
   switch (e.kind) {
     case 'order':
       return `Ordered ${ORDERS[e.code!]?.name ?? e.code}${e.text && e.text !== 'You' ? ` (${e.text})` : ''}`;
     case 'given':
       return `${e.byError ? '⚠ ' : ''}Given: ${ORDERS[e.code!]?.name ?? e.code}${e.volumeMl ? ` ${e.volumeMl} mL` : ''}${e.byError ? ' (staff error)' : ''}`;
     case 'consult_accept':
-      return `Consult accepted (${e.contactId})`;
+      return `Consult accepted (${s.scenario.internalContacts.find((c) => c.contact.id === e.contactId)?.contact.name ?? e.contactId})`;
     case 'dispo':
-      return `Disposition: ${e.decision}`;
+      return `Disposition: ${DISPO_LABELS[e.decision as Dispo] ?? e.decision}`;
     case 'ecg_signed':
       return `ECG signed${e.correct ? ' — correct read' : ''}`;
     case 'safety':
       return e.caught ? 'Safety catch ✓' : 'Safety event reached patient ✗';
     case 'flag':
-      return `Event: ${e.flag}`;
+      return `Event: ${FLAG_LABELS[e.flag!] ?? e.flag!.replaceAll('_', ' ')}`;
     case 'escalate':
       return `Escalated to the attending (${e.decision === 'call' ? 'phone' : 'bedside'})${e.text ? `: ${e.text}` : ''}`;
     default:

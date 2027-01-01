@@ -15,7 +15,7 @@ export const acute: CaseBrief[] = [
     facts:[['Meal timing',['meal','ate','food','insulin'],'I took my rapid insulin expecting to eat, then we had to evacuate our building.'],
       ['Safe home plan',['home','check','monitor','help'],'My partner can stay with me and I have my glucose meter and food at home.']],
     exam:{gen_mental:'Alert, oriented and hungry. Swallows water safely.',skin_inspect:'Sweaty palms and a fine tremor.'},
-    diagnosis:'Insulin-associated hypoglycemia', synonyms:['hypoglycemia','hypoglycaemia'], icd10:'E16.0', disposition:'discharge',
+    diagnosis:'Insulin-associated hypoglycemia', synonyms:['hypoglycemia','hypoglycaemia'], icd10:'E10.649', disposition:'discharge',
     vitals:{hr:101}, labs:{glu:{var:'glucose'},glu_poc:{var:'glucose'}}, physiology:{baseline:{glucose:52},effects:[{tag:'oral_glucose',delta:{glucose:38,hr:-12},tauMin:5,maxUnits:1}]},
     steps:[test('Measure bedside glucose', 'glu_poc'), treat('Give fast-acting oral carbohydrate while alert', 'oral_glucose')],
     counseling:['Prevent a recurrent low',['snack','meal','recheck','glucose meter'],'Eat after correction, verify sustained glucose recovery and discuss matching insulin to meals.'],

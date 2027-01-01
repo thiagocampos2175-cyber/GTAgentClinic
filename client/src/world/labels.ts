@@ -2,6 +2,7 @@
  * DOM overlay for NPC name tags and speech bubbles (cheaper and crisper than
  * text-in-3D). Positions are projected from 3D every frame by the world.
  */
+import { tr } from '../i18n';
 import './world.css';
 import { captionFor, revealed, type Caption } from '../ui/captions';
 
@@ -56,15 +57,16 @@ export class LabelLayer {
     const key = `${name}|${title}|${dotColor}|${activity ?? ''}`;
     if (key !== e.key) {
       e.key = key;
-      e.name.textContent = title ? `${name} · ${title}` : name;
+      e.name.textContent = title ? `${name} · ${tr(title)}` : name;
       e.dot.style.display = dotColor ? 'inline-block' : 'none';
       if (dotColor) e.dot.style.background = dotColor;
-      e.act.textContent = activity ?? '';
+      e.act.textContent = tr(activity ?? '');
       e.act.style.display = activity ? 'block' : 'none';
     }
   }
 
-  say(id: string, text: string, ms = 5500) {
+  say(id: string, english: string, ms = 5500) {
+    const text = tr(english);
     const e = this.entries.get(id);
     if (!e) return;
     // a spoken line has a live caption: the bubble then fills word by word as it is said (place())

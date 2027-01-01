@@ -168,13 +168,13 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | 16 | 7 – 20 mg/dL | 5.7 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.90 | 0.59 – 1.04 mg/dL | 80 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | **142** H | 70 – 140 mg/dL | 7.9 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 2.0 | 1.7 – 2.2 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 2.0 | 1.7 – 2.4 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
 
 ### Cardiac
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Troponin T, high-sensitivity<br>`trop` | 8 | < 14 ng/L |   | `trop` 35–60 min |
+| Troponin T, high-sensitivity<br>`trop` | 8 | ≤ 14 ng/L |   | `trop` 35–60 min |
 
 ### Endocrine
 

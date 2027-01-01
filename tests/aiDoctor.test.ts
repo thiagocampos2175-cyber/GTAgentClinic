@@ -256,6 +256,8 @@ describe('watch pacing', () => {
 describe('observe launcher validation', () => {
   const maps = ['night_shift', 'orientation'];
   it('requires a known agent, model and map', () => {
+    // the AI doctor and the people of its shift speak the language of whoever started it
+    expect(validateObserve({ agent: 'demo', mapId: maps[0], lang: 'es' }, maps)).toMatchObject({ ok: true, lang: 'es' });
     expect(validateObserve({ agent: 'gpt' }, maps)).toMatchObject({ ok: false });
     expect(validateObserve({ agent: 'claude', model: 'gpt-5' }, maps)).toMatchObject({ ok: false });
     expect(validateObserve({ agent: 'demo', mapId: 'mars' }, maps)).toMatchObject({ ok: false });

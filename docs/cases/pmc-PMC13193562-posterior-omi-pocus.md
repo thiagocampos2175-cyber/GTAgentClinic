@@ -143,7 +143,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Troponin T, high-sensitivity<br>`trop` | >1000 | < 14 ng/L |   | `trop` 35–60 min |
+| Troponin T, high-sensitivity<br>`trop` | >1000 | ≤ 14 ng/L |   | `trop` 35–60 min |
 
 ### Point of Care
 

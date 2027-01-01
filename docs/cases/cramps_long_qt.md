@@ -145,7 +145,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | 20 | 7 – 20 mg/dL | 7.1 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 1.00 | 0.59 – 1.04 mg/dL | 88 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Calcium<br>`ca` | **7.8** L | 8.6 – 10.3 mg/dL | 1.95 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | **0.7** LL | 1.7 – 2.2 mg/dL | 0.29 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | **0.7** LL | 1.7 – 2.4 mg/dL | 0.29 mmol/L | `mg` 30–60 min |
 | Albumin<br>`alb` | 4.0 | 3.5 – 5.0 g/dL | 40 g/L | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ## Imaging

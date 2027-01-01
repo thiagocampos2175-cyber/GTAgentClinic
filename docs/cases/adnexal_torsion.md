@@ -159,14 +159,14 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | 7 | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | 7 | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Urinalysis
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
 | Nitrite<br>`ua_nit` | Negative | Negative |   | `ua` 20–45 min |
-| WBC, urine<br>`ua_wbc` | 2 | < 5 /hpf |   | `ua` 20–45 min |
+| WBC, urine<br>`ua_wbc` | 2 | ≤ 5 /hpf |   | `ua` 20–45 min |
 
 ### Point of Care
 
@@ -178,7 +178,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| hCG, quantitative (serum)<br>`hcg_q` | 1 | < 5 mIU/mL | 1 IU/L | `hcg_q` 40–70 min |
+| hCG, quantitative (serum)<br>`hcg_q` | 1 | ≤ 5 mIU/mL | 1 IU/L | `hcg_q` 40–70 min |
 
 ## Imaging
 

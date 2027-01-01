@@ -136,6 +136,7 @@ html[data-ob-panel='max'] .game.observing .tablet-dock { right: calc(min(760px, 
 /* (every primary AgentChart button writes: new order, new note, add to pending) */
 .game.observing .ehr-neworder, .game.observing .ehr-root .ehr-btn.primary { display: none; }
 .game.observing .ehr-top-right::before { content: '👁 Read-only · watching the AI doctor'; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25); color: #e7f2f2; white-space: nowrap; }
+html[lang='es'] .game.observing .ehr-top-right::before { content: '👁 Solo lectura · observando al médico de IA'; }
 
 @media (max-width: 900px) {
   .ob-panel { left: 12px; right: 12px; width: auto; top: auto; height: 46vh; }

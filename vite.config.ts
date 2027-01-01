@@ -32,11 +32,14 @@ function resVersion(): string {
   return h.digest('hex').slice(0, 10);
 }
 
+/** JSX runtime that translates the interface as it is drawn (client/src/i18n/jsx.ts) */
+const I18N = '@i18n';
+
 export default defineConfig(({ mode }) => ({
   root: 'client',
   base: mode === 'demo' ? './' : '/',
   plugins: [
-    react(),
+    react({ jsxImportSource: I18N }),
     mode === 'demo' && {
       name: 'demo-license',
       generateBundle() {
@@ -46,6 +49,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   ],
+  resolve: { alias: { [I18N]: path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'client/src/i18n') } },
   define: { __RES_VERSION__: JSON.stringify(resVersion()) },
   build: {
     outDir: mode === 'demo' ? '../dist/demo' : '../dist/client',

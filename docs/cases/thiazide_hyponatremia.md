@@ -164,7 +164,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | 14 | 7 – 20 mg/dL | 5.0 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.80 | 0.59 – 1.04 mg/dL | 71 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 92 | 70 – 140 mg/dL | 5.1 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Anion gap<br>`agap` | 12 | 8 – 16 mEq/L | 12 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
+| Anion gap<br>`agap` | 12 | 7 – 15 mEq/L | 12 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 
 ### Point of Care
 

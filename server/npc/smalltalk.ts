@@ -485,7 +485,7 @@ export async function smallTalk(s: GameSession, npcId: string, text: string, top
   conv.typing = true;
   s.dirty = true;
   const sit = ward ? wardSituation(s, ward, here, st.woke) : situation(s, npcId, here, waited, count, p);
-  const reply = await s.reply(spec, conv, sit, text, { firstTurn: st.turn === 0 }, !clue);
+  const reply = await s.reply(spec, conv, sit, text, { firstTurn: st.turn === 0, lang: s.settings.lang }, !clue);
   if (reply.notice) s.emit({ kind: 'toast', text: reply.notice, tone: 'warn' });
   conv.typing = false;
   const spoken = line(s, 'npc', p.name, reply.say, reply.emotion);

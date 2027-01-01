@@ -9,7 +9,7 @@ import { useStore } from '../../client/src/store';
 import type { StudyMode } from '../engine/study';
 import { AiCharacters } from './Ai';
 import { searchDiagnosis, toEngine } from './engine';
-import { chooseMode, page, remember, remembered, usePage } from './state';
+import { chooseMode, page, remember, remembered, unitsWanted, usePage } from './state';
 
 const NAME = 'casos.nombre';
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -37,7 +37,7 @@ export function Home() {
     if (page.get().unfinished && !window.confirm('Tiene un caso sin terminar. Si empieza otro, se pierde, salvo que lo haya guardado en una ranura. ¿Empezar de todos modos?')) return;
     remember(NAME, name);
     toEngine({ type: 'web_start_mode', mode });
-    client.start(mapId, name.trim() || 'Residente', undefined, seed, undefined, true);
+    client.start(mapId, name.trim() || 'Residente', { units: unitsWanted() }, seed, undefined, true);
   };
 
   // a shared link (?map=…&seed=…) offers that same shift

@@ -19,13 +19,15 @@ export interface TrendChartProps {
   refHigh?: number;
   critLow?: number;
   critHigh?: number;
+  /** a value as the results table writes it */
+  format?: (v: number) => string;
   baseline?: { value: number; label: string };
   unit?: string;
   width?: number;
   height?: number;
 }
 
-export function TrendChart({ points, timeLabel, refLow, refHigh, critLow, critHigh, baseline, unit, width = 720, height = 280 }: TrendChartProps) {
+export function TrendChart({ points, timeLabel, refLow, refHigh, critLow, critHigh, format = String, baseline, unit, width = 720, height = 280 }: TrendChartProps) {
   const pad = { l: 56, r: 24, t: 18, b: 38 };
   const W = width - pad.l - pad.r;
   const H = height - pad.t - pad.b;
@@ -59,6 +61,9 @@ export function TrendChart({ points, timeLabel, refLow, refHigh, critLow, critHi
   if (vMin < 0 && Math.min(...vals) >= 0) vMin = Math.max(vMin, 0);
   const ticks = niceTicks(vMin, vMax, 5).filter((v) => v >= vMin && v <= vMax);
 
+  const step = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
+  const tickDecimals = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+
   const x = (t: number) => pad.l + ((t - tMin) / (tMax - tMin)) * W;
   const y = (v: number) => pad.t + (1 - (v - vMin) / (vMax - vMin)) * H;
 
@@ -82,7 +87,7 @@ export function TrendChart({ points, timeLabel, refLow, refHigh, critLow, critHi
         <g key={`y${v}`}>
           <line x1={pad.l} x2={pad.l + W} y1={y(v)} y2={y(v)} stroke="#e7ebee" />
           <text x={pad.l - 8} y={y(v) + 4} fontSize="11" textAnchor="end" fill="#5b6770">
-            {Number.isInteger(v) ? v : v.toFixed(Math.abs(v) < 10 ? 1 : 0)}
+            {v.toFixed(tickDecimals)}
           </text>
         </g>
       ))}
@@ -98,7 +103,7 @@ export function TrendChart({ points, timeLabel, refLow, refHigh, critLow, critHi
         <g>
           <line x1={pad.l} x2={pad.l + W} y1={y(critHigh)} y2={y(critHigh)} stroke="#c92a2a" strokeDasharray="5 4" />
           <text x={pad.l + W - 4} y={y(critHigh) - 4} fontSize="10" textAnchor="end" fill="#c92a2a">
-            critical ≥ {critHigh}
+            critical ≥ {format(critHigh)}
           </text>
         </g>
       )}
@@ -106,7 +111,7 @@ export function TrendChart({ points, timeLabel, refLow, refHigh, critLow, critHi
         <g>
           <line x1={pad.l} x2={pad.l + W} y1={y(critLow)} y2={y(critLow)} stroke="#c92a2a" strokeDasharray="5 4" />
           <text x={pad.l + W - 4} y={y(critLow) + 13} fontSize="10" textAnchor="end" fill="#c92a2a">
-            critical ≤ {critLow}
+            critical ≤ {format(critLow)}
           </text>
         </g>
       )}

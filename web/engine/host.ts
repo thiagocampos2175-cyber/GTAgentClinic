@@ -111,11 +111,11 @@ export class EngineHost {
 
   /** the game's messages, with the case texts in Spanish as server/index.ts sends them */
   private send(msg: HostReply) {
-    this.emit(this.spanish && !msg.type.startsWith('web_') ? caseTextInSpanish(msg) : msg);
+    this.emit(this.spanish && !msg.type.startsWith('web_') ? caseTextInSpanish(msg, this.session?.settings.units) : msg);
   }
 
   /** the learning tools' messages hold codes and the player's own words: only the case's texts are translated */
-  private text = (s?: string) => (s && this.spanish ? caseTextInSpanish(s) : s);
+  private text = (s?: string) => (s && this.spanish ? caseTextInSpanish(s, this.session?.settings.units) : s);
 
   get session(): GameSession | undefined {
     return this.journal?.session;

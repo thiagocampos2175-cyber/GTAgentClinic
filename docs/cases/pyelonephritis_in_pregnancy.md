@@ -176,7 +176,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | Nitrite<br>`ua_nit` | **Positive** | Negative |   | `ua` 20–45 min |
 | Leukocyte esterase<br>`ua_le` | **3+** | Negative |   | `ua` 20–45 min |
-| WBC, urine<br>`ua_wbc` | **90** H | < 5 /hpf |   | `ua` 20–45 min |
+| WBC, urine<br>`ua_wbc` | **90** H | ≤ 5 /hpf |   | `ua` 20–45 min |
 | Bacteria, urine<br>`ua_bact` | **Many** | None seen |   | `ua` 20–45 min |
 
 ### Point of Care

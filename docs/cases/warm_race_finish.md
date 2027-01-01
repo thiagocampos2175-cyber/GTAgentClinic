@@ -151,7 +151,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Creatine kinase<br>`ck` | 180 | 30 – 200 U/L |   | `ck` 35–60 min |
+| Creatine kinase<br>`ck` | 180 | 45 – 250 U/L |   | `ck` 35–60 min |
 
 ## Imaging
 

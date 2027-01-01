@@ -142,13 +142,13 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Glucose<br>`glu` | 98 | 70 – 140 mg/dL | 5.4 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Bilirubin, total<br>`tbili` | 0.2 | 0.1 – 1.2 mg/dL | 3 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | 32 | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 23 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 23 | 5 – 35 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Inflammatory
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **24** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **24** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

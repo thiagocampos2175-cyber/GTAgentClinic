@@ -15,13 +15,24 @@ export function convertLab(code: string, value: number, units: UnitSystem): numb
   return value * a.toSI + (a.offsetSI ?? 0);
 }
 
+/** a change between two values: the factor without the offset (HbA1c) */
+export function formatLabChange(code: string, change: number, units: UnitSystem): string {
+  const a = ANALYTES[code];
+  const d = units === 'SI' ? change * (a?.toSI ?? 1) : change;
+  return `${d >= 0 ? '+' : ''}${d.toFixed(labDecimals(code, units))}`;
+}
+
+const labDecimals = (code: string, units: UnitSystem) => {
+  const a = ANALYTES[code];
+  return units === 'SI' && a?.decimalsSI !== undefined ? a.decimalsSI : a?.decimals ?? 1;
+};
+
 export function formatLabValue(code: string, value: number | string, units: UnitSystem): string {
   if (typeof value === 'string') return value;
   const a = ANALYTES[code];
   if (!a) return String(value);
   const v = convertLab(code, value, units);
-  const dec = units === 'SI' && a.decimalsSI !== undefined ? a.decimalsSI : a.decimals ?? 1;
-  return v.toFixed(dec);
+  return v.toFixed(labDecimals(code, units));
 }
 
 export function refRangeText(code: string, sex: Sex, units: UnitSystem): string {
@@ -32,7 +43,8 @@ export function refRangeText(code: string, sex: Sex, units: UnitSystem): string 
   if (!r) return '';
   const lo = formatLabValue(code, r[0], units);
   const hi = formatLabValue(code, r[1], units);
-  if (r[0] === 0) return `< ${hi}`;
+  if (a.openHigh) return `≥ ${lo}`;
+  if (r[0] === 0) return `≤ ${hi}`;
   return `${lo} – ${hi}`;
 }
 
@@ -47,12 +59,12 @@ export function computeFlag(code: string, value: number | string, sex: Sex): Res
     if (v === normal || v.startsWith('pending') || v.startsWith('no growth') || v === 'negative' || v === 'none seen' || v === 'few' || v === 'clear' || v === 'yellow') return undefined;
     return 'A';
   }
-  if (a.critLow !== undefined && value < a.critLow) return 'LL';
-  if (a.critHigh !== undefined && value > a.critHigh) return 'HH';
+  if (a.critLow !== undefined && value <= a.critLow) return 'LL';
+  if (a.critHigh !== undefined && value >= a.critHigh) return 'HH';
   const r = refRange(a, sex);
   if (!r) return undefined;
   if (value < r[0]) return 'L';
-  if (value > r[1]) return 'H';
+  if (value > r[1] && !a.openHigh) return 'H';
   return undefined;
 }
 
@@ -104,4 +116,36 @@ export function spokenVitals(v: Vitals, units: UnitSystem): string {
   if (v.spo2 !== undefined) parts.push(`sats ${Math.round(v.spo2)} percent on ${spokenO2(v.o2)}`);
   if (v.temp !== undefined) parts.push(`temp ${units === 'US' ? (v.temp * 9 / 5 + 32).toFixed(1) : v.temp.toFixed(1)}`);
   return parts.join(', ');
+}
+
+/** numbers in running text (a past visit's note, a teaching point), by the analyte named just before them */
+const NUM = '(\\d+(?:\\.\\d+)?)';
+const LINK = '(?:\\s+(?:is|was|of|de|es|fue|returned to|volvió a))?\\s+';
+const MGDL = '\\s*mg/d[lL]';
+const IN_TEXT: [string, RegExp][] = ([
+  // a creatinine without its unit counts only with decimals: "creatinine 2 times a day" is no result
+  ['creat', `((?:creatinine|creatinina)(?: basal)?${LINK})${NUM}(?:(\\s*[–-]\\s*| to | a )${NUM})?${MGDL}`],
+  ['creat', `((?:creatinine|creatinina)(?: basal)?${LINK})(\\d+\\.\\d+)(?:(\\s*[–-]\\s*| to | a )${NUM})?(?![\\d.]*\\s*(?:µmol|%|mg|×|x))`],
+  ['ca', `((?:calcium|calcio)${LINK})${NUM}()()${MGDL}`],
+  ['hgb', `((?:hemoglobin|hemoglobina|hb|hgb)${LINK})${NUM}()()\\s*g/d[lL]`],
+  ['a1c', `((?:hba1c|a1c)${LINK})${NUM}()()\\s*%`],
+  ['ldl', `(ldl${LINK})${NUM}()()(?:${MGDL}|(?![\\d.]*\\s*mmol))`],
+  ['glu', `((?:glucose|glucosa|glucemia(?: capilar)?|fingerstick|bgl?)${LINK})${NUM}()()(?:${MGDL}|(?![\\d.]*\\s*(?:mmol|%|g\\b|mg)))`],
+] as [string, string][]).map(([code, re]) => [code, new RegExp(`(?<![\\p{L}\\d])${re}`, 'giu')]);
+/** below these a number without a unit can't be the conventional one */
+const PLAUSIBLE: Record<string, [number, number]> = { creat: [0.2, 25], glu: [20, 1500], ldl: [20, 500] };
+
+/** the same text with its laboratory values in SI units; what it can't tell for sure stays as written */
+export function textInSI(text: string): string {
+  if (!/\d/.test(text)) return text;
+  let out = text;
+  for (const [code, re] of IN_TEXT) {
+    out = out.replace(re, (all, lead: string, a: string, sep = '', b = '') => {
+      const [min, max] = PLAUSIBLE[code] ?? [0, Infinity];
+      if (+a < min || +a > max) return all;
+      const si = (n: string) => formatLabValue(code, Number(n), 'SI');
+      return `${lead}${si(a)}${b ? sep + si(b) : ''} ${labUnit(code, 'SI')}`;
+    });
+  }
+  return out;
 }

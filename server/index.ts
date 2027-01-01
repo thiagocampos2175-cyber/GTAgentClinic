@@ -484,7 +484,7 @@ setInterval(() => {
 const spanish = new WeakSet<WebSocket>();
 
 function send(ws: WebSocket, msg: ServerMsg) {
-  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(spanish.has(ws) ? caseTextInSpanish(msg) : msg));
+  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(spanish.has(ws) ? caseTextInSpanish(msg, boundRun.get(ws)?.session.settings.units) : msg));
 }
 
 /** the run each socket is bound to */

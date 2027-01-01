@@ -51,7 +51,7 @@ Se guardan en este navegador, sin cuenta. Si cierra la página a mitad de un cas
 
 - El visor de radiología muestra informes, no imágenes.
 - No están el mundo 3D, la ambulancia, la cafetería ni el médico de IA.
-- Las guías, los fármacos y las unidades son sobre todo de Estados Unidos.
+- Las guías y los fármacos son sobre todo de Estados Unidos. Las cifras están en unidades del Sistema Internacional; el menú ⋯ las cambia a convencionales. Intervalos y fuentes: [intervalos.md](intervalos.md).
 
 ## Para quien desarrolla
 

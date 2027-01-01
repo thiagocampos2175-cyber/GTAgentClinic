@@ -161,7 +161,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | **27** H | 7 – 20 mg/dL | 9.6 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.95 | 0.59 – 1.04 mg/dL | 84 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 77 | 70 – 140 mg/dL | 4.3 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 1.7 | 1.7 – 2.2 mg/dL | 0.70 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 1.7 | 1.7 – 2.4 mg/dL | 0.70 mmol/L | `mg` 30–60 min |
 
 ### Blood Gas
 

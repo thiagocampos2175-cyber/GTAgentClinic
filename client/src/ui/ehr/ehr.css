@@ -323,7 +323,8 @@ html[lang='es'] .ehr-noteitem.unread::after { content: 'NUEVA'; }
 .ehr-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
 /* order entry */
-.ehr-oe { position: relative; width: min(1180px, 96%); height: min(720px, 92%); background: var(--e-bg); border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; overflow: hidden; }
+/* --cat-w holds the longest category label of both languages (INTERCONSULTA) */
+.ehr-oe { --cat-w: 118px; position: relative; width: min(1180px, 96%); height: min(720px, 92%); background: var(--e-bg); border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; overflow: hidden; }
 .ehr-oe-head { display: flex; align-items: center; background: #fff; border-bottom: 1px solid var(--e-line); padding: 10px 14px; }
 .ehr-oe-title { font-weight: 750; font-size: 16px; }
 .ehr-oe-sub { color: #4c5b62; font-size: 12px; }
@@ -332,7 +333,7 @@ html[lang='es'] .ehr-noteitem.unread::after { content: 'NUEVA'; }
 .ehr-oe-left, .ehr-oe-mid, .ehr-oe-cart { background: #fff; border: 1px solid var(--e-line); border-radius: 8px; padding: 10px; min-height: 0; display: flex; flex-direction: column; }
 .ehr-oe-search { font-size: 14px; padding: 8px 10px; }
 .ehr-oe-results { overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
-.ehr-oe-res { display: grid; grid-template-columns: 86px 1fr; gap: 0 8px; text-align: left; border: 1px solid transparent; background: none; border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+.ehr-oe-res { display: grid; grid-template-columns: var(--cat-w) minmax(0, 1fr); gap: 0 8px; text-align: left; border: 1px solid transparent; background: none; border-radius: 6px; padding: 5px 8px; cursor: pointer; }
 .ehr-oe-res .ehr-cat { align-self: start; text-align: center; margin-top: 2px; }
 .ehr-oe-res-name { font-weight: 600; font-size: 12.5px; }
 .ehr-oe-res-meta { grid-column: 2; color: var(--e-dim); font-size: 11.5px; }
@@ -340,7 +341,7 @@ html[lang='es'] .ehr-noteitem.unread::after { content: 'NUEVA'; }
 .ehr-oe-res.sel { border-color: var(--e-accent); background: var(--e-accent-2); }
 .ehr-oe-sets { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .ehr-oe-setlist { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
-.ehr-oe-setitem { display: grid; grid-template-columns: 18px 86px 1fr; gap: 0 8px; align-items: start; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+.ehr-oe-setitem { display: grid; grid-template-columns: 18px var(--cat-w) minmax(0, 1fr); gap: 0 8px; align-items: start; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
 .ehr-oe-setitem:hover { background: #f5f8f9; }
 .ehr-oe-setitem .ehr-oe-res-meta { grid-column: 3; }
 .ehr-oe-setitem .ehr-cat { text-align: center; margin-top: 2px; }

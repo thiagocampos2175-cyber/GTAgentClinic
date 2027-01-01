@@ -170,7 +170,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Creatine kinase<br>`ck` | **870** H<br>then **1650** H (2 h) → **2900** H (4 h) (linear between points) | 30 – 200 U/L |   | `ck` 35–60 min |
+| Creatine kinase<br>`ck` | **870** H<br>then **1650** H (2 h) → **2900** H (4 h) (linear between points) | 45 – 250 U/L |   | `ck` 35–60 min |
 
 ## Imaging
 

@@ -162,9 +162,9 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Blood urea nitrogen<br>`bun` | **22** H | 7 – 20 mg/dL | 7.9 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.95 | 0.74 – 1.35 mg/dL | 84 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Bilirubin, total<br>`tbili` | 1.0 | 0.1 – 1.2 mg/dL | 17 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alkaline phosphatase<br>`alp` | 104 | 44 – 147 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alkaline phosphatase<br>`alp` | 104 | 30 – 130 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | 34 | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 39 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 39 | 5 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Lipase<br>`lipase` | 31 | 10 – 60 U/L |   | `lipase` 30–60 min |
 
 ### Blood Gas
@@ -177,7 +177,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **56** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **56** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ## Imaging
 

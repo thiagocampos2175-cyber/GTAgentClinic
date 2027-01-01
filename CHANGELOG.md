@@ -16,6 +16,8 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 
 ### Changed
 
+- **SI units by default in Spanish**, on the practice page and in the game (a choice you made before is kept). Laboratory values inside case texts and critical calls follow the chosen units too.
+- Reference ranges checked against published lists. Corrected: anion gap, magnesium, ALP, ALT, CK (by sex), HDL (by sex, no upper limit), ESR (by sex) and eosinophils. A result equal to a critical limit is now critical. Respiratory rate above 20 or below 12 and SpO₂ below 94% are highlighted. Sources: [docs/es/intervalos.md](docs/es/intervalos.md). Cases saved before this may not open.
 - **AI characters tell "I don't have that" from "I don't know".** Asked about something the case doesn't say, a patient used to deny it, which could teach a false negative. Now they deny only what they would feel themselves, and otherwise say they don't know. Allergies and medicines missing from a patient's facts come from the chart. Patients ask about words they wouldn't know.
 - An AI patient, relative or attending who names the diagnosis before you do is replaced by the scripted reply.
 - `npm run gemini:prueba` asks AI patients a fixed set of questions under the old and the new instructions, and writes the answers side by side.
@@ -30,6 +32,9 @@ All notable changes to GTAgentClinic, newest first, in the style of [Keep a Chan
 
 ### Fixed
 
+- Order entry: long category labels (INTERCONSULTA) no longer run over the order's name.
+- Trend charts: an HbA1c change in SI units no longer includes the conversion's offset, and axis and critical values are rounded like the results.
+- Practice page on a phone: the chart summary's cards keep their full width.
 - HbA1c in SI units: the NGSP–IFCC conversion was missing its offset (8.4% showed as 92 instead of 68 mmol/mol).
 - Clinical text: penicillin–cephalosporin cross-reactivity, timolol in severe COPD, and the ICD-10-CM codes for hypoglycemia in type 1 diabetes and swimmer's ear. Every change and its source: [docs/es/revision-clinica.md](docs/es/revision-clinica.md).
 

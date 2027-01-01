@@ -150,7 +150,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Methemoglobin<br>`methb` | **14.7** H | < 1.5 % |   | `coox` 8–15 min |
+| Methemoglobin<br>`methb` | **14.7** H | ≤ 1.5 % |   | `coox` 8–15 min |
 
 ## Imaging
 

@@ -69,6 +69,8 @@ export interface LabAnalyteDef {
   /** then add this (HbA1c: IFCC = 10.93 × NGSP − 23.5) */
   offsetSI?: number;
   ref?: [number, number] | { M: [number, number]; F: [number, number] };
+  /** a high value is not abnormal (HDL): the upper limit only bounds the healthy values that the lab makes up */
+  openHigh?: boolean;
   critLow?: number;
   critHigh?: number;
   decimals?: number;

@@ -168,8 +168,8 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Specific gravity<br>`ua_sg` | 1.015 | 1.005 – 1.030 |   | `ua` 20–45 min |
 | Nitrite<br>`ua_nit` | **Positive** | Negative |   | `ua` 20–45 min |
 | Leukocyte esterase<br>`ua_le` | **2+** | Negative |   | `ua` 20–45 min |
-| WBC, urine<br>`ua_wbc` | **45** H | < 5 /hpf |   | `ua` 20–45 min |
-| RBC, urine<br>`ua_rbc` | **3** H | < 2 /hpf |   | `ua` 20–45 min |
+| WBC, urine<br>`ua_wbc` | **45** H | ≤ 5 /hpf |   | `ua` 20–45 min |
+| RBC, urine<br>`ua_rbc` | **3** H | ≤ 2 /hpf |   | `ua` 20–45 min |
 | Bacteria, urine<br>`ua_bact` | **Many** | None seen |   | `ua` 20–45 min |
 
 ### Point of Care

@@ -11,7 +11,7 @@ import { Ehr } from '../../client/src/ui/ehr/Ehr';
 import { AiChip } from './Ai';
 import { autosave } from './engine';
 import { Reasoning } from './Reasoning';
-import { usePage } from './state';
+import { chooseUnits, unitsWanted, usePage } from './state';
 
 type Tab = 'talk' | 'exam' | 'bedside' | 'reason' | 'plan';
 const TABS: { id: Tab; icon: string; label: string }[] = [
@@ -51,6 +51,9 @@ export function Shift() {
     store.set({ panel: null });
     setTab('talk');
   }, [panel]);
+  // a case begun before this choice, or a saved one, opens in the chosen units too
+  const session = view?.sessionId;
+  useEffect(() => { if (session && store.get().view?.settings.units !== unitsWanted()) client.settings({ units: unitsWanted() }); }, [session]);
   useEffect(() => { const id = setTimeout(autosave, 1500); return () => clearTimeout(id); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -151,7 +154,7 @@ function TopBar({ view }: { view: PlayerView }) {
         <div className="more" onClick={() => setMore(false)}>
           <button className="btn small" onClick={() => client.openSlots('save')}>Guardar partida</button>
           <button className="btn small" onClick={() => client.settings({ tts: !st.tts })}>{st.tts ? '🔊 Voces activadas' : '🔇 Voces desactivadas'}</button>
-          <button className="btn small" onClick={() => client.settings({ units: st.units === 'US' ? 'SI' : 'US' })}>{st.units === 'US' ? 'Unidades: convencionales' : 'Unidades: internacionales'}</button>
+          <button className="btn small" onClick={() => chooseUnits(st.units === 'US' ? 'SI' : 'US')}>{st.units === 'US' ? 'Unidades: convencionales' : 'Unidades: internacionales'}</button>
           <button className="btn small" onClick={() => { autosave(); client.leaveSolo(); }}>Salir y seguir después</button>
         </div>
       )}

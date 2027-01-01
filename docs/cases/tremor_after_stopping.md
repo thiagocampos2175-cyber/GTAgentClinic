@@ -155,10 +155,10 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | 24 | 22 – 29 mEq/L | 24 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.80 | 0.74 – 1.35 mg/dL | 71 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 92 | 70 – 140 mg/dL | 5.1 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | **1.4** L | 1.7 – 2.2 mg/dL | 0.58 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | **1.4** L | 1.7 – 2.4 mg/dL | 0.58 mmol/L | `mg` 30–60 min |
 | Bilirubin, total<br>`tbili` | 1.0 | 0.1 – 1.2 mg/dL | 17 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | **84** H | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 49 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | **49** H | 5 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Point of Care
 

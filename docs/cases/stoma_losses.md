@@ -149,7 +149,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | **19** L | 22 – 29 mEq/L | 19 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Blood urea nitrogen<br>`bun` | **56** H | 7 – 20 mg/dL | 20.0 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | **2.40** H<br>tracks `creat`; untreated: **2.43** H (1 h) → **2.46** H (2 h) → **2.52** H (4 h) | 0.59 – 1.04 mg/dL | 212 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | **1.4** L | 1.7 – 2.2 mg/dL | 0.58 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | **1.4** L | 1.7 – 2.4 mg/dL | 0.58 mmol/L | `mg` 30–60 min |
 
 ## Imaging
 

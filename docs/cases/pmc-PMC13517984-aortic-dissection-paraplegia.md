@@ -140,7 +140,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | **11** L | 22 – 29 mEq/L | 11 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | **1.90** H | 0.74 – 1.35 mg/dL | 168 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 126 | 70 – 140 mg/dL | 7.0 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Anion gap<br>`agap` | **24** H | 8 – 16 mEq/L | 24 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
+| Anion gap<br>`agap` | **24** H | 7 – 15 mEq/L | 24 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 
 ### Blood Gas
 

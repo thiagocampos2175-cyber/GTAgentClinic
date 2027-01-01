@@ -162,7 +162,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | 24 | 22 – 29 mEq/L | 24 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.80 | 0.74 – 1.35 mg/dL | 71 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 102 | 70 – 140 mg/dL | 5.7 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 2.0 | 1.7 – 2.2 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 2.0 | 1.7 – 2.4 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
 
 ### Point of Care
 

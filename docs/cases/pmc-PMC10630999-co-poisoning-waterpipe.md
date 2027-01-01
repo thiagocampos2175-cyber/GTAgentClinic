@@ -140,7 +140,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
 | Lactate<br>`lactate` | 1.0 | 0.5 – 2.0 mmol/L |   | `lactate` 15–30 min · `vbg` 4–8 min |
-| Carboxyhemoglobin<br>`cohb` | **30.4** H | < 2.0 % |   | `coox` 8–15 min |
+| Carboxyhemoglobin<br>`cohb` | **30.4** H | ≤ 2.0 % |   | `coox` 8–15 min |
 
 ## Imaging
 

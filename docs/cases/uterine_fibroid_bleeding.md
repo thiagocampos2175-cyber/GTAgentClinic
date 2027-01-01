@@ -157,7 +157,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Hematocrit<br>`hct` | **31.0** L | 36.0 – 46.0 % | 0.31 L/L | `cbc` 20–45 min |
 | Mean corpuscular volume<br>`mcv` | **74** L | 80 – 100 fL |   | `cbc` 20–45 min |
 | Platelet count<br>`plt` | 358 | 150 – 400 x10³/µL | 358 x10⁹/L | `cbc` 20–45 min |
-| Ferritin<br>`ferritin` | **8** L | 15 – 150 ng/mL |   | `iron_stores` 45–90 min |
+| Ferritin<br>`ferritin` | **8** L | 15 – 150 ng/mL | 8 µg/L | `iron_stores` 45–90 min |
 
 ### Chemistry
 
@@ -181,7 +181,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| hCG, quantitative (serum)<br>`hcg_q` | 1 | < 5 mIU/mL | 1 IU/L | `hcg_q` 40–70 min |
+| hCG, quantitative (serum)<br>`hcg_q` | 1 | ≤ 5 mIU/mL | 1 IU/L | `hcg_q` 40–70 min |
 
 ## Imaging
 

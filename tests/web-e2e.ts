@@ -25,6 +25,12 @@ try {
   await server.close();
 }
 
+/** category labels wider than their box, and any result left in conventional units (SI is this page's default) */
+function faults(): string[] {
+  const wide = [...document.querySelectorAll<HTMLElement>('.ehr-cat')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth).map((e) => e.textContent!);
+  return [...new Set([...wide, ...(document.body.innerText.match(/.{0,30}(?:mg\/d[lL]|\bg\/d[lL]|°F|mEq|ng\/mL|pg\/mL|ng\/dL)/g) ?? [])])];
+}
+
 async function play(name: string, viewport: { width: number; height: number }) {
   const phone = viewport.width < 700;
   const context = await browser.newContext({ viewport, locale: 'es-MX', hasTouch: phone, isMobile: phone, deviceScaleFactor: Number(arg('scale') ?? 1) });
@@ -38,6 +44,7 @@ async function play(name: string, viewport: { width: number; height: number }) {
   const shot = async (label: string) => {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(wide <= 0, `${name}/${label}: the page is ${wide} px too wide`);
+    assert.deepEqual(await page.evaluate(faults), [], `${name}/${label}: labels over their neighbours, or US units`);
     if (shots) await page.screenshot({ path: `${shots}/${name}-${String(++n).padStart(2, '0')}-${label}.png` });
   };
   const button = (text: string | RegExp) => page.getByRole('button', { name: text }).first();
@@ -112,6 +119,12 @@ async function play(name: string, viewport: { width: number; height: number }) {
   // the chart and an order
   await tab('Expediente');
   await page.locator('.ehr-neworder').click();
+  await page.locator('.ehr-oe-search').fill('in'); // every kind of label, INTERCONSULTA the longest
+  await page.locator('.ehr-cat-consult').first().waitFor();
+  await shot('buscar-indicaciones');
+  await page.locator('.ehr-oe-search').fill('metab');
+  await page.locator('.ehr-oe-res').first().click();
+  await page.locator('.ehr-oe-mid .ehr-btn.primary').first().click();
   await page.locator('.ehr-oe-search').fill('embarazo');
   await page.locator('.ehr-oe-res').first().click();
   await shot('ordenes');
@@ -132,6 +145,12 @@ async function play(name: string, viewport: { width: number; height: number }) {
   // leave, reload, come back: the same shift, with the learning record
   const t = () => page.evaluate(() => document.querySelector('.top-clock .mono')!.textContent!);
   await button('+10 min').click();
+  for (let i = 0; i < 6; i++) await button('+10 min').click();
+  await tab('Expediente');
+  await page.locator('.ehr-navb', { hasText: 'Resultados' }).click();
+  await page.locator('.ehr-results', { hasText: 'µmol/L' }).waitFor();
+  await shot('resultados');
+  await page.locator('.ehr-x').first().click();
   await page.locator('.top-actions [aria-expanded]').click();
   const before = await t();
   await button('Salir y seguir después').click();

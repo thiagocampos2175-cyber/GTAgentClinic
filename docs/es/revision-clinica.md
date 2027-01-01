@@ -20,6 +20,8 @@ La hizo un modelo de IA (Claude), no un médico. **No sustituye la revisión por
 | 4 | Hipoglucemia por insulina en diabetes tipo 1 | CIE-10-CM E16.0, hipoglucemia por fármacos sin diabetes | E10.649, diabetes tipo 1 con hipoglucemia sin coma | [5] |
 | 5 | Otitis externa del nadador | CIE-10-CM H60.501, otitis externa aguda **no infecciosa** | H60.331, oído de nadador, derecho | [6] |
 
+**1 de enero de 2027: intervalos de referencia, valores críticos y signos vitales.** Ocho intervalos corregidos, con antes, ahora y fuente, en [intervalos.md](intervalos.md).
+
 ## Actualizaciones por guías nuevas
 
 No eran errores cuando se escribieron, pero hay una guía más reciente.
@@ -46,7 +48,7 @@ La puntuación no cambió: en urosepsis se sigue premiando la norepinefrina con 
 
 - **Meta de PAM en la puntuación.** ¿Debe el caso de urosepsis, de 81 años, exigir norepinefrina con PAM < 65 o aceptar 60–65?
 - **Embolia pulmonar.** El caso cita la guía ESC 2019. En 2026 se publicó una guía AHA/ACC sobre embolia pulmonar aguda; no se ha comparado todavía.
-- **País.** Las guías, los nombres de fármacos, las unidades y la CIE-10-CM son sobre todo de Estados Unidos.
+- **País.** Las guías, los nombres de fármacos y la CIE-10-CM son sobre todo de Estados Unidos.
 
 ## Referencias
 

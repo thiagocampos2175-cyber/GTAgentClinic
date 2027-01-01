@@ -137,7 +137,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Potassium<br>`k` | 3.7 | 3.5 – 5.1 mEq/L | 3.7 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.62 | 0.59 – 1.04 mg/dL | 55 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | 86 | 70 – 140 mg/dL | 4.8 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 1.9 | 1.7 – 2.2 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 1.9 | 1.7 – 2.4 mg/dL | 0.78 mmol/L | `mg` 30–60 min |
 
 ### Point of Care
 

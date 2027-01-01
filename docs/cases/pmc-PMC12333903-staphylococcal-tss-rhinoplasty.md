@@ -140,13 +140,13 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Creatinine<br>`creat` | **1.48** H | 0.59 – 1.04 mg/dL | 131 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Albumin<br>`alb` | **3.2** L | 3.5 – 5.0 g/dL | 32 g/L | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | 38 | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 28 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 28 | 5 – 35 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Inflammatory
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **286** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **286** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

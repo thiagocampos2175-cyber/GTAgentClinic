@@ -136,7 +136,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | Sodium<br>`na` | 139 | 135 – 145 mEq/L | 139 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Potassium<br>`k` | 4.0 | 3.5 – 5.1 mEq/L | 4.0 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 21 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 21 | 5 – 35 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 
 ### Point of Care
 

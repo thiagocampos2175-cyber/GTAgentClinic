@@ -157,10 +157,10 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Hematocrit<br>`hct` | **36.5** L | 41.0 – 53.0 % | 0.36 L/L | `cbc` 20–45 min |
 | Mean corpuscular volume<br>`mcv` | 89 | 80 – 100 fL |   | `cbc` 20–45 min |
 | Neutrophils<br>`neut` | **80** H | 40 – 70 % |   | `cbc` 20–45 min |
-| Bands<br>`bands` | 2 | < 5 % |   | `cbc` 20–45 min |
+| Bands<br>`bands` | 2 | ≤ 5 % |   | `cbc` 20–45 min |
 | Lymphocytes<br>`lymph` | **12** L | 20 – 40 % |   | `cbc` 20–45 min |
 | Monocytes<br>`mono` | 5 | 2 – 8 % |   | `cbc` 20–45 min |
-| Eosinophils<br>`eos` | 1 | 1 – 4 % |   | `cbc` 20–45 min |
+| Eosinophils<br>`eos` | 1 | ≤ 4 % |   | `cbc` 20–45 min |
 
 ### Chemistry
 
@@ -182,8 +182,8 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **114** H | < 10 mg/L |   | `crp` 35–60 min |
-| Erythrocyte sedimentation rate<br>`esr` | **94** H | < 20 mm/h |   | `esr` 45–75 min |
+| C-reactive protein<br>`crp` | **114** H | ≤ 10 mg/L |   | `crp` 35–60 min |
+| Erythrocyte sedimentation rate<br>`esr` | **94** H | ≤ 15 mm/h |   | `esr` 45–75 min |
 
 ### Point of Care
 

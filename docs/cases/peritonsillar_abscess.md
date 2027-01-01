@@ -159,10 +159,10 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | White blood cell count<br>`wbc` | **16.5** H | 4.5 – 11.0 x10³/µL | 16.5 x10⁹/L | `cbc` 20–45 min |
 | Neutrophils<br>`neut` | **82** H | 40 – 70 % |   | `cbc` 20–45 min |
-| Bands<br>`bands` | 2 | < 5 % |   | `cbc` 20–45 min |
+| Bands<br>`bands` | 2 | ≤ 5 % |   | `cbc` 20–45 min |
 | Lymphocytes<br>`lymph` | **10** L | 20 – 40 % |   | `cbc` 20–45 min |
 | Monocytes<br>`mono` | 5 | 2 – 8 % |   | `cbc` 20–45 min |
-| Eosinophils<br>`eos` | 1 | 1 – 4 % |   | `cbc` 20–45 min |
+| Eosinophils<br>`eos` | 1 | ≤ 4 % |   | `cbc` 20–45 min |
 
 ### Chemistry
 
@@ -177,7 +177,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **86** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **86** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

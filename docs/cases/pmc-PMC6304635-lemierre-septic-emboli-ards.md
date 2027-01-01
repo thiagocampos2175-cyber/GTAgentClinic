@@ -128,7 +128,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | White blood cell count<br>`wbc` | **17.0** H | 4.5 – 11.0 x10³/µL | 17.0 x10⁹/L | `cbc` 20–45 min |
 | Platelet count<br>`plt` | **50** L | 150 – 400 x10³/µL | 50 x10⁹/L | `cbc` 20–45 min |
-| Bands<br>`bands` | **28** H | < 5 % |   | `cbc` 20–45 min |
+| Bands<br>`bands` | **28** H | ≤ 5 % |   | `cbc` 20–45 min |
 
 ### Chemistry
 

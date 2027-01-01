@@ -57,7 +57,7 @@ export function MainMenu() {
   const [mapId, setMapId] = useState(() => load('ac.map', 'orientation'));
   const [camera, setCamera] = useState<CameraMode>(() => load('ac.camera', 'first'));
   const [quality, setQuality] = useState(preferredQuality);
-  const [units, setUnits] = useState<UnitSystem>(() => load('ac.units', 'US'));
+  const [units, setUnits] = useState<UnitSystem>(() => load('ac.units', lang === 'es' ? 'SI' : 'US'));
   const [tts, setTts] = useState(() => load('ac.tts', false));
   const [seed, setSeed] = useState('');
   const [savedNpc, setNpc] = useState(savedNpcSelection);

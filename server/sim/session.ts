@@ -1239,7 +1239,7 @@ export class GameSession {
       const value = this.labValue(p, an, o.collectedAt, prior);
       const flag = computeFlag(an, value, p.c.patient.sex);
       p.labs.push({ id: `r${++this.seq}`, orderId: o.id, patientId: p.id, analyte: an, value, collectedAt: o.collectedAt, resultedAt: this.t, flag });
-      if (flag === 'HH' || flag === 'LL') crits.push(`${ANALYTES[an]?.short ?? an} ${formatLabValue(an, value, 'US')} ${labUnit(an, 'US')}`);
+      if (flag === 'HH' || flag === 'LL') crits.push(`${ANALYTES[an]?.short ?? an} ${formatLabValue(an, value, this.settings.units)} ${labUnit(an, this.settings.units)}`.trim());
     }
     o.status = 'Resulted';
     o.resultedAt = this.t;

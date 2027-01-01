@@ -168,19 +168,19 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | 25 | 22 – 29 mEq/L | 25 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Blood urea nitrogen<br>`bun` | 13 | 7 – 20 mg/dL | 4.6 mmol/L (urea) | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.90 | 0.74 – 1.35 mg/dL | 80 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Magnesium<br>`mg` | 2.0 | 1.7 – 2.2 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
+| Magnesium<br>`mg` | 2.0 | 1.7 – 2.4 mg/dL | 0.82 mmol/L | `mg` 30–60 min |
 
 ### Cardiac
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| Troponin T, high-sensitivity<br>`trop` | 4<br>then 4 (1 h) → 4 (3 h) (linear between points) | < 14 ng/L |   | `trop` 35–60 min |
+| Troponin T, high-sensitivity<br>`trop` | 4<br>then 4 (1 h) → 4 (3 h) (linear between points) | ≤ 14 ng/L |   | `trop` 35–60 min |
 
 ### Inflammatory
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **33** H | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | **33** H | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ## Imaging
 

@@ -4,6 +4,8 @@ import type { SlotInfo } from '../../shared/saveGame';
 import type { CaseInfo } from '../engine/host';
 import type { AiState } from '../engine/ai';
 import { newStudy, recordDifferential, type CaseRoute, type Hypothesis, type Study, type StudyMode } from '../engine/study';
+import type { UnitSystem } from '../../shared/types';
+import { client } from '../../client/src/net';
 import { store } from '../../client/src/store';
 import { toEngine } from './engine';
 
@@ -30,6 +32,14 @@ export const remember = (key: string, value: string) => {
   } catch {
     // no storage
   }
+};
+
+const UNITS = 'casos.unidades';
+/** SI unless this person chose otherwise */
+export const unitsWanted = (): UnitSystem => (remembered(UNITS) === 'US' ? 'US' : 'SI');
+export const chooseUnits = (units: UnitSystem) => {
+  remember(UNITS, units);
+  client.settings({ units });
 };
 
 const MODE = 'casos.modo';

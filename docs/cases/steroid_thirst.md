@@ -149,7 +149,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 | Bicarbonate (total CO2)<br>`hco3` | 25 | 22 – 29 mEq/L | 25 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Creatinine<br>`creat` | 0.90 | 0.74 – 1.35 mg/dL | 80 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Glucose<br>`glu` | **326** H<br>tracks `glucose` (stable untreated) | 70 – 140 mg/dL | 18.1 mmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
-| Beta-hydroxybutyrate<br>`bhb` | 0.2 | < 0.6 mmol/L |   | `ketones` 15–30 min |
+| Beta-hydroxybutyrate<br>`bhb` | 0.2 | ≤ 0.6 mmol/L |   | `ketones` 15–30 min |
 
 ### Blood Gas
 

@@ -163,17 +163,17 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 |---|---|---|---|---|
 | Creatinine<br>`creat` | 0.78 | 0.59 – 1.04 mg/dL | 69 µmol/L | `bmp` 30–60 min · `cmp` 35–65 min |
 | Bilirubin, total<br>`tbili` | 0.6 | 0.1 – 1.2 mg/dL | 10 µmol/L | `cmp` 35–65 min · `lfts` 35–65 min |
-| Bilirubin, direct<br>`dbili` | 0.1 | < 0.3 mg/dL | 2 µmol/L | `lfts` 35–65 min |
-| Alkaline phosphatase<br>`alp` | 85 | 44 – 147 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Bilirubin, direct<br>`dbili` | 0.1 | ≤ 0.3 mg/dL | 2 µmol/L | `lfts` 35–65 min |
+| Alkaline phosphatase<br>`alp` | 85 | 30 – 130 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Aspartate aminotransferase<br>`ast` | 23 | 10 – 40 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
-| Alanine aminotransferase<br>`alt` | 24 | 7 – 56 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
+| Alanine aminotransferase<br>`alt` | 24 | 5 – 35 U/L |   | `cmp` 35–65 min · `lfts` 35–65 min |
 | Lipase<br>`lipase` | 32 | 10 – 60 U/L |   | `lipase` 30–60 min |
 
 ### Inflammatory
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | 3 | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | 3 | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

@@ -153,7 +153,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | 1 | < 10 mg/L |   | `crp` 35–60 min |
+| C-reactive protein<br>`crp` | 1 | ≤ 10 mg/L |   | `crp` 35–60 min |
 
 ### Point of Care
 

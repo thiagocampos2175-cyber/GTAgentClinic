@@ -33,7 +33,7 @@ La primera vez instala unos 200 MB de dependencias y tarda unos minutos. Despué
 
 ## Practicar los casos sin 3D
 
-`npm run web` abre una página con los 111 casos, sin el mundo 3D. Vea la [guía de la página](pagina-casos.md).
+`npm run web` abre una página con los 111 casos, sin el mundo 3D. Vea la [guía de la página](pagina-casos.md). Las unidades y los intervalos de referencia, con sus fuentes: [intervalos.md](intervalos.md).
 
 ## Conectar Gemini o ChatGPT
 

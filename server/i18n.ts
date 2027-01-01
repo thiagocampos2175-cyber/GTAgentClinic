@@ -6,11 +6,16 @@
 import dx from '../content/i18n/dx.es.json';
 import es from '../content/i18n/es.json';
 import { plain } from '../shared/i18n/cues';
+import type { UnitSystem } from '../shared/types';
+import { textInSI } from '../shared/units';
 import { createTranslator, translateMessage } from '../shared/i18n/translate';
 
 const tr = createTranslator(es);
 
-export const caseTextInSpanish = <T>(msg: T): T => translateMessage(msg, tr);
+const trSI = (text: string) => textInSI(tr(text));
+
+/** with SI units chosen, the values inside the texts follow (the charts' own numbers are formatted where they are shown) */
+export const caseTextInSpanish = <T>(msg: T, units: UnitSystem = 'US'): T => translateMessage(msg, units === 'SI' ? trSI : tr);
 
 /** how clinicians write in Spanish the diagnoses each case accepts */
 const DX = new Map(Object.entries(dx as Record<string, string[]>).map(([en, terms]) => [en, terms.map(dxWords)]));

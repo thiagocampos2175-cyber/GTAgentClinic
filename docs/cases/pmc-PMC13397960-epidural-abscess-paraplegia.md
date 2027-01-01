@@ -131,8 +131,8 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| C-reactive protein<br>`crp` | **155** H | < 10 mg/L |   | `crp` 35–60 min |
-| Erythrocyte sedimentation rate<br>`esr` | **103** H | < 20 mm/h |   | `esr` 45–75 min |
+| C-reactive protein<br>`crp` | **155** H | ≤ 10 mg/L |   | `crp` 35–60 min |
+| Erythrocyte sedimentation rate<br>`esr` | **103** H | ≤ 20 mm/h |   | `esr` 45–75 min |
 
 ### Point of Care
 

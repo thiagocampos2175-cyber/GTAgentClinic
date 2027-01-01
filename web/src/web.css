@@ -202,6 +202,8 @@ button.card:hover { border-color: rgba(92, 200, 255, 0.5); }
   .ehr-card { overflow-x: auto; }
   .ehr-main input, .ehr-main select, .ehr-main textarea, .ehr-oe input, .ehr-oe select { font-size: 16px; }
   .ehr-grid, .ehr-grid.two { grid-template-columns: minmax(0, 1fr); }
+  .ehr-grid .span2 { grid-column: auto; }
+  .ehr-oe-mid:has(> .ehr-oe-placeholder:only-child) { display: none; }
   .ehr-split, .ehr-results, .ehr-ecg-main { flex-direction: column; align-items: stretch; }
   .ehr-split > *, .ehr-results > *, .ehr-ecg-main > * { width: auto !important; flex: none !important; }
   .ehr-oe { width: 100%; height: 100%; max-height: none; border-radius: 0; }
@@ -218,6 +220,7 @@ button.card:hover { border-color: rgba(92, 200, 255, 0.5); }
   .topbar .wide, .pt-head .wide { display: inline; }
   .toasts { left: auto; right: 16px; top: auto; bottom: 34px; max-width: 322px; }
   body:has(.ehr-root) .toasts { left: 16px; right: auto; bottom: 90px; max-width: 190px; } /* clear of the Sign button */
+  body:has(.ehr-oe) .toasts { left: 56%; bottom: auto; top: 8px; max-width: 320px; } /* over the order window's heading, not its list */
   .tabs { position: static; background: none; border: 0; gap: 4px; margin-bottom: 10px; padding: 0; }
   .tabs button { flex: none; flex-direction: row; gap: 7px; font-size: 14px; padding: 8px 14px; border: 1px solid var(--ac-line); border-radius: 9px; background: #131d23; color: inherit; }
   .tabs button.on { box-shadow: none; border-color: var(--ac-accent); background: rgba(217, 74, 56, 0.18); }

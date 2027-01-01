@@ -144,7 +144,7 @@ Values in conventional units with the catalog reference range; **bold** = flagge
 
 | Test | Result | Reference | SI | Ordered as (turnaround) |
 |---|---|---|---|---|
-| WBC, urine<br>`ua_wbc` | >50 | < 5 /hpf |   | `ua` 20–45 min |
+| WBC, urine<br>`ua_wbc` | >50 | ≤ 5 /hpf |   | `ua` 20–45 min |
 | Bacteria, urine<br>`ua_bact` | **Many** | None seen |   | `ua` 20–45 min |
 
 ## Imaging
